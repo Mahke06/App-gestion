@@ -1,0 +1,61 @@
+CREATE TABLE roles(
+  id_role INTEGER PRIMARY KEY AUTOINCREMENT,
+  libelle TEXT NOT NULL
+);
+
+INSERT INTO role(libelle) VALUES ('Visiteur'),('Utilisateur'),('Gestionnaire'),('Admin');
+
+CREATE TABLE user(
+  id_user INTEGER PRIMARY KEY AUTOINCREMENT,
+  id_role INTEGER NOT NULL,
+  nom_user TEXT NOT NULL UNIQUE,
+  email TEXT NOT NULL UNIQUE,
+  mdp TEXT NOT NULL,
+  FOREIGN KEY (id_role) REFERENCES roles(id_role)
+);
+
+CREATE TABLE customer(
+  id_customer INTEGER PRIMARY KEY AUTOINCREMENT,
+  id_user INTEGER NOT NULL,
+  nom_customer TEXT NOT NULL,
+  FOREIGN KEY (id_user) REFERENCES user(id_user)
+);
+
+CREATE TABLE category(
+  id_category INTEGER PRIMARY KEY AUTOINCREMENT,
+  nom_category TEXT NOT NULL
+);
+
+CREATE TABLE product(
+  id_product INTEGER PRIMARY KEY AUTOINCREMENT,
+  nom_product TEXT NOT NULL,
+  id_category INTEGER NOT NULL,
+  prix REAL NOT NULL CHECK (prix > 0),
+  FOREIGN KEY (id_category) REFERENCES category(id_category)
+
+);
+
+CREATE TABLE order(
+  id_order INTEGER PRIMARY KEY AUTOINCREMENT,
+  id_customer INTEGER NOT NULL,
+  FOREIGN KEY (id_customer) REFERENCES customer(id_customer)
+);
+
+CREATE TABLE orderline(
+  id_order INTEGER NOT NULL,
+  id_product INTEGER NOT NULL,
+  qte INTEGER NOT NULL CHECK (qte > 0),
+  prix_unitaire REAL NOT NULL,
+  PRIMARY KEY (id_order, id_product),
+  FOREIGN KEY (id_order) REFERENCES order(id_order),
+  FOREIGN KEY (id_product) REFERENCES product(id_product)
+);
+
+CREATE TABLE auditlog(
+  id_auditlog INTEGER PRIMARY KEY AUTOINCREMENT,
+  date_creation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  id_user INTEGER NOT NULL,
+  activite TEXT NOT NULL,
+  commentaire TEXT,
+  FOREIGN KEY (id_user) REFERENCES user(id_user)
+);
