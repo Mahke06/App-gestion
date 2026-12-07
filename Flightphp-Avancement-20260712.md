@@ -12,7 +12,7 @@
 | Membre 2 (nom, prénom) | sae-x3d |
 | ETU 2 (numéro étudiant du membre 2) | ETU003894 |
 | Contexte choisi (gargote, papeterie, autre) | Vente de produit numerique (jeux) |
-| Nom du projet | App-gestion |
+| Nom du projet | Game Store |
 | Adresse du dépôt Git | https://github.com/Mahke06/App-gestion |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
@@ -23,11 +23,11 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | Terminé | … |
-| 2 | Environnement installé | Terminé | … |
-| 3 | Premier « Hello » avec Flight | Terminé | … |
+| 1 | Organisation du binôme | Terminé | 07/12/26 |
+| 2 | Environnement installé | Terminé | 07/12/26 |
+| 3 | Premier « Hello » avec Flight | Terminé | 07/12/26 |
 | 4 | Cahier des charges lu et note de recherche commencée | En cours | … |
-| 5 | Modèle de données et base SQLite | À faire | … |
+| 5 | Modèle de données et base SQLite | Terminé | 07/12/26 |
 | 6 | Première entité de bout en bout (clients) | À faire | … |
 | 7 | Authentification et rôles | À faire | … |
 | 8 | Maquettes et retours visuels | À faire | … |
@@ -37,10 +37,10 @@
 
 ## Étape 1 : Organisation du binôme
 
-- [ ] Contexte et nom du projet choisis
-- [ ] Dépôt Git partagé créé, les deux membres y ont accès
-- [ ] `.gitignore` en place (au minimum `vendor/`)
-- [ ] Règles de travail écrites (branches, messages de commit)
+- [x] Contexte et nom du projet choisis
+- [x] Dépôt Git partagé créé, les deux membres y ont accès
+- [x] .gitignore` en place (au minimum `vendor/`)
+- [x] Règles de travail écrites (branches, messages de commit)
 
 **Répartition du travail pour cette étape :** …
 
