@@ -3,7 +3,7 @@ CREATE TABLE roles(
   libelle TEXT NOT NULL
 );
 
-INSERT INTO role(libelle) VALUES ('Visiteur'),('Utilisateur'),('Gestionnaire'),('Admin');
+INSERT INTO roles(libelle) VALUES ('Visiteur'),('Utilisateur'),('Gestionnaire'),('Admin');
 
 CREATE TABLE user(
   id_user INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -35,7 +35,7 @@ CREATE TABLE product(
 
 );
 
-CREATE TABLE order(
+CREATE TABLE orders(
   id_order INTEGER PRIMARY KEY AUTOINCREMENT,
   id_customer INTEGER NOT NULL,
   FOREIGN KEY (id_customer) REFERENCES customer(id_customer)
@@ -47,7 +47,7 @@ CREATE TABLE orderline(
   qte INTEGER NOT NULL CHECK (qte > 0),
   prix_unitaire REAL NOT NULL,
   PRIMARY KEY (id_order, id_product),
-  FOREIGN KEY (id_order) REFERENCES order(id_order),
+  FOREIGN KEY (id_order) REFERENCES orders(id_order),
   FOREIGN KEY (id_product) REFERENCES product(id_product)
 );
 
