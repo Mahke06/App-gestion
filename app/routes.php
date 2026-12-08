@@ -20,3 +20,8 @@ Flight::route('GET /login', ['AuthController', 'showLogin']);
 Flight::route('POST /login', ['AuthController', 'postLogin']);
 Flight::route('POST /logout', ['AuthController', 'logout']);
 Flight::route('GET /produits', ['ProductController', 'index']);
+
+require_once __DIR__ . '/repositories/OrderRepository.php';
+require_once __DIR__ . '/controllers/OrderController.php';
+Flight::route('GET /orders', ['OrderController', 'index']);
+Flight::route('GET /orders/@id/details', ['OrderController', 'details']);

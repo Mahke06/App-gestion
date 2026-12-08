@@ -7,7 +7,7 @@ $navigation = [
     ['label' => 'Catégories', 'url' => '/games#categories', 'ready' => true],
     ['label' => 'Plateformes', 'url' => '/games#platforms', 'ready' => true],
     ['label' => 'Compte', 'url' => '/login', 'ready' => true],
-    ['label' => 'Commandes', 'url' => '/orders', 'ready' => false, 'roles' => ['Utilisateur', 'Gestionnaire', 'Admin']],
+    ['label' => 'Commandes', 'url' => '/orders', 'ready' => true, 'roles' => ['Utilisateur', 'Gestionnaire', 'Admin']],
     ['label' => 'Clients', 'url' => '/customers', 'ready' => false, 'roles' => ['Gestionnaire', 'Admin']],
     ['label' => 'Tableau de bord', 'url' => '/dashboard', 'ready' => false, 'roles' => ['Gestionnaire', 'Admin']],
     ['label' => 'Utilisateurs', 'url' => '/users', 'ready' => false, 'roles' => ['Admin']],

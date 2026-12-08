@@ -20,6 +20,12 @@ class UserRepository {
         return $query->fetch();
     }
 
+    public function findById($id) {
+        $query = $this->pdo->prepare('SELECT u.id_user, u.id_role, u.nom_user, u.email, r.libelle AS role FROM user u JOIN roles r ON r.id_role = u.id_role WHERE u.id_user = ?');
+        $query->execute([$id]);
+        return $query->fetch();
+    }
+
     public function create($name, $email, $hash) {
         $role = $this->pdo->query("SELECT id_role FROM roles WHERE libelle = 'Utilisateur' LIMIT 1")->fetchColumn();
         if ($role === false) {
