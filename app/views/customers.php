@@ -1,6 +1,6 @@
 <?php $title = 'Clients'; ?>
 <!DOCTYPE html>
-<html lang="fr" data-bs-theme="dark">
+<html lang="en" data-bs-theme="dark">
 <head><?php require __DIR__ . '/partials/catalogue-head.php'; ?><script src="/js/customers.js" defer></script></head>
 <body class="auth-page catalogue-page">
 <?php require __DIR__ . '/partials/navigation.php'; ?>

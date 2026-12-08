@@ -1,6 +1,6 @@
 <?php $title = 'Panier'; ?>
 <!DOCTYPE html>
-<html lang="fr" data-bs-theme="dark">
+<html lang="en" data-bs-theme="dark">
 <head>
     <?php require __DIR__ . '/partials/catalogue-head.php'; ?>
 </head>

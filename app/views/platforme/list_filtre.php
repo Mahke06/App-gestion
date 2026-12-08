@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-bs-theme="dark">
+<html lang="en" data-bs-theme="dark">
 <head><?php require __DIR__ . '/../partials/catalogue-head.php'; ?></head>
 <body class="auth-page catalogue-page platform-filter-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>

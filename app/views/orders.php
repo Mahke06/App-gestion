@@ -1,6 +1,6 @@
 <?php $title = $manager ? 'Commandes' : 'Mes commandes'; ?>
 <!DOCTYPE html>
-<html lang="fr" data-bs-theme="dark">
+<html lang="en" data-bs-theme="dark">
 <head>
     <?php require __DIR__ . '/partials/catalogue-head.php'; ?>
     <script src="/js/orders.js" defer></script>

@@ -22,12 +22,14 @@ CREATE TABLE customer(
 
 CREATE TABLE category(
   id_category INTEGER PRIMARY KEY AUTOINCREMENT,
-  nom_category TEXT NOT NULL
+  nom_category TEXT NOT NULL,
+  img TEXT
 );
 
 CREATE TABLE platforme(
   id_platforme INTEGER PRIMARY KEY AUTOINCREMENT,
-  nom_platforme TEXT NOT NULL
+  nom_platforme TEXT NOT NULL,
+  img TEXT
 );
 
 CREATE TABLE product(
