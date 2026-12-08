@@ -23,6 +23,13 @@ class ProductRepository {
         return $query->fetchAll();
     }
 
+    public function findMany(array $ids) {
+        if (!$ids) return [];
+        $query = $this->pdo->prepare(self::SELECT . ' WHERE p.id_product IN (' . implode(',', array_fill(0, count($ids), '?')) . ')');
+        $query->execute(array_values($ids));
+        return array_column($query->fetchAll(), null, 'id_product');
+    }
+
     public function find($id) {
         $query = $this->pdo->prepare(self::SELECT . ' WHERE p.id_product = ?');
         $query->execute([$id]);

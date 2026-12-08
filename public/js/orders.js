@@ -79,3 +79,9 @@
         body.removeAttribute('aria-busy');
     });
 })();
+
+// Ouvrir directement la commande confirmée après le paiement simulé.
+const confirmedOrder = new URLSearchParams(window.location.search).get('order');
+if (confirmedOrder && /^\d+$/.test(confirmedOrder)) {
+    document.querySelector(`.order-trigger[data-order-id="${confirmedOrder}"]`)?.click();
+}

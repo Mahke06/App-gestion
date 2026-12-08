@@ -18,7 +18,11 @@ $url = '/product/' . (int)$game['id_product'];
         <?php endif; ?>
         <p class="game-price"><?= ProductPresentation::price($game['prix']) ?></p>
         <?php if (empty($compact)): ?>
-            <a class="btn btn-primary" href="<?= $url ?>">Voir le jeu</a>
+            <form method="post" action="/cart/add">
+                <input type="hidden" name="csrf_token" value="<?= ProductPresentation::escape($_SESSION['csrf_token']) ?>">
+                <input type="hidden" name="product_id" value="<?= (int)$game['id_product'] ?>">
+                <button class="btn btn-primary" type="submit">Ajouter au panier</button>
+            </form>
         <?php endif; ?>
     </div>
 </article>

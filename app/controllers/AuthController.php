@@ -48,6 +48,7 @@ class AuthController {
     }
 
     public static function showLogin() {
+        if (Flight::request()->query->next === 'cart') $_SESSION['login_redirect'] = '/cart';
         $registered = !empty($_SESSION['registered']);
         unset($_SESSION['registered']);
         Flight::render('auth/login', ['email' => '', 'error' => '', 'registered' => $registered]);
@@ -65,7 +66,9 @@ class AuthController {
                 session_regenerate_id(true);
                 $_SESSION['user'] = $user;
                 $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-                Flight::redirect('/login');
+                $destination = ($_SESSION['login_redirect'] ?? '') === '/cart' ? '/cart' : '/login';
+                unset($_SESSION['login_redirect']);
+                Flight::redirect($destination);
                 return;
             }
         } catch (PDOException $e) {

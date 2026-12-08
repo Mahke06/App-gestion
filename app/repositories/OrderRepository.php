@@ -4,6 +4,45 @@ class OrderRepository {
 
     public function __construct(PDO $pdo) { $this->pdo = $pdo; }
 
+    public function createFromCart(array $user, array $cart) {
+        $this->pdo->beginTransaction();
+        try {
+            if (!$cart) throw new DomainException('Votre panier est vide.');
+            $products = (new ProductRepository($this->pdo))->findMany(array_keys($cart));
+            if (count($products) !== count($cart)) {
+                throw new DomainException('Un jeu est devenu indisponible. Actualisez votre panier.');
+            }
+            foreach ($cart as $quantity) {
+                if (!is_int($quantity) || $quantity < 1 || $quantity > 99) throw new DomainException('Quantité invalide. Actualisez votre panier.');
+            }
+            $query = $this->pdo->prepare('SELECT id_customer FROM customer WHERE id_user = ? ORDER BY id_customer LIMIT 1');
+            $query->execute([$user['id_user']]);
+            $customer = $query->fetchColumn();
+            if ($customer === false) {
+                $query = $this->pdo->prepare('INSERT INTO customer(id_user, nom_customer) VALUES (?, ?)');
+                $query->execute([$user['id_user'], $user['nom_user']]);
+                $customer = $this->pdo->lastInsertId();
+            }
+            $query = $this->pdo->prepare('INSERT INTO orders(id_customer) VALUES (?)');
+            $query->execute([$customer]);
+            $id = (int)$this->pdo->lastInsertId();
+            $line = $this->pdo->prepare('INSERT INTO orderline(id_order, id_product, qte, prix_unitaire) VALUES (?, ?, ?, ?)');
+            $total = 0;
+            foreach ($cart as $productId => $quantity) {
+                $price = (float)$products[$productId]['prix'];
+                $line->execute([$id, $productId, $quantity, $price]);
+                $total += $quantity * $price;
+            }
+            $audit = $this->pdo->prepare('INSERT INTO auditlog(id_user, activite, commentaire) VALUES (?, ?, ?)');
+            $audit->execute([$user['id_user'], 'Paiement simulé', 'Commande #' . $id]);
+            $this->pdo->commit();
+            return compact('id', 'total');
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+            throw $e;
+        }
+    }
+
     public function listing($userId, $page) {
         $where = $userId === null ? '' : ' WHERE c.id_user = ?';
         $params = $userId === null ? [] : [$userId];
