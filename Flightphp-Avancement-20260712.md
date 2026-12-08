@@ -63,8 +63,8 @@
 
 - [x] FlightPHP installé
 - [x] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [x] Choix de départ : minimal / squelette (barrer la mention inutile)
+- [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
@@ -74,15 +74,41 @@
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [x] Cahier des charges lu par les deux membres
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Consulter le catalogue de produits | Oui | Oui | Oui | Oui |
+| Rechercher et filtrer les produits | Oui | Oui | Oui | Oui |
+| Consulter les détails d'un produit | Oui | Oui | Oui | Oui |
+| S'inscrire | Oui | Non | Non | Non |
+| Se connecter | Oui | Non | Non | Non |
+| Se déconnecter | Non | Oui | Oui | Oui |
+| Consulter les clients | Non | Non | Oui | Oui |
+| Ajouter un client | Non | Oui | Oui | Oui |
+| Supprimer un client | Non | Non | Oui | Oui |
+| Ajouter un produit | Non | Non | Oui | Oui |
+| Modifier un produit | Non | Non | Oui | Oui |
+| Supprimer un produit | Non | Non | Oui | Oui |
+| Consulter les catégories | Oui | Oui | Oui | Oui |
+| Ajouter une catégorie | Non | Non | Oui | Oui |
+| Modifier une catégorie | Non | Non | Oui | Oui |
+| Supprimer une catégorie | Non | Non | Oui | Oui |
+| Consulter les commandes | Non | Oui | Oui | Oui |
+| Créer une commande | Non | Oui | Oui | Oui |
+| Modifier une commande | Non | Oui | Oui | Oui |
+| Supprimer une commande | Non | Non | Oui | Oui |
+| Consulter le tableau de bord | Non | Non | Oui | Oui |
+| Consulter les comptes utilisateurs | Non | Non | Non | Oui |
+| Créer un compte utilisateur | Non | Non | Non | Oui |
+| Modifier un compte utilisateur | Non | Non | Non | Oui |
+| Supprimer un compte utilisateur | Non | Non | Non | Oui |
+| Attribuer un rôle | Non | Non | Non | Oui |
+| Gérer les droits d'accès | Non | Non | Non | Oui |
 
 **Pistes de recherche traitées :**
 

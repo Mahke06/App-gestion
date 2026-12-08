@@ -1,81 +1,85 @@
 <?php
 class AuthController {
-
-  public static function showRegister() {
-    Flight::render('auth/register', [
-      'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>''],
-      'errors' => ['nom'=>'','prenom'=>'','email'=>'','password'=>'','confirm_password'=>'','telephone'=>''],
-      'success' => false
-    ]);
-  }
-
-  public static function validateRegisterAjax() {
-    header('Content-Type: application/json; charset=utf-8');
-
-    try {
-      $pdo  = Flight::db();
-      $repo = new UserRepository($pdo);
-
-      $req = Flight::request();
-
-      $input = [
-        'nom' => $req->data->nom,
-        'prenom' => $req->data->prenom,
-        'email' => $req->data->email,
-        'password' => $req->data->password,
-        'confirm_password' => $req->data->confirm_password,
-        'telephone' => $req->data->telephone,
-      ];
-
-      $res = Validator::validateRegister($input, $repo);
-
-      Flight::json([
-        'ok' => $res['ok'],
-        'errors' => $res['errors'],
-        'values' => $res['values'],
-      ]);
-    } catch (Throwable $e) {
-      http_response_code(500);
-      Flight::json([
-        'ok' => false,
-        'errors' => ['_global' => 'Erreur serveur lors de la validation.'],
-        'values' => []
-      ]);
-    }
-  }
-
-  public static function postRegister() {
-    $pdo  = Flight::db();
-    $repo = new UserRepository($pdo);
-    $svc  = new UserService($repo);
-
-    $req = Flight::request();
-
-    $input = [
-      'nom' => $req->data->nom,
-      'prenom' => $req->data->prenom,
-      'email' => $req->data->email,
-      'password' => $req->data->password,
-      'confirm_password' => $req->data->confirm_password,
-      'telephone' => $req->data->telephone,
-    ];
-
-    $res = Validator::validateRegister($input, $repo);
-
-    if ($res['ok']) {
-      $svc->register($res['values'], (string)$input['password']);
-      Flight::render('auth/register', [
-        'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>''],
-        'errors' => ['nom'=>'','prenom'=>'','email'=>'','password'=>'','confirm_password'=>'','telephone'=>''],
-        'success' => true
-      ]);
-      return;
+    private static function service() {
+        return new UserService(new UserRepository(Flight::db()));
     }
 
-    Flight::render('auth/register', [
-      'values' => $res['values'],
-      'errors' => $res['errors'],
-      'success' => false
-    ]);
-  }
+    private static function validToken() {
+        $token = Flight::request()->data->csrf_token;
+        if (!is_string($token) || !hash_equals($_SESSION['csrf_token'], $token)) {
+            Flight::halt(403, 'Formulaire expiré. Rechargez la page.');
+            return false;
+        }
+        return true;
+    }
+
+    public static function showRegister() {
+        Flight::render('auth/register', ['values' => [], 'errors' => []]);
+    }
+
+    public static function postRegister() {
+        if (!self::validToken()) return;
+        $input = Flight::request()->data->getData();
+        $values = [
+            'nom_user' => trim((string)($input['nom_user'] ?? '')),
+            'email' => strtolower(trim((string)($input['email'] ?? ''))),
+        ];
+        try {
+            $repo = new UserRepository(Flight::db());
+            $result = Validator::validateRegister($input, $repo);
+            $values = $result['values'];
+            $errors = $result['errors'];
+            if ($result['ok']) {
+                (new UserService($repo))->register($values, (string)$input['password']);
+                $_SESSION['registered'] = true;
+                Flight::redirect('/login');
+                return;
+            }
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            $errors = ['_global' => $e->getCode() === '23000'
+                ? 'Ce nom ou cet email est déjà utilisé.'
+                : 'La base de données est indisponible. Réessayez plus tard.'];
+        } catch (RuntimeException $e) {
+            error_log($e->getMessage());
+            $errors = ['_global' => 'Impossible de créer le compte. Vérifiez la configuration de la base.'];
+        }
+        Flight::render('auth/register', ['values' => $values, 'errors' => $errors]);
+    }
+
+    public static function showLogin() {
+        $registered = !empty($_SESSION['registered']);
+        unset($_SESSION['registered']);
+        Flight::render('auth/login', ['email' => '', 'error' => '', 'registered' => $registered]);
+    }
+
+    public static function postLogin() {
+        if (!self::validToken()) return;
+        $email = strtolower(trim((string)Flight::request()->data->email));
+        $password = (string)Flight::request()->data->password;
+        $error = 'Email ou mot de passe incorrect.';
+        try {
+            $user = filter_var($email, FILTER_VALIDATE_EMAIL) && $password !== ''
+                ? self::service()->login($email, $password) : false;
+            if ($user) {
+                session_regenerate_id(true);
+                $_SESSION['user'] = $user;
+                $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+                Flight::redirect('/login');
+                return;
+            }
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            $error = 'La base de données est indisponible. Réessayez plus tard.';
+        }
+        Flight::render('auth/login', ['email' => $email, 'error' => $error, 'registered' => false]);
+    }
+
+    public static function logout() {
+        if (!self::validToken()) return;
+        $_SESSION = [];
+        session_regenerate_id(true);
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        Flight::redirect('/login');
+    }
 }
