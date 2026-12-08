@@ -18,7 +18,7 @@
             <?php
             $mainCategories = array_filter($categories, static fn($item) => in_array($item['nom_category'], ['Action', 'Aventure', 'RPG', 'Simulation'], true));
             foreach ($mainCategories as $item): ?>
-                <a class="btn btn-primary category-link" href="/games?category=<?= (int)$item['id_category'] ?>"><?= ProductPresentation::escape($item['nom_category']) ?></a>
+                <a class="btn btn-primary category-link" href="/categories/<?= (int)$item['id_category'] ?>"><?= ProductPresentation::escape($item['nom_category']) ?></a>
             <?php endforeach; ?>
         </nav>
         <div class="catalogue-section-heading">

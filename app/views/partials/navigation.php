@@ -4,8 +4,8 @@ $role = $user['role'] ?? null;
 $navigation = [
     ['label' => 'Accueil', 'url' => '/', 'ready' => true],
     ['label' => 'Tous les jeux', 'url' => '/games', 'ready' => true],
-    ['label' => 'Catégories', 'url' => '/games#categories', 'ready' => true],
-    ['label' => 'Plateformes', 'url' => '/games#platforms', 'ready' => true],
+    ['label' => 'Catégories', 'url' => '/categories', 'ready' => true],
+    ['label' => 'Plateformes', 'url' => '/platformes', 'ready' => true],
     ['label' => 'Compte', 'url' => '/login', 'ready' => true],
     ['label' => 'Commandes', 'url' => '/orders', 'ready' => true, 'roles' => ['Utilisateur', 'Gestionnaire', 'Admin']],
     ['label' => 'Clients', 'url' => '/customers', 'ready' => false, 'roles' => ['Gestionnaire', 'Admin']],
@@ -31,7 +31,7 @@ $navEscape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, '
         <?php foreach ($navigation as $item): ?>
             <?php
             if (isset($item['roles']) && (!$user || !in_array($role, $item['roles'], true))) continue;
-            $active = $item['url'] === $currentPath || ($item['url'] === '/games' && str_starts_with($currentPath, '/product/')) || ($item['url'] === '/login' && $currentPath === '/register');
+            $active = $item['url'] === $currentPath || ($item['url'] === '/categories' && str_starts_with($currentPath, '/categories/')) || ($item['url'] === '/platformes' && str_starts_with($currentPath, '/platformes/')) || ($item['url'] === '/games' && str_starts_with($currentPath, '/product/')) || ($item['url'] === '/login' && $currentPath === '/register');
             ?>
             <?php if ($item['ready']): ?>
                 <a class="nav-link<?= $active ? ' active' : '' ?>" href="<?= $navEscape($item['url']) ?>"<?= $active ? ' aria-current="page"' : '' ?>>
