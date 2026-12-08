@@ -1,4 +1,4 @@
-INSERT INTO roles(libelle) VALUES ('Visiteur'),('Utilisateur'),('Gestionnaire'),('Admin');
+INSERT INTO roles(libelle) VALUES ('Utilisateur'),('Gestionnaire'),('Admin');
 
 INSERT INTO category(nom_category) VALUES ('Action'),('FPS'),('Arcade'),('Sport'),('Aventure'),('Simulation'),('Course'),('RPG'),('Stratégie');
 

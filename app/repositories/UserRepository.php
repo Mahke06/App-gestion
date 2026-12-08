@@ -15,7 +15,7 @@ class UserRepository {
     }
 
     public function findByEmail($email) {
-        $query = $this->pdo->prepare('SELECT id_user, nom_user, email, mdp FROM user WHERE email = ?');
+        $query = $this->pdo->prepare('SELECT u.id_user, u.id_role, u.nom_user, u.email, u.mdp, r.libelle AS role FROM user u JOIN roles r ON r.id_role = u.id_role WHERE u.email = ?');
         $query->execute([$email]);
         return $query->fetch();
     }

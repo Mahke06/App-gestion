@@ -1,6 +1,6 @@
 <?php $escape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8'); ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,12 +10,13 @@
     <script src="/js/bootstrap.min.js" defer></script>
 </head>
 <body class="auth-page">
+<?php require __DIR__ . '/../partials/navigation.php'; ?>
 <main class="auth-container">
         <div class="auth-column">
             <div class="card auth-card">
                 <div class="card-body">
                 <header class="auth-heading">
-                    <p class="auth-brand">Game Store</p>
+                    <img class="auth-logo" src="/images/logo.png" width="100" height="100" alt="Game Store">
                     <h1><?= !empty($_SESSION['user']) ? 'Mon compte' : 'Connexion' ?></h1>
                 </header>
                 <?php if (!empty($_SESSION['user'])): ?>
