@@ -6,7 +6,14 @@ require_once __DIR__ . '/repositories/UserRepository.php';
 require_once __DIR__ . '/repositories/ProductRepository.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 
-Flight::route('GET /', function () { Flight::redirect('/login'); });
+require_once __DIR__ . '/controllers/ProductController.php';
+require_once __DIR__ . '/repositories/ProductRepository.php';
+require_once __DIR__ . '/services/ProductPresentation.php';
+
+Flight::route('GET /', ['ProductController', 'home']);
+Flight::route('GET /home', ['ProductController', 'home']);
+Flight::route('GET /games', ['ProductController', 'catalogue']);
+Flight::route('GET /product/@id', ['ProductController', 'show']);
 Flight::route('GET /register', ['AuthController', 'showRegister']);
 Flight::route('POST /register', ['AuthController', 'postRegister']);
 Flight::route('GET /login', ['AuthController', 'showLogin']);
