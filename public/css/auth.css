@@ -1,0 +1,74 @@
+.auth-page {
+    margin: 0;
+    background: #edf1ec;
+    color: #25372e;
+}
+
+.auth-container {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 2rem 1rem;
+}
+
+.auth-column { width: 100%; max-width: 480px; min-width: 0; }
+
+.auth-card {
+    overflow: hidden;
+    border: 1px solid #dde4db;
+    border-radius: 22px;
+    box-shadow: 0 20px 60px #25372e12;
+}
+
+.auth-brand {
+    margin: 0 0 1.25rem;
+    color: #53715f;
+    font-size: .95rem;
+    font-weight: 600;
+}
+
+.auth-card .card-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 3rem;
+}
+
+.auth-heading { margin-bottom: 1.75rem; }
+.auth-heading h1 { margin: 0; font-size: 1.8rem; font-weight: 700; letter-spacing: -.04em; }
+.auth-card form { display: grid; gap: 1.15rem; }
+.auth-card form > .mb-3 { margin: 0; min-width: 0; }
+.auth-card .form-label { display: block; margin-bottom: .45rem; font-size: .875rem; font-weight: 600; }
+.auth-card .form-control {
+    min-height: 48px;
+    border-color: #d8e0da;
+    border-radius: 9px;
+    padding: .7rem .85rem;
+    font-size: .925rem;
+    background-color: #fcfdfb;
+}
+.auth-card .form-control::placeholder { color: #879189; }
+.auth-card .form-control:focus { border-color: #648770; box-shadow: 0 0 0 .2rem #3758481f; }
+.auth-card .form-control.is-invalid { border-color: var(--bs-danger); }
+.auth-card .form-text { margin-top: .5rem; color: #69756e; font-size: .78rem; }
+.auth-card .btn { width: 100%; min-height: 48px; margin-top: .25rem; border-radius: 9px; font-size: .925rem; font-weight: 600; }
+.auth-card .btn-primary {
+    --bs-btn-bg: #375848;
+    --bs-btn-border-color: #375848;
+    --bs-btn-hover-bg: #294536;
+    --bs-btn-hover-border-color: #294536;
+    --bs-btn-active-bg: #223b2e;
+    --bs-btn-active-border-color: #223b2e;
+    --bs-btn-focus-shadow-rgb: 55, 88, 72;
+}
+.auth-card .alert { border-radius: 9px; font-size: .875rem; }
+.auth-footer { margin: 1.5rem 0 0; padding-top: 1.4rem; border-top: 1px solid #e8ede6; color: #69756e; text-align: center; font-size: .875rem; }
+.auth-footer a { color: #375848; font-weight: 600; text-underline-offset: 3px; }
+.auth-footer a:hover { color: #223b2e; }
+
+@media (max-width: 767px) {
+    .auth-card .card-body { padding: 2rem 1.5rem; }
+    .auth-heading h1 { font-size: 1.6rem; }
+}

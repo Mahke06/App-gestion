@@ -1,29 +1,28 @@
 # Game Store
 
-Application web de gestion d'une boutique de jeux vidéo, realise en **PHP** avec
-**FlightPHP** et **SQLite**. 
+Application PHP avec FlightPHP et SQLite.
 
-## Prérequis
+## Installation
 
-| Outil | Version conseillée | Vérification |
-|---|---|---|
-| PHP | 8.1 ou plus (testé avec 8.5.8) | `php -v` |
-| Extension SQLite | `pdo_sqlite` et `sqlite3` | `php -m \| grep sqlite` |
-| Composer | 2.x (testé avec 2.10.2) | `composer --version` |
+PHP 8.1 ou plus, les extensions `pdo_sqlite` et `mbstring`, et Composer sont nécessaires.
 
-Aucun serveur MySQL n'est nécessaire : la base est un simple fichier SQLite.
-
-## Installation Flight (option Composer)
-1) Ouvrir un terminal dans le dossier du projet
-2) Installer les dépendances :
 ```bash
 composer install
+php -S localhost:8080 -t public
 ```
-> Si vous êtes offline, vous pouvez préparer le dossier `vendor/` une fois en ligne et le copier sur les PCs des étudiants.
 
-## Configuration DB
-1) Créer la base et la table : `database/schema.sql`
-2) Configurer l’accès DB : `app/config.php`
+Ouvrir http://localhost:8080/register pour créer un compte, puis
+http://localhost:8080/login pour se connecter. `/register.php` et `/login.php`
+sont aussi disponibles via FlightPHP.
 
-## Lancement
-- php -S localhost:8080 -t public
+La connexion SQLite est configurée dans `app/config.php` et utilise
+`database/database.db`. La variable d'environnement `DB_PATH` permet de choisir
+un autre fichier. La base est à importer manuellement depuis
+`database/schema-07-12-26.sql` si elle n'est pas encore présente.
+
+L'inscription enregistre `nom_user`, `email` et le mot de passe haché (`mdp`)
+dans la table `user`, avec le rôle `Utilisateur`. La connexion utilise l'email
+et le mot de passe, puis conserve l'utilisateur en session. La page de connexion
+affiche alors un message de bienvenue et un bouton de déconnexion.
+
+Les pages utilisent les fichiers Bootstrap locaux dans `public/css` et `public/js`.

@@ -1,16 +1,21 @@
 <?php
 require_once __DIR__ . '/config.php';
 
-Flight::register('db', 'PDO', array(
-    "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET,
-    DB_USER,
-    DB_PASS,
-    array(
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-    )
-));
+session_start([
+    'use_strict_mode' => true,
+    'cookie_httponly' => true,
+    'cookie_samesite' => 'Lax',
+    'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+]);
+$_SESSION['csrf_token'] ??= bin2hex(random_bytes(32));
+
+Flight::register('db', 'PDO', ['sqlite:' . DB_PATH, null, null, [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+]]);
+Flight::after('db', function ($params, $pdo) {
+    $pdo->exec('PRAGMA foreign_keys = ON');
+});
 
 Flight::set('flight.views.path', __DIR__ . '/views');
-
 require_once __DIR__ . '/routes.php';
