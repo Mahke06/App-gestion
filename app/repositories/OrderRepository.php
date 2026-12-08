@@ -65,6 +65,31 @@ class OrderRepository {
         return ['orders' => $query->fetchAll(), 'total' => $total, 'page' => $page, 'pages' => $pages];
     }
 
+    public function resumeAchatsUtilisateur($userId) {
+        $count = $this->pdo->prepare('SELECT COUNT(DISTINCT ol.id_product)
+            FROM orders o
+            JOIN customer c ON c.id_customer = o.id_customer
+            JOIN orderline ol ON ol.id_order = o.id_order
+            WHERE c.id_user = ?');
+        $count->execute([$userId]);
+
+        $recent = $this->pdo->prepare('SELECT p.id_product, p.nom_product, p.img, MAX(o.id_order) AS id_order
+            FROM orders o
+            JOIN customer c ON c.id_customer = o.id_customer
+            JOIN orderline ol ON ol.id_order = o.id_order
+            JOIN product p ON p.id_product = ol.id_product
+            WHERE c.id_user = ?
+            GROUP BY p.id_product, p.nom_product, p.img
+            ORDER BY id_order DESC
+            LIMIT 3');
+        $recent->execute([$userId]);
+
+        return [
+            'nombre_jeux_achetes' => (int)$count->fetchColumn(),
+            'achats_recents' => $recent->fetchAll(),
+        ];
+    }
+
     public function find($id, $userId) {
         $query = $this->pdo->prepare('SELECT o.id_order, c.nom_customer, u.email
             FROM orders o

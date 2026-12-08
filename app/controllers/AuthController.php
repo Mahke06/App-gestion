@@ -78,6 +78,37 @@ class AuthController {
         Flight::render('auth/login', ['email' => $email, 'error' => $error, 'registered' => false]);
     }
 
+    public static function profile() {
+        $id = filter_var($_SESSION['user']['id_user'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if (!$id) {
+            Flight::redirect('/login');
+            return;
+        }
+
+        try {
+            $user = (new UserRepository(Flight::db()))->findById($id);
+            if (!$user) {
+                unset($_SESSION['user']);
+                Flight::redirect('/login');
+                return;
+            }
+
+            $_SESSION['user'] = $user;
+            $summary = (new OrderRepository(Flight::db()))->resumeAchatsUtilisateur($id);
+            Flight::render('profil/profil', array_merge([
+                'title' => 'Mon profil',
+                'user' => $user,
+            ], $summary));
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            Flight::response()->status(503);
+            Flight::render('error', [
+                'title' => 'Profil indisponible',
+                'message' => 'Réessayez dans quelques instants.',
+            ]);
+        }
+    }
+
     public static function logout() {
         if (!self::validToken()) return;
         $_SESSION = [];

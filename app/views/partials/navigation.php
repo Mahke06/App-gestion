@@ -6,7 +6,7 @@ $navigation = [
     ['label' => 'Tous les jeux', 'url' => '/games', 'ready' => true],
     ['label' => 'Catégories', 'url' => '/categories', 'ready' => true],
     ['label' => 'Plateformes', 'url' => '/platformes', 'ready' => true],
-    ['label' => 'Compte', 'url' => '/login', 'ready' => true],
+    ['label' => 'Compte', 'url' => $user ? '/profil' : '/login', 'ready' => true],
     ['label' => 'Commandes', 'url' => '/orders', 'ready' => true, 'roles' => ['Utilisateur', 'Gestionnaire', 'Admin']],
     ['label' => 'Clients', 'url' => '/customers', 'ready' => true, 'roles' => ['Gestionnaire', 'Admin']],
     ['label' => 'Tableau de bord', 'url' => '/dashboard', 'ready' => false, 'roles' => ['Gestionnaire', 'Admin']],
@@ -22,7 +22,7 @@ $navEscape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, '
     </a>
     <div class="app-session">
         <span>MGA</span>
-        <a href="/login" class="app-user"><?= $navEscape($user['nom_user'] ?? 'Invité') ?></a>
+        <a href="<?= $user ? '/profil' : '/login' ?>" class="app-user"><?= $navEscape($user['nom_user'] ?? 'Invité') ?></a>
     </div>
 </header>
 <aside class="app-sidebar">
