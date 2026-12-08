@@ -21,6 +21,7 @@ Flight::route('GET /product/@id', ['ProductController', 'show']);
 Flight::route('GET /register', ['AuthController', 'showRegister']);
 Flight::route('POST /register', ['AuthController', 'postRegister']);
 Flight::route('GET /login', ['AuthController', 'showLogin']);
+Flight::route('GET /profil', ['AuthController', 'profile']);
 Flight::route('POST /login', ['AuthController', 'postLogin']);
 Flight::route('POST /logout', ['AuthController', 'logout']);
 Flight::route('GET /produits', ['ProductController', 'index']);
