@@ -5,17 +5,25 @@
     --app-border: #252d40;
     --app-muted: #96a2b8;
     --app-accent: #00a3d9;
+    --app-topbar-height: 54px;
 }
+
+html { scroll-padding-top: calc(var(--app-topbar-height) + 16px); }
 
 .auth-page {
     margin: 0;
+    padding-top: var(--app-topbar-height);
     background: var(--app-bg);
     color: #e3e7f0;
     font-family: var(--bs-font-sans-serif);
 }
 
 .app-topbar {
-    min-height: 54px;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 1030;
+    height: var(--app-topbar-height);
+    background: var(--app-bg);
     padding: .65rem 1.75rem;
     border-bottom: 1px solid var(--app-border);
     display: flex;
@@ -40,11 +48,15 @@
 .app-user:hover { color: var(--app-accent); }
 
 .app-sidebar {
-    position: absolute;
-    top: 66px;
+    position: fixed;
+    top: calc(var(--app-topbar-height) + 12px);
+    bottom: 14px;
+    z-index: 1020;
     left: 14px;
     width: 260px;
-    min-height: calc(100svh - 80px);
+    overflow-y: auto;
+    background: var(--app-bg);
+    scrollbar-width: thin;
     padding: 3.5rem .7rem 1.5rem;
     border: 1px solid var(--app-border);
     border-radius: 22px;
@@ -68,7 +80,7 @@
 .auth-container {
     display: grid;
     place-items: start center;
-    min-height: calc(100svh - 54px);
+    min-height: calc(100svh - var(--app-topbar-height));
     margin-left: 288px;
     padding: 4rem 1.5rem 3rem;
 }
@@ -114,15 +126,29 @@
 .auth-page a:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 3px; }
 
 @media (max-width: 767px) {
+    :root { --app-topbar-height: 60px; }
+    html { scroll-padding-top: calc(var(--app-topbar-height) + 88px); }
+    .auth-page { padding-top: calc(var(--app-topbar-height) + 76px); }
     .app-topbar { padding: .8rem 1rem; }
     .app-session { gap: 1rem; }
     .app-user { max-width: 100px; }
-    .app-sidebar { position: static; width: auto; min-height: 0; margin: .75rem; padding: .4rem; border-radius: 14px; }
+    .app-sidebar {
+        top: calc(var(--app-topbar-height) + 8px);
+        right: 12px;
+        bottom: auto;
+        left: 12px;
+        width: auto;
+        height: 52px;
+        padding: .35rem;
+        border-radius: 14px;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
     .app-menu-label { display: none; }
-    .app-sidebar .nav { flex-direction: row; flex-wrap: wrap; gap: .2rem; }
-    .app-sidebar .nav-link { min-height: 38px; padding: .5rem .65rem; font-size: .8rem; }
+    .app-sidebar .nav { flex-direction: row; flex-wrap: nowrap; gap: .2rem; width: max-content; min-width: 100%; }
+    .app-sidebar .nav-link { flex-shrink: 0; white-space: nowrap; min-height: 38px; padding: .5rem .65rem; font-size: .8rem; }
     .app-sidebar .nav-link > span:last-child { display: none; }
-    .auth-container { margin-left: 0; min-height: calc(100svh - 180px); padding: 2rem 1.25rem; }
+    .auth-container { margin-left: 0; min-height: calc(100svh - var(--app-topbar-height) - 76px); padding: 2rem 1.25rem; }
     .auth-logo { width: 80px; height: 80px; }
     .auth-card { min-height: 0; }
     .auth-card .card-body { padding: 1.5rem; }

@@ -1,0 +1,1089 @@
+{
+  "notice": "Images provenant de Wikipédia, de Steam et des sites officiels des éditeurs. Les droits et conditions de réutilisation dépendent de chaque source.",
+  "images": [
+    {
+      "product_id": 1,
+      "game": "The Legend of Zelda: Breath of the Wild",
+      "path": "/images/cover/001-the-legend-of-zelda-breath-of-the-wild.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda%3A_Breath_of_the_Wild",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/c/c6/The_Legend_of_Zelda_Breath_of_the_Wild.jpg",
+      "sha256": "8506bddcebf4694c784a122b8e70fe01e31fca97fda5c90c3ab3f1d064cddfcb",
+      "file_page": "https://en.wikipedia.org/wiki/File:The_Legend_of_Zelda_Breath_of_the_Wild.jpg"
+    },
+    {
+      "product_id": 2,
+      "game": "Call of Duty: Modern Warfare",
+      "path": "/images/cover/002-call-of-duty-modern-warfare.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Call_of_Duty%3A_Modern_Warfare_%282019_video_game%29",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/1/1f/Call_of_Duty_Modern_Warfare_%282019%29_cover.jpg",
+      "sha256": "b90f4e1bdbcbe3399a8771316bae1e2e705534cf4fad974829d8df4c96b04052",
+      "file_page": "https://en.wikipedia.org/wiki/File:Call_of_Duty_Modern_Warfare_%282019%29_cover.jpg"
+    },
+    {
+      "product_id": 3,
+      "game": "FIFA 23",
+      "path": "/images/cover/003-fifa-23.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/FIFA_23",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/a/a6/FIFA_23_Cover.jpg",
+      "sha256": "76914dbd85167747b29fb63c4f894fbd33310c1d8429f0d235b4a0d515193563",
+      "file_page": "https://en.wikipedia.org/wiki/File:FIFA_23_Cover.jpg"
+    },
+    {
+      "product_id": 4,
+      "game": "Forza Horizon 5",
+      "path": "/images/cover/004-forza-horizon-5.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Forza_Horizon_5",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/8/86/Forza_Horizon_5_cover_art.jpg",
+      "sha256": "c9cea44c1cca95b2a58ac5734058069863cd744d658c083a6ba516a8c27da93c",
+      "file_page": "https://en.wikipedia.org/wiki/File:Forza_Horizon_5_cover_art.jpg"
+    },
+    {
+      "product_id": 5,
+      "game": "Stardew Valley",
+      "path": "/images/cover/005-stardew-valley.png",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Stardew_Valley",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/f/fd/Logo_of_Stardew_Valley.png",
+      "sha256": "c669822d3ec053a7515e714f2eb5aa496357841a802f78cf9670ef70b17c4e0f",
+      "file_page": "https://en.wikipedia.org/wiki/File:Logo_of_Stardew_Valley.png"
+    },
+    {
+      "product_id": 6,
+      "game": "Final Fantasy VII Remake",
+      "path": "/images/cover/006-final-fantasy-vii-remake.png",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Final_Fantasy_VII_Remake",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/c/ce/FFVIIRemake.png",
+      "sha256": "7e1bbb8d5a00990dc45d1956be7dde51e83e7a8fa8c9a41955ae45d3df63f93a",
+      "file_page": "https://en.wikipedia.org/wiki/File:FFVIIRemake.png"
+    },
+    {
+      "product_id": 7,
+      "game": "Age of Empires IV",
+      "path": "/images/cover/007-age-of-empires-iv.png",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Age_of_Empires_IV",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/0/08/Age_of_Empires_IV_Cover_Art.png",
+      "sha256": "9776baf03c67698dc469dc2c9849d9effe5295ffbd28b7f1787283b8e3653f6c",
+      "file_page": "https://en.wikipedia.org/wiki/File:Age_of_Empires_IV_Cover_Art.png"
+    },
+    {
+      "product_id": 8,
+      "game": "Super Mario Odyssey",
+      "path": "/images/cover/008-super-mario-odyssey.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Super_Mario_Odyssey",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/8/8d/Super_Mario_Odyssey.jpg",
+      "sha256": "f076ac6ab5016c04987fbe13ee1ee25275d5c12b50ddf30a8d733ac94e41d924",
+      "file_page": "https://en.wikipedia.org/wiki/File:Super_Mario_Odyssey.jpg"
+    },
+    {
+      "product_id": 9,
+      "game": "Resident Evil Village",
+      "path": "/images/cover/009-resident-evil-village.png",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Resident_Evil_Village",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/2/2c/Resident_Evil_Village.png",
+      "sha256": "735acafb530d4fa5eecd225dd07790fb75599a33d1cc3bce786c89941fdd4e7a",
+      "file_page": "https://en.wikipedia.org/wiki/File:Resident_Evil_Village.png"
+    },
+    {
+      "product_id": 10,
+      "game": "The Witcher 3: Wild Hunt",
+      "path": "/images/cover/010-the-witcher-3-wild-hunt.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/The_Witcher_3%3A_Wild_Hunt",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/The_Witcher_3_-_Standard_Edition_Unboxing_%28Official_Trailer%29_cover.jpg",
+      "sha256": "ac1344861d86e3c08f275eb94234924d499588404a1b24de1f5b03ed31a26692",
+      "file_page": "https://en.wikipedia.org/wiki/File:The_Witcher_3_-_Standard_Edition_Unboxing_%28Official_Trailer%29_cover.jpg"
+    },
+    {
+      "product_id": 11,
+      "game": "Minecraft",
+      "path": "/images/cover/011-minecraft.jpg",
+      "provider": "Publisher",
+      "source_page": "https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc",
+      "image_url": "https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/key-art/Hero-Image_Vanilla_Standard_1200x675.jpg",
+      "sha256": "f82ac7d1823d4fa6796a14da02dcaebfc615cbba83cbd6f8d382beb113c67c4e"
+    },
+    {
+      "product_id": 12,
+      "game": "Grand Theft Auto V",
+      "path": "/images/cover/012-grand-theft-auto-v.png",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Grand_Theft_Auto_V",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/a/a5/Grand_Theft_Auto_V.png",
+      "sha256": "6b4c311887d79f1f1752c5cdd33082b60c50e9bf0d9a68495e8dca0f2e21d4e9",
+      "file_page": "https://en.wikipedia.org/wiki/File:Grand_Theft_Auto_V.png"
+    },
+    {
+      "product_id": 13,
+      "game": "Overwatch",
+      "path": "/images/cover/013-overwatch.jpg",
+      "provider": "Publisher",
+      "source_page": "https://overwatch.blizzard.com/en-us/",
+      "image_url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt2477dcaf4ebd440c/blt45586c965db08717/6823abc24dee72d806fff5e2/OpenGraph.jpg",
+      "sha256": "01cee700fe48328470563f3192ef884510743cb5f6c2796924658b9ee2bb9bdc"
+    },
+    {
+      "product_id": 14,
+      "game": "Animal Crossing: New Horizons",
+      "path": "/images/cover/014-animal-crossing-new-horizons.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Animal_Crossing%3A_New_Horizons",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/1/1f/Animal_Crossing_New_Horizons.jpg",
+      "sha256": "c9186469ca773215b176586c70cf4b6aaad428f371a3de304e4b8ac2aaa84e65",
+      "file_page": "https://en.wikipedia.org/wiki/File:Animal_Crossing_New_Horizons.jpg"
+    },
+    {
+      "product_id": 15,
+      "game": "Cyberpunk 2077",
+      "path": "/images/cover/015-cyberpunk-2077.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Cyberpunk_2077",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/9/9f/Cyberpunk_2077_box_art.jpg",
+      "sha256": "b055c3870ba73994b2fbb2385e4ce420628fd4c611fcc2d1491d42d5e5299e3d",
+      "file_page": "https://en.wikipedia.org/wiki/File:Cyberpunk_2077_box_art.jpg"
+    },
+    {
+      "product_id": 16,
+      "game": "Elden Ring",
+      "path": "/images/cover/016-elden-ring.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Elden_Ring",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/b/b9/Elden_Ring_Box_art.jpg",
+      "sha256": "6951f525a1b69fd7f5571161c38bce629b19e5c98c1a2ece4093bbbc0e713a40",
+      "file_page": "https://en.wikipedia.org/wiki/File:Elden_Ring_Box_art.jpg"
+    },
+    {
+      "product_id": 17,
+      "game": "Baldur’s Gate 3",
+      "path": "/images/cover/017-baldurs-gate-3.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Baldur%27s_Gate_3",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/1/12/Baldur%27s_Gate_3_cover_art.jpg",
+      "sha256": "88a0775569a899dcfa39e5178a7713a4c702944c92bc35ee4676251d2452a5ad",
+      "file_page": "https://en.wikipedia.org/wiki/File:Baldur%27s_Gate_3_cover_art.jpg"
+    },
+    {
+      "product_id": 18,
+      "game": "Hades",
+      "path": "/images/cover/018-hades.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Hades_%28video_game%29",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/c/cc/Hades_cover_art.jpg",
+      "sha256": "48280a065589ceb2770eafec86973d9abadd35d8cc1219ee42db5dd3f6d703cc",
+      "file_page": "https://en.wikipedia.org/wiki/File:Hades_cover_art.jpg"
+    },
+    {
+      "product_id": 19,
+      "game": "Hollow Knight",
+      "path": "/images/cover/019-hollow-knight.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Hollow_Knight",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/d/de/Hollow_Knight_2026_cover_art.jpg",
+      "sha256": "75a3d223abbeef1cbb068a0910e2a9a75abccff77f66ae35f44f3d6223c0f575",
+      "file_page": "https://en.wikipedia.org/wiki/File:Hollow_Knight_2026_cover_art.jpg"
+    },
+    {
+      "product_id": 20,
+      "game": "Celeste",
+      "path": "/images/cover/020-celeste.png",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Celeste_%28video_game%29",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Celeste_box_art_full.png/960px-Celeste_box_art_full.png",
+      "sha256": "0327aca2f09467292465457479dbb8de08d26e38b755820164d4a2151cc45c7e",
+      "file_page": "https://en.wikipedia.org/wiki/File:Celeste_box_art_full.png"
+    },
+    {
+      "product_id": 21,
+      "game": "Valheim",
+      "path": "/images/cover/021-valheim.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/892970/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/892970/library_600x900.jpg",
+      "sha256": "451954665ab7c994daedf2a132a4e3e7eda667b037c6c2c568251c6e81fd571f"
+    },
+    {
+      "product_id": 22,
+      "game": "Ori and the Blind Forest",
+      "path": "/images/cover/022-ori-and-the-blind-forest.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Ori_and_the_Blind_Forest",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/b/b2/Ori_and_the_Blind_Forest_Logo.jpg",
+      "sha256": "fed929a3e525f35629d8d0225dee975b0d259c47567897d8380af3c57c2aba99",
+      "file_page": "https://en.wikipedia.org/wiki/File:Ori_and_the_Blind_Forest_Logo.jpg"
+    },
+    {
+      "product_id": 23,
+      "game": "Cuphead",
+      "path": "/images/cover/023-cuphead.png",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Cuphead",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/e/eb/Cuphead_%28artwork%29.png",
+      "sha256": "9bfebaac9471da07b8708edb3912d5f04d430d90751b56249d5d573e98a29cdd",
+      "file_page": "https://en.wikipedia.org/wiki/File:Cuphead_%28artwork%29.png"
+    },
+    {
+      "product_id": 24,
+      "game": "Dead Cells",
+      "path": "/images/cover/024-dead-cells.png",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Dead_Cells",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/1/1f/Dead_cells_cover_art.png",
+      "sha256": "e4b4cd3fd9044ee9d97acb76c8d475e8e5b31a7c458b813011f98cf4f41d5860",
+      "file_page": "https://en.wikipedia.org/wiki/File:Dead_cells_cover_art.png"
+    },
+    {
+      "product_id": 25,
+      "game": "The Binding of Isaac: Rebirth",
+      "path": "/images/cover/025-the-binding-of-isaac-rebirth.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/The_Binding_of_Isaac%3A_Rebirth",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/e/e1/The_Binding_of_Issac_Rebirth_cover.jpg",
+      "sha256": "68cc426e0023c7ed121cf364d7d88b318e7f964cfd084c92716402b5ab1a5a44",
+      "file_page": "https://en.wikipedia.org/wiki/File:The_Binding_of_Issac_Rebirth_cover.jpg"
+    },
+    {
+      "product_id": 26,
+      "game": "Balatro",
+      "path": "/images/cover/026-balatro.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/2379780/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/2379780/library_600x900.jpg",
+      "sha256": "4c099ffabeed7c44697f225ee3d3a695eafb9f52b27fe4b4e6397c81c9f03e8b"
+    },
+    {
+      "product_id": 27,
+      "game": "Risk of Rain 2",
+      "path": "/images/cover/027-risk-of-rain-2.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Risk_of_Rain_2",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/c/c1/Risk_of_Rain_2.jpg",
+      "sha256": "cbd9c016a428411d11f26626a6adfbee208321f1a76e68c16baf963f468b4b61",
+      "file_page": "https://en.wikipedia.org/wiki/File:Risk_of_Rain_2.jpg"
+    },
+    {
+      "product_id": 28,
+      "game": "Deep Rock Galactic",
+      "path": "/images/cover/028-deep-rock-galactic.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Deep_Rock_Galactic",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/b/b3/Deep_rock_galactic_cover_art.jpg",
+      "sha256": "cb959475a838b876747296b9dad9bcc8624ffadc168a024469a4329cb7942910",
+      "file_page": "https://en.wikipedia.org/wiki/File:Deep_rock_galactic_cover_art.jpg"
+    },
+    {
+      "product_id": 29,
+      "game": "Satisfactory",
+      "path": "/images/cover/029-satisfactory.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/526870/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/526870/library_600x900.jpg",
+      "sha256": "60b448b14d660fa8d08d4110dad467cee17e0d665dd10f41f9833ed0a62c89d1"
+    },
+    {
+      "product_id": 30,
+      "game": "RimWorld",
+      "path": "/images/cover/030-rimworld.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/294100/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/294100/library_600x900.jpg",
+      "sha256": "98de7a84c26d97dc52e1e35b3e0f1b8a9ce02f09efe31e9634ffd1d80ecb40f9"
+    },
+    {
+      "product_id": 31,
+      "game": "Cities: Skylines",
+      "path": "/images/cover/031-cities-skylines.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Cities%3A_Skylines",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/5/58/Cities_Skylines_cover_art.jpg",
+      "sha256": "58e44a09d21e8927e512d62c7561bf3d6c9508022e554d501dc1873b5261a739",
+      "file_page": "https://en.wikipedia.org/wiki/File:Cities_Skylines_cover_art.jpg"
+    },
+    {
+      "product_id": 32,
+      "game": "Planet Coaster",
+      "path": "/images/cover/032-planet-coaster.png",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Planet_Coaster",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/6/60/Planet_coaster_box.png",
+      "sha256": "93741873e887fd605f7a73e216909e761e4c350debf94eb8ddcfdfd38cad4292",
+      "file_page": "https://en.wikipedia.org/wiki/File:Planet_coaster_box.png"
+    },
+    {
+      "product_id": 33,
+      "game": "Euro Truck Simulator 2",
+      "path": "/images/cover/033-euro-truck-simulator-2.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Euro_Truck_Simulator_2",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/0/0e/Euro_Truck_Simulator_2_cover.jpg",
+      "sha256": "a9b069eb2dea7c7de689d2fd76c4abeb017d4b272a4aa867956ba7273517b27a",
+      "file_page": "https://en.wikipedia.org/wiki/File:Euro_Truck_Simulator_2_cover.jpg"
+    },
+    {
+      "product_id": 34,
+      "game": "Farming Simulator 22",
+      "path": "/images/cover/034-farming-simulator-22.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/1248130/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/1248130/library_600x900.jpg",
+      "sha256": "bee02b7ddfb6a81ae412b8baaf9b6be35de06150f37debd3525f3a1afb9c137f"
+    },
+    {
+      "product_id": 35,
+      "game": "Raft",
+      "path": "/images/cover/035-raft.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/648800/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/648800/library_600x900.jpg",
+      "sha256": "c31de1b056dab3f990e1724a8e2bf75b0540546734133bbf45a80f035cb79e32"
+    },
+    {
+      "product_id": 36,
+      "game": "Subnautica",
+      "path": "/images/cover/036-subnautica.png",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Subnautica",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/6/6d/Subnautica_cover_art.png",
+      "sha256": "b8964c558bfdf9ccf372ea91bea0fe9319b1c9a5d47a8de2255083e45f7cb1f1",
+      "file_page": "https://en.wikipedia.org/wiki/File:Subnautica_cover_art.png"
+    },
+    {
+      "product_id": 37,
+      "game": "Don’t Starve",
+      "path": "/images/cover/037-dont-starve.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Don%27t_Starve",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/d/d2/Don%27t_Starve_cover.jpg",
+      "sha256": "45d5d02b1070d634421a4240e3080e4be021ba8ce2ae249062e7b2c14443b99c",
+      "file_page": "https://en.wikipedia.org/wiki/File:Don%27t_Starve_cover.jpg"
+    },
+    {
+      "product_id": 38,
+      "game": "Don’t Starve Together",
+      "path": "/images/cover/038-dont-starve-together.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Don%27t_Starve",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/d/d2/Don%27t_Starve_cover.jpg",
+      "sha256": "45d5d02b1070d634421a4240e3080e4be021ba8ce2ae249062e7b2c14443b99c",
+      "file_page": "https://en.wikipedia.org/wiki/File:Don%27t_Starve_cover.jpg"
+    },
+    {
+      "product_id": 39,
+      "game": "Project Zomboid",
+      "path": "/images/cover/039-project-zomboid.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Project_Zomboid",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/0/0c/Boxshot_of_video_game_Project_zomboid.jpg",
+      "sha256": "98b405af024834a667e4bbc5468828ecd414bec7da2dcae595eb66f51c4508c9",
+      "file_page": "https://en.wikipedia.org/wiki/File:Boxshot_of_video_game_Project_zomboid.jpg"
+    },
+    {
+      "product_id": 40,
+      "game": "Sons of the Forest",
+      "path": "/images/cover/040-sons-of-the-forest.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Sons_of_the_Forest",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/3/3d/Sons_of_the_Forest.jpg",
+      "sha256": "11f2948d1ef42e43bc24ad87b9c8b66a2d96b29bdbce4408c58dab7f5c029e4b",
+      "file_page": "https://en.wikipedia.org/wiki/File:Sons_of_the_Forest.jpg"
+    },
+    {
+      "product_id": 41,
+      "game": "Lethal Company",
+      "path": "/images/cover/041-lethal-company.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/1966720/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/1966720/library_600x900.jpg",
+      "sha256": "81c397fc4575e4efc2ff47a169eed97eeccecf7b986575cabb3566363c781882"
+    },
+    {
+      "product_id": 42,
+      "game": "Phasmophobia",
+      "path": "/images/cover/042-phasmophobia.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/739630/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/739630/library_600x900.jpg",
+      "sha256": "ebd001ca731f3a49ffe85c79c0982cbeff8faf743dd85f89dee07367422753e2"
+    },
+    {
+      "product_id": 43,
+      "game": "Dying Light 2 Stay Human",
+      "path": "/images/cover/043-dying-light-2-stay-human.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Dying_Light_2",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/6/6d/Dying_Light_2_cover_art.jpg",
+      "sha256": "4c24dcd7d91866f957df0bc3e79c5105f2084c4990ea27f9dab604de3a3777ac",
+      "file_page": "https://en.wikipedia.org/wiki/File:Dying_Light_2_cover_art.jpg"
+    },
+    {
+      "product_id": 44,
+      "game": "Left 4 Dead 2",
+      "path": "/images/cover/044-left-4-dead-2.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Left_4_Dead_2",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/b/ba/Left4Dead2.jpg",
+      "sha256": "817f2a068a72d03538c2840b870ad6f53e8457499d96d552f154e79dab70b674",
+      "file_page": "https://en.wikipedia.org/wiki/File:Left4Dead2.jpg"
+    },
+    {
+      "product_id": 45,
+      "game": "Portal 2",
+      "path": "/images/cover/045-portal-2.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/620/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/620/library_600x900.jpg",
+      "sha256": "4e387956ce49985b1d9079047856270736125083de5a1e884af88e38c7edf653"
+    },
+    {
+      "product_id": 46,
+      "game": "Half-Life",
+      "path": "/images/cover/046-half-life.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/70/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/70/library_600x900.jpg",
+      "sha256": "1e3200fc5e4031e66ec34ee0993162ccc343c2fa1d5b8351bbb72d36c92105c1"
+    },
+    {
+      "product_id": 47,
+      "game": "Half-Life 2",
+      "path": "/images/cover/047-half-life-2.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/220/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/220/library_600x900.jpg",
+      "sha256": "15ebcce4f61f073459a9b81037b4a559f80523f7e11e8285f5dbb406a147f452"
+    },
+    {
+      "product_id": 48,
+      "game": "DOOM Eternal",
+      "path": "/images/cover/048-doom-eternal.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/782330/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/782330/library_600x900.jpg",
+      "sha256": "5462e465dcdb34a71bb14658a8330e08033a42ce157fe7b7295d5ea3a146b0e1"
+    },
+    {
+      "product_id": 49,
+      "game": "Titanfall 2",
+      "path": "/images/cover/049-titanfall-2.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/1237970/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/1237970/library_600x900.jpg",
+      "sha256": "983c386492d36bf30156aca979bed9042b0106bd88e2a3165fff95dbb35404f7"
+    },
+    {
+      "product_id": 50,
+      "game": "Ready or Not",
+      "path": "/images/cover/050-ready-or-not.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/1144200/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/1144200/library_600x900.jpg",
+      "sha256": "acc66d5d11b0f738ac46f0cd230cb0e0dbb86f84c9ffaf063978d7ac2bdefcc3"
+    },
+    {
+      "product_id": 51,
+      "game": "BioShock",
+      "path": "/images/cover/051-bioshock.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/BioShock",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/6/6d/BioShock_cover.jpg",
+      "sha256": "92f281198524981f0a795be9eea1fcaa41eb569b745ac4c2f64324ec618ac81f",
+      "file_page": "https://en.wikipedia.org/wiki/File:BioShock_cover.jpg"
+    },
+    {
+      "product_id": 52,
+      "game": "BioShock Infinite",
+      "path": "/images/cover/052-bioshock-infinite.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/8870/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/8870/library_600x900.jpg",
+      "sha256": "16ad1be52c33262628f5b766cb0bec2af0a9698a758a27043262292645b65abd"
+    },
+    {
+      "product_id": 53,
+      "game": "Resident Evil 2",
+      "path": "/images/cover/053-resident-evil-2.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/883710/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/883710/library_600x900.jpg",
+      "sha256": "d5cdcb1a26567708c4df5fc1c351f8b7cac634c9f4e47225a7743e08eac7da69"
+    },
+    {
+      "product_id": 54,
+      "game": "Resident Evil 4",
+      "path": "/images/cover/054-resident-evil-4.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/2050650/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/2050650/library_600x900.jpg",
+      "sha256": "2790a676fc4eb2f65682d0db1a7c02ea4dae680cee4b0f90f8dd73b0f8c6044b"
+    },
+    {
+      "product_id": 55,
+      "game": "Resident Evil 7 biohazard",
+      "path": "/images/cover/055-resident-evil-7-biohazard.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/418370/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/418370/library_600x900.jpg",
+      "sha256": "cefd8b430228e02e52aa79c4bb3f9be878c70cfc081c6e5f0d1d5df78a2ecfe4"
+    },
+    {
+      "product_id": 56,
+      "game": "Dark Souls III",
+      "path": "/images/cover/056-dark-souls-iii.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/374320/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/374320/library_600x900.jpg",
+      "sha256": "09b7ba76a8527d86dce4060eb6548b83327fb9e477713cdd54d543149227d5d0"
+    },
+    {
+      "product_id": 57,
+      "game": "Dark Souls: Remastered",
+      "path": "/images/cover/057-dark-souls-remastered.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/570940/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/570940/library_600x900.jpg",
+      "sha256": "7f2a40a7687c1274906b9fad3cb6ecb809c861486af360d72dcaf1960a532fe9"
+    },
+    {
+      "product_id": 58,
+      "game": "The Elder Scrolls V: Skyrim Special Edition",
+      "path": "/images/cover/058-the-elder-scrolls-v-skyrim-special-edition.png",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/The_Elder_Scrolls_V%3A_Skyrim",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/1/15/The_Elder_Scrolls_V_Skyrim_cover.png",
+      "sha256": "f1e55d50c65d8ea5be4a45f257d01ebddf8f63b60c3ce28d726c8a6dd205c838",
+      "file_page": "https://en.wikipedia.org/wiki/File:The_Elder_Scrolls_V_Skyrim_cover.png"
+    },
+    {
+      "product_id": 59,
+      "game": "Fallout: New Vegas",
+      "path": "/images/cover/059-fallout-new-vegas.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/22380/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/22380/library_600x900.jpg",
+      "sha256": "d3e8f482538c4215333ef677fc14e9bd6d56aee9c1a312d4d98a348f846f7cb7"
+    },
+    {
+      "product_id": 60,
+      "game": "Mass Effect Legendary Edition",
+      "path": "/images/cover/060-mass-effect-legendary-edition.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/1328670/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/1328670/library_600x900.jpg",
+      "sha256": "3c0d8c36ea3a94b31650e7e81127bca2ef92e47e3c02dbd3feaddc7073ee4704"
+    },
+    {
+      "product_id": 61,
+      "game": "Dragon Age: Inquisition",
+      "path": "/images/cover/061-dragon-age-inquisition.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/1222690/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/1222690/library_600x900.jpg",
+      "sha256": "0d726830a715f53b58567c7e7ca6571656fa708bd08e36b96b64f97bef43c804"
+    },
+    {
+      "product_id": 62,
+      "game": "Disco Elysium",
+      "path": "/images/cover/062-disco-elysium.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Disco_Elysium",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/0/0d/Disco_Elysium_Poster.jpeg",
+      "sha256": "c23d5bcf722c22499b934c65a10d9bd0462b6bca38f0cba971edd4eff60b9625",
+      "file_page": "https://en.wikipedia.org/wiki/File:Disco_Elysium_Poster.jpeg"
+    },
+    {
+      "product_id": 63,
+      "game": "Undertale",
+      "path": "/images/cover/063-undertale.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/391540/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/391540/library_600x900.jpg",
+      "sha256": "9bf9277d8d2f9fbaf6cb559eff2f1509a4f8fad87c1cd6cb20b06ed58e46a56e"
+    },
+    {
+      "product_id": 64,
+      "game": "NieR:Automata",
+      "path": "/images/cover/064-nier-automata.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/524220/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/524220/library_600x900.jpg",
+      "sha256": "778294066898c5b7b1e47525f42075a429f62a02e2df62f1e078840e3d86ecfa"
+    },
+    {
+      "product_id": 65,
+      "game": "Monster Hunter Rise",
+      "path": "/images/cover/065-monster-hunter-rise.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/1446780/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/1446780/library_600x900.jpg",
+      "sha256": "0fa2d4cb961f349e89f12a29638a3c82d53922e9fce9f4ca1a058d2a6bee932a"
+    },
+    {
+      "product_id": 66,
+      "game": "God of War",
+      "path": "/images/cover/066-god-of-war.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/God_of_War_%282018_video_game%29",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/a/a7/God_of_War_4_cover.jpg",
+      "sha256": "7b66ac12d8ff0ed09a3bc09fb5a08c6edfdb65486a10bed66421150c8e6ec6ad",
+      "file_page": "https://en.wikipedia.org/wiki/File:God_of_War_4_cover.jpg"
+    },
+    {
+      "product_id": 67,
+      "game": "Horizon Forbidden West",
+      "path": "/images/cover/067-horizon-forbidden-west.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/2420110/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/2420110/library_600x900.jpg",
+      "sha256": "6183e72424d24331b994563bb59eb06a9d5b3c7bee2f74a39fd4438f5869dd3c"
+    },
+    {
+      "product_id": 68,
+      "game": "Marvel’s Spider-Man Remastered",
+      "path": "/images/cover/068-marvels-spider-man-remastered.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/1817070/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/1817070/library_600x900.jpg",
+      "sha256": "968ab863f16ac15e4943617baf2c61dd1c8b98a699d96e7cbf981d97d0276e05"
+    },
+    {
+      "product_id": 69,
+      "game": "Marvel’s Spider-Man: Miles Morales",
+      "path": "/images/cover/069-marvels-spider-man-miles-morales.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/1817190/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/1817190/library_600x900.jpg",
+      "sha256": "4ac06c8625a77b30090733c4647eb59acb680f3a8c8a796c9a1237782ea4dfbd"
+    },
+    {
+      "product_id": 70,
+      "game": "Batman: Arkham City",
+      "path": "/images/cover/070-batman-arkham-city.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/200260/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/200260/library_600x900.jpg",
+      "sha256": "66888f11b8cb67b594dc4147d0339c87e3b12b430010049932fc27f14ec76a60"
+    },
+    {
+      "product_id": 71,
+      "game": "Batman: Arkham Knight",
+      "path": "/images/cover/071-batman-arkham-knight.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/208650/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/208650/library_600x900.jpg",
+      "sha256": "e3c33cc13d4596bbcb4e44c0ce6d8c7acda1f26c243c1a530c18448c82a6b857"
+    },
+    {
+      "product_id": 72,
+      "game": "Assassin’s Creed Origins",
+      "path": "/images/cover/072-assassins-creed-origins.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/582160/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/582160/library_600x900.jpg",
+      "sha256": "56aa2f7529d0cdc642b0a4d243cb82e262a3cef2cea651f4bd8d11c4c28ec2fe"
+    },
+    {
+      "product_id": 73,
+      "game": "Assassin’s Creed Valhalla",
+      "path": "/images/cover/073-assassins-creed-valhalla.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Assassin%27s_Creed_Valhalla",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/f/ff/Assassin%27s_Creed_Valhalla_cover.jpg",
+      "sha256": "119a3042bed8513bbddc74a351658ce275aa2ff136c03e2417b53747e169b300",
+      "file_page": "https://en.wikipedia.org/wiki/File:Assassin%27s_Creed_Valhalla_cover.jpg"
+    },
+    {
+      "product_id": 74,
+      "game": "Tomb Raider",
+      "path": "/images/cover/074-tomb-raider.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Tomb_Raider_%282013_video_game%29",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/f/f1/TombRaider2013.jpg",
+      "sha256": "221431a7ed4df55427e40e5f4f7ffbc67fae52fb7a4fc3ebb10a17b876970521",
+      "file_page": "https://en.wikipedia.org/wiki/File:TombRaider2013.jpg"
+    },
+    {
+      "product_id": 75,
+      "game": "Rise of the Tomb Raider",
+      "path": "/images/cover/075-rise-of-the-tomb-raider.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/391220/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/391220/library_600x900.jpg",
+      "sha256": "7c09901ef4024aa74d6eef8c5ca356b706e5170563bdbfdd650e3b9968607119"
+    },
+    {
+      "product_id": 76,
+      "game": "Uncharted: Legacy of Thieves Collection",
+      "path": "/images/cover/076-uncharted-legacy-of-thieves-collection.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/1659420/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/1659420/library_600x900.jpg",
+      "sha256": "d8719263596f34fda51cd891a90c329637cea38cb07c4e05356d5cfba8634e9d"
+    },
+    {
+      "product_id": 77,
+      "game": "A Plague Tale: Innocence",
+      "path": "/images/cover/077-a-plague-tale-innocence.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/752590/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/752590/library_600x900.jpg",
+      "sha256": "b69822cf409e00a67490a91a3d995aa29b88cb80f67101574f5cc1fe0a9452ef"
+    },
+    {
+      "product_id": 78,
+      "game": "Hellblade: Senua’s Sacrifice",
+      "path": "/images/cover/078-hellblade-senuas-sacrifice.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Hellblade%3A_Senua%27s_Sacrifice",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/d/d4/Hellblade_-_Senua%27s_Sacrifice.jpg",
+      "sha256": "36d41bcc7fc5bff3fb12b340d21c49cf9eb3d091687ae1d034af7c111d1246e1",
+      "file_page": "https://en.wikipedia.org/wiki/File:Hellblade_-_Senua%27s_Sacrifice.jpg"
+    },
+    {
+      "product_id": 79,
+      "game": "Control",
+      "path": "/images/cover/079-control.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/870780/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/870780/library_600x900.jpg",
+      "sha256": "2d954c3d8590da51ec98e6c72f197c9ffe7bc894b7b998f0513d849170f72f49"
+    },
+    {
+      "product_id": 80,
+      "game": "Alan Wake",
+      "path": "/images/cover/080-alan-wake.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/108710/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/108710/library_600x900.jpg",
+      "sha256": "a0119d7b330b740c810f486f2dc654fe6aa8ada6fc7712d525f28c04438ac88a"
+    },
+    {
+      "product_id": 81,
+      "game": "Detroit: Become Human",
+      "path": "/images/cover/081-detroit-become-human.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/1222140/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/1222140/library_600x900.jpg",
+      "sha256": "8d001a7445d7232906da6ccea641d2a303cb106f5a1daf904ab554d452b90c7d"
+    },
+    {
+      "product_id": 82,
+      "game": "Heavy Rain",
+      "path": "/images/cover/082-heavy-rain.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/960910/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/960910/library_600x900.jpg",
+      "sha256": "d8cac6e56cd3cdd48fffcecdfa5c03e3962de1f501a79a299ecfea4fd202e9aa"
+    },
+    {
+      "product_id": 83,
+      "game": "Life is Strange",
+      "path": "/images/cover/083-life-is-strange.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/319630/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/319630/library_600x900.jpg",
+      "sha256": "4736574d2e45dbd19898cbe95d3883df17d21f2efd0a7e4be7c6537f7e4da65f"
+    },
+    {
+      "product_id": 84,
+      "game": "Outer Wilds",
+      "path": "/images/cover/084-outer-wilds.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Outer_Wilds",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/f/f6/Outer_Wilds_Steam_artwork.jpg",
+      "sha256": "285521c3ab499cb6fd08d69f84297df434e8359178d4d68a04794c5ccb276c1d",
+      "file_page": "https://en.wikipedia.org/wiki/File:Outer_Wilds_Steam_artwork.jpg"
+    },
+    {
+      "product_id": 85,
+      "game": "No Man’s Sky",
+      "path": "/images/cover/085-no-mans-sky.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/275850/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/275850/library_600x900.jpg",
+      "sha256": "683f496f19d5f24555dcc179378f6ad1d6f9b2e3c8399bb42f34a89b9f0f03a0"
+    },
+    {
+      "product_id": 86,
+      "game": "Astroneer",
+      "path": "/images/cover/086-astroneer.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Astroneer",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/a/a9/Astroneer_cover_art.jpg",
+      "sha256": "e9ab7ff02b42e42d14632ae44a96217a5ebc9eca99b3de305714a2017916cc44",
+      "file_page": "https://en.wikipedia.org/wiki/File:Astroneer_cover_art.jpg"
+    },
+    {
+      "product_id": 87,
+      "game": "Sid Meier’s Civilization VI",
+      "path": "/images/cover/087-sid-meiers-civilization-vi.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/289070/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/289070/library_600x900.jpg",
+      "sha256": "c9a424481c71cf7a4992a404ca203b2a4da348336382493ce30482a042b4fa34"
+    },
+    {
+      "product_id": 88,
+      "game": "Sid Meier’s Civilization V",
+      "path": "/images/cover/088-sid-meiers-civilization-v.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/8930/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/8930/library_600x900.jpg",
+      "sha256": "d350080dec238d4719f5ac97ed437faed2395c06f333f9add5004e885ac1f3b8"
+    },
+    {
+      "product_id": 89,
+      "game": "StarCraft II",
+      "path": "/images/cover/089-starcraft-ii.jpg",
+      "provider": "Publisher",
+      "source_page": "https://starcraft2.blizzard.com/en-us/",
+      "image_url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/bltbe2068a317e02d9f/6966bac0fb2fd910dbda4a26/og_image.webp",
+      "sha256": "90ccd3b4d9a7dba2ac79d3a0d4a1a2aad0f8cf675ae708630a5c89dfcfddd2e1"
+    },
+    {
+      "product_id": 90,
+      "game": "Warcraft III: Reforged",
+      "path": "/images/cover/090-warcraft-iii-reforged.jpg",
+      "provider": "Publisher",
+      "source_page": "https://warcraft3.blizzard.com/en-us/",
+      "image_url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt806d59ff0b4e0508/6aa88158ad9209ba7f5629ef/rebirth_og.png",
+      "sha256": "e469457d8a431fa0c83c5411a1289c1bc2593f9948e95742d603af73853792b9"
+    },
+    {
+      "product_id": 91,
+      "game": "Total War: WARHAMMER III",
+      "path": "/images/cover/091-total-war-warhammer-iii.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Total_War%3A_Warhammer_III",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/2/27/Total_War_Warhammer_3_cover_art.jpg",
+      "sha256": "deeb1a2d46af55ecafbda329642346f520c66fded92ea22cc961b4c6a7d26d0f",
+      "file_page": "https://en.wikipedia.org/wiki/File:Total_War_Warhammer_3_cover_art.jpg"
+    },
+    {
+      "product_id": 92,
+      "game": "Crusader Kings III",
+      "path": "/images/cover/092-crusader-kings-iii.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/1158310/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/1158310/library_600x900.jpg",
+      "sha256": "e0ef81e8cd16122243b6f79dd076cbf72f1cfcc110755d7509d75b4d87e11fc8"
+    },
+    {
+      "product_id": 93,
+      "game": "Europa Universalis IV",
+      "path": "/images/cover/093-europa-universalis-iv.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/236850/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/236850/library_600x900.jpg",
+      "sha256": "f2a855f220546e63c1899a440fddd69122ae851b0ad418e5d0f36bce414f32a3"
+    },
+    {
+      "product_id": 94,
+      "game": "Hearts of Iron IV",
+      "path": "/images/cover/094-hearts-of-iron-iv.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/394360/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/394360/library_600x900.jpg",
+      "sha256": "e2d9dc4a1dbd133299249c81b140bb6a4f50b4ea343713dc511b1a8eb26bbd4a"
+    },
+    {
+      "product_id": 95,
+      "game": "XCOM 2",
+      "path": "/images/cover/095-xcom-2.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/268500/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/268500/library_600x900.jpg",
+      "sha256": "63f549c7ad19752cb30eee480ae26da1ffc7c088aded68c024acf980b2ce7a7a"
+    },
+    {
+      "product_id": 96,
+      "game": "Into the Breach",
+      "path": "/images/cover/096-into-the-breach.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/590380/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/590380/library_600x900.jpg",
+      "sha256": "0177be0a7b192b08c01898f07849576e7acf20dd6cc5eec9bbedf9ad0347382a"
+    },
+    {
+      "product_id": 97,
+      "game": "Frostpunk",
+      "path": "/images/cover/097-frostpunk.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/323190/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/323190/library_600x900.jpg",
+      "sha256": "1e91e157349d10bedc1a134aea00a0a6165b2294ebfafb3434acf36fc653ad45"
+    },
+    {
+      "product_id": 98,
+      "game": "Prison Architect",
+      "path": "/images/cover/098-prison-architect.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Prison_Architect",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/7/7b/Prison_Architect_Logo.jpg",
+      "sha256": "8db628bb5b3e92adfa1cf15afefef639b1ecbd970b5e2214bed0a4ffcfaa382b",
+      "file_page": "https://en.wikipedia.org/wiki/File:Prison_Architect_Logo.jpg"
+    },
+    {
+      "product_id": 99,
+      "game": "Two Point Hospital",
+      "path": "/images/cover/099-two-point-hospital.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/535930/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/535930/library_600x900.jpg",
+      "sha256": "f0f6d367ed3613fe61bed015b5d45bcc68a59f77fae5fd7cacd043ae3a7f6ab5"
+    },
+    {
+      "product_id": 100,
+      "game": "House Flipper",
+      "path": "/images/cover/100-house-flipper.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/613100/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/613100/library_600x900.jpg",
+      "sha256": "b56b11687bb2b31dcace502bd774470de7d48aee05b8496f81eb0608a28910a1"
+    },
+    {
+      "product_id": 101,
+      "game": "PowerWash Simulator",
+      "path": "/images/cover/101-powerwash-simulator.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/1290000/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/1290000/library_600x900.jpg",
+      "sha256": "9f1d5d61216f37035f21b7ef30f5433dd00b9728b6794971d4b87e67a8d918f3"
+    },
+    {
+      "product_id": 102,
+      "game": "SnowRunner",
+      "path": "/images/cover/102-snowrunner.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/1465360/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/1465360/library_600x900.jpg",
+      "sha256": "34b55bb4a9ef3e76b3577bade173a21bca061ba673edbd14bb785a16fe0f7c95"
+    },
+    {
+      "product_id": 103,
+      "game": "Assetto Corsa",
+      "path": "/images/cover/103-assetto-corsa.png",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Assetto_Corsa",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/c/c8/Assetto_Corsa_cover.png",
+      "sha256": "66287e6b0c4b2fdd0263676f321c9281d6499b57bc207bbd8d53a3ce05178acd",
+      "file_page": "https://en.wikipedia.org/wiki/File:Assetto_Corsa_cover.png"
+    },
+    {
+      "product_id": 104,
+      "game": "Assetto Corsa Competizione",
+      "path": "/images/cover/104-assetto-corsa-competizione.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/805550/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/805550/library_600x900.jpg",
+      "sha256": "4530515fc8f52f953160c4eace531be6cf9e6061145b275e1d5caba1b19c9cb1"
+    },
+    {
+      "product_id": 105,
+      "game": "DiRT Rally 2.0",
+      "path": "/images/cover/105-dirt-rally-2-0.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/690790/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/690790/library_600x900.jpg",
+      "sha256": "1c6e90b17fa2042f736e8995427951d8f202349a80086f7f30999432a6d65481"
+    },
+    {
+      "product_id": 106,
+      "game": "Need for Speed Unbound",
+      "path": "/images/cover/106-need-for-speed-unbound.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/1846380/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/1846380/library_600x900.jpg",
+      "sha256": "f1eebe8033d7ccd7c024dc48f996a0b87c99dc674f9e8d81ebd5a2a1113fc445"
+    },
+    {
+      "product_id": 107,
+      "game": "Burnout Paradise Remastered",
+      "path": "/images/cover/107-burnout-paradise-remastered.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/1238080/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/1238080/library_600x900.jpg",
+      "sha256": "b4f87494797415a385abacc4d1021a924070a176516d35a94c76f759696e105b"
+    },
+    {
+      "product_id": 108,
+      "game": "Wreckfest",
+      "path": "/images/cover/108-wreckfest.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/228380/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/228380/library_600x900.jpg",
+      "sha256": "bf3fc55024129a919e1942b2e19212cfd8970c0c903542d3d4521cf084440f2e"
+    },
+    {
+      "product_id": 109,
+      "game": "Rocket League",
+      "path": "/images/cover/109-rocket-league.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Rocket_League",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Rocket_League_coverart.jpg/960px-Rocket_League_coverart.jpg",
+      "sha256": "253fd50617e85218be6015c923817a8c38d0f81650744d7b20a2dcd7ffdb8ed6",
+      "file_page": "https://en.wikipedia.org/wiki/File:Rocket_League_coverart.jpg"
+    },
+    {
+      "product_id": 110,
+      "game": "Tony Hawk’s Pro Skater 1 + 2",
+      "path": "/images/cover/110-tony-hawks-pro-skater-1-2.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/2395210/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/2395210/library_600x900.jpg",
+      "sha256": "476f3bce5ddfcff05f24cba9fdbde690a062a158bfa3637b0c359b0a5ea1bb9c"
+    },
+    {
+      "product_id": 111,
+      "game": "NBA 2K23",
+      "path": "/images/cover/111-nba-2k23.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/1919590/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/1919590/library_600x900.jpg",
+      "sha256": "df1d8c23bea80484c7e24e16ea9bd082a3a67d14b47e28b1b8de84083c3e8fd7"
+    },
+    {
+      "product_id": 112,
+      "game": "WWE 2K23",
+      "path": "/images/cover/112-wwe-2k23.jpg",
+      "provider": "Steam",
+      "source_page": "https://store.steampowered.com/app/1942660/",
+      "image_url": "https://cdn.akamai.steamstatic.com/steam/apps/1942660/library_600x900.jpg",
+      "sha256": "06ac234034f3cb620d215ba7c75b9ec6741f269bdcc73b198fad277c4159e049"
+    },
+    {
+      "product_id": 113,
+      "game": "EA SPORTS FC 24",
+      "path": "/images/cover/113-ea-sports-fc-24.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/EA_Sports_FC_24",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/b/b3/EA_FC24_Cover.jpg",
+      "sha256": "37423807a10009ae161c289ae0497bcdd234bc75fc447509b42fcf4ce0cc1f0d",
+      "file_page": "https://en.wikipedia.org/wiki/File:EA_FC24_Cover.jpg"
+    },
+    {
+      "product_id": 114,
+      "game": "Super Smash Bros. Ultimate",
+      "path": "/images/cover/114-super-smash-bros-ultimate.jpg",
+      "provider": "Wikipedia",
+      "source_page": "https://en.wikipedia.org/wiki/Super_Smash_Bros._Ultimate",
+      "image_url": "https://upload.wikimedia.org/wikipedia/en/5/50/Super_Smash_Bros._Ultimate.jpg",
+      "sha256": "eb60a28e3acd91805cf7b99dcbb926c2785c68c6f51fb63f05b7c64184a39353",
+      "file_page": "https://en.wikipedia.org/wiki/File:Super_Smash_Bros._Ultimate.jpg"
+    },
+    {
+      "product_id": 115,
+      "game": "Splatoon 3",
+      "path": "/images/cover/115-splatoon-3.jpg",
+      "provider": "Publisher",
+      "source_page": "https://www.nintendo.com/us/store/products/splatoon-3-switch/",
+      "image_url": "https://assets.nintendo.com/image/upload/c_fill,w_1200/q_auto/f_auto/dpr_2.0/store/software/switch/70010000046395/94a4095cda06c4d85c637d1af451979f9933302b6b17174d97c45de7a68584a2",
+      "sha256": "61c3e07652add23c02be9cbe63846089706dcfa9da4e3b229d07b1ba332d9328"
+    }
+  ]
+}
