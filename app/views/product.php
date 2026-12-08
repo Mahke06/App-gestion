@@ -1,0 +1,37 @@
+<?php $title = $product['nom_product']; $image = ProductPresentation::image($product['img']); ?>
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="dark">
+<head><?php require __DIR__ . '/partials/catalogue-head.php'; ?></head>
+<body class="auth-page catalogue-page">
+<?php require __DIR__ . '/partials/navigation.php'; ?>
+<main class="catalogue-container product-container">
+    <a class="catalogue-back" href="/games">‹ Retour au catalogue</a>
+    <article>
+        <div class="product-overview">
+            <div class="product-cover">
+                <?php if ($image): ?>
+                    <img src="<?= ProductPresentation::escape($image) ?>" alt="<?= ProductPresentation::escape($product['nom_product']) ?>" width="360" height="450">
+                <?php endif; ?>
+            </div>
+            <div class="product-summary">
+                <a class="product-category" href="/games?category=<?= (int)$product['id_category'] ?>"><?= ProductPresentation::escape($product['nom_category']) ?></a>
+                <h1><?= ProductPresentation::escape($product['nom_product']) ?></h1>
+                <dl class="product-facts">
+                    <div><dt>Plateforme</dt><dd><?= ProductPresentation::escape($product['nom_platforme']) ?></dd></div>
+                    <div><dt>Catégorie</dt><dd><?= ProductPresentation::escape($product['nom_category']) ?></dd></div>
+                </dl>
+                <p class="product-price"><?= ProductPresentation::price($product['prix']) ?></p>
+            </div>
+        </div>
+        <div class="product-description">
+            <?php if ($product['description_html'] !== ''): ?>
+                <?= $product['description_html'] ?>
+            <?php else: ?>
+                <h2>Description</h2>
+                <p>Aucune description disponible.</p>
+            <?php endif; ?>
+        </div>
+    </article>
+</main>
+</body>
+</html>

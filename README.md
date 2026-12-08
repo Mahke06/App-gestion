@@ -4,22 +4,25 @@ Application PHP avec FlightPHP et SQLite.
 
 ## Installation
 
-PHP 8.1 ou plus, les extensions `pdo_sqlite` et `mbstring`, et Composer sont nécessaires.
+PHP 8.1 ou plus, les extensions `pdo_sqlite`, `mbstring` et `dom`, et Composer sont nécessaires.
 
 ```bash
 composer install
 php -S localhost:8080 -t public
 ```
 
-Ouvrir http://localhost:8080/register pour créer un compte, puis
-http://localhost:8080/login pour se connecter.
+Ouvrir http://localhost:8080 pour l’accueil. Le catalogue est disponible sur
+`/games` et les fiches produit sur `/product/1` (remplacer `1` par l’identifiant).
+Utiliser `/register` pour créer un compte et `/login` pour se connecter.
 Les requêtes passent par `public/index.php`, puis les routes définies dans
 `app/routes.php` appellent le contrôleur qui affiche la vue correspondante.
 
 La connexion SQLite est configurée dans `app/config.php` et utilise
 `database/database.db`. La variable d'environnement `DB_PATH` permet de choisir
 un autre fichier. La base est à importer manuellement depuis
-`database/schema-07-12-26.sql` si elle n'est pas encore présente.
+`database/schema.sql`, puis `database/seed.sql`, si elle n'est pas encore présente.
+Le seed contient 115 jeux ; les prix et les configurations sont des exemples
+de démonstration. Les sauvegardes locales dans `database/backups/` sont ignorées par Git.
 
 L'inscription enregistre `nom_user`, `email` et le mot de passe haché (`mdp`)
 dans la table `user`, avec le rôle `Utilisateur`. La connexion utilise l'email
@@ -27,3 +30,8 @@ et le mot de passe, puis conserve l'utilisateur en session. La page de connexion
 affiche alors un message de bienvenue et un bouton de déconnexion.
 
 Les pages utilisent les fichiers Bootstrap locaux dans `public/css` et `public/js`.
+
+L’accueil présente deux sélections aléatoires. Le catalogue permet de rechercher
+un jeu et de filtrer par catégorie ou plateforme, avec 21 résultats par page.
+Les descriptions HTML sont filtrées avant affichage (titres, paragraphes et listes).
+Les images restent facultatives ; aucune commande ni paiement n’est créé depuis ces pages.
