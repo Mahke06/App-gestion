@@ -25,13 +25,21 @@ CREATE TABLE category(
   nom_category TEXT NOT NULL
 );
 
+CREATE TABLE platforme(
+  id_platforme INTEGER PRIMARY KEY AUTOINCREMENT,
+  nom_platforme TEXT NOT NULL
+);
+
 CREATE TABLE product(
   id_product INTEGER PRIMARY KEY AUTOINCREMENT,
   nom_product TEXT NOT NULL,
   id_category INTEGER NOT NULL,
+  img TEXT,
+  description_product TEXT,
   prix REAL NOT NULL CHECK (prix > 0),
-  FOREIGN KEY (id_category) REFERENCES category(id_category)
-
+  id_platforme INTEGER NOT NULL,
+  FOREIGN KEY (id_category) REFERENCES category(id_category),
+  FOREIGN KEY (id_platforme) REFERENCES platforme(id_platforme)
 );
 
 CREATE TABLE orders(
