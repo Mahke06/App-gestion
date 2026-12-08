@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (nom, prénom) | Mahke06 |
+| ETU 1 (numéro étudiant du membre 1) | ETU004013 |
+| Membre 2 (nom, prénom) | sae-x3d |
+| ETU 2 (numéro étudiant du membre 2) | ETU003894 |
+| Contexte choisi (gargote, papeterie, autre) | Vente de produit numerique (jeux) |
+| Nom du projet | Game Store |
+| Adresse du dépôt Git | https://github.com/Mahke06/App-gestion |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
