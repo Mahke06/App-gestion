@@ -4,8 +4,8 @@ $role = $user['role'] ?? null;
 $navigation = [
     ['label' => 'Accueil', 'url' => '/', 'ready' => true],
     ['label' => 'Tous les jeux', 'url' => '/games', 'ready' => true],
-    ['label' => 'Catégories', 'url' => '/games#categories', 'ready' => true],
-    ['label' => 'Plateformes', 'url' => '/games#platforms', 'ready' => true],
+    ['label' => 'Catégories', 'url' => '/categories', 'ready' => true],
+    ['label' => 'Plateformes', 'url' => '/platformes', 'ready' => true],
     ['label' => 'Compte', 'url' => '/login', 'ready' => true],
     ['label' => 'Commandes', 'url' => '/orders', 'ready' => true, 'roles' => ['Utilisateur', 'Gestionnaire', 'Admin']],
     ['label' => 'Clients', 'url' => '/customers', 'ready' => true, 'roles' => ['Gestionnaire', 'Admin']],
