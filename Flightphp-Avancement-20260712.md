@@ -55,7 +55,7 @@
 - [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
 - [x] Environnement identique ou comparable chez les deux membres
 
-**Difficultés rencontrées et solutions trouvées :** 
+**Difficultés rencontrées et solutions trouvées :** Probleme wifi pour les installations.
 
 ---
 
@@ -68,7 +68,11 @@
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
-…
+Le navigateur envoie la requete HTTP vers le chemin, qui démarre
+FlightPHP et charge routes.php. 
+Comparaisom de l'adresse a la route,
+appelle le controleur correspondant, qui interroge la base de donnee. 
+La vue est rendue dans le layout, puis la reponse HTML est donne au navigateur.
 
 ---
 
@@ -121,9 +125,9 @@
 ## Étape 5 : Modèle de données et base SQLite
 
 - [x] Attributs, types, clés et contraintes définis pour chaque entité
-- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [x] Fichier `schema.sql` écrit
-- [ ] Fichier `seed.sql` avec des données de démonstration
+- [x] Fichier `seed.sql` avec des données de démonstration
 - [x] Base SQLite créée à partir des scripts
 - [x] Connexion PDO fonctionnelle
 
