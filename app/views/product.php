@@ -21,6 +21,11 @@
                     <div><dt>Catégorie</dt><dd><?= ProductPresentation::escape($product['nom_category']) ?></dd></div>
                 </dl>
                 <p class="product-price"><?= ProductPresentation::price($product['prix']) ?></p>
+                <form class="product-cart-form" method="post" action="/cart/add">
+                    <input type="hidden" name="csrf_token" value="<?= ProductPresentation::escape($_SESSION['csrf_token']) ?>">
+                    <input type="hidden" name="product_id" value="<?= (int)$product['id_product'] ?>">
+                    <button class="btn btn-primary" type="submit">Ajouter au panier</button>
+                </form>
             </div>
         </div>
         <div class="product-description">

@@ -35,3 +35,9 @@ un jeu et de filtrer par catégorie ou plateforme, avec 21 résultats par page.
 Les descriptions sont stockées en texte brut et échappées à l’affichage.
 Le titre « Présentation » est défini dans la vue produit.
 Les images restent facultatives ; aucune commande ni paiement n’est créé depuis ces pages.
+
+Le panier `/cart` est conservé en session et reste disponible après la connexion.
+Le paiement simulé crée la commande et ses lignes en une transaction, conserve
+les prix unitaires et vide le panier après réussite. Sa confirmation ouvre
+la commande dans `/orders`. Les tentatives répétées avec le même jeton
+renvoient la même commande.

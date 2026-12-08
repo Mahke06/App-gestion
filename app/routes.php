@@ -20,3 +20,16 @@ Flight::route('GET /login', ['AuthController', 'showLogin']);
 Flight::route('POST /login', ['AuthController', 'postLogin']);
 Flight::route('POST /logout', ['AuthController', 'logout']);
 Flight::route('GET /produits', ['ProductController', 'index']);
+
+require_once __DIR__ . '/repositories/OrderRepository.php';
+require_once __DIR__ . '/controllers/OrderController.php';
+Flight::route('GET /orders', ['OrderController', 'index']);
+Flight::route('GET /orders/@id/details', ['OrderController', 'details']);
+
+require_once __DIR__ . '/controllers/CartController.php';
+Flight::route('GET /cart', ['CartController', 'index']);
+Flight::route('GET /cart/panel', ['CartController', 'panel']);
+Flight::route('POST /cart/add', ['CartController', 'add']);
+Flight::route('POST /cart/update', ['CartController', 'update']);
+Flight::route('POST /cart/remove', ['CartController', 'remove']);
+Flight::route('POST /cart/checkout', ['CartController', 'checkout']);
