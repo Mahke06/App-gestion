@@ -59,7 +59,6 @@ class ProductController {
                 self::error(404, 'Jeu introuvable', 'Ce jeu ne figure pas dans le catalogue.');
                 return;
             }
-            $product['description_html'] = ProductPresentation::description($product['description_product']);
             Flight::render('product', compact('product'));
         } catch (PDOException $e) {
             error_log($e->getMessage());

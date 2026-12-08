@@ -24,10 +24,13 @@
             </div>
         </div>
         <div class="product-description">
-            <?php if ($product['description_html'] !== ''): ?>
-                <?= $product['description_html'] ?>
+            <h2>Présentation</h2>
+            <?php $description = trim((string)($product['description_product'] ?? '')); ?>
+            <?php if ($description !== ''): ?>
+                <?php foreach (preg_split('/\R\s*\R/u', $description) as $paragraph): ?>
+                    <p><?= nl2br(ProductPresentation::escape($paragraph), false) ?></p>
+                <?php endforeach; ?>
             <?php else: ?>
-                <h2>Description</h2>
                 <p>Aucune description disponible.</p>
             <?php endif; ?>
         </div>

@@ -4,7 +4,7 @@ Application PHP avec FlightPHP et SQLite.
 
 ## Installation
 
-PHP 8.1 ou plus, les extensions `pdo_sqlite`, `mbstring` et `dom`, et Composer sont nécessaires.
+PHP 8.1 ou plus, les extensions `pdo_sqlite` et `mbstring`, et Composer sont nécessaires.
 
 ```bash
 composer install
@@ -21,8 +21,7 @@ La connexion SQLite est configurée dans `app/config.php` et utilise
 `database/database.db`. La variable d'environnement `DB_PATH` permet de choisir
 un autre fichier. La base est à importer manuellement depuis
 `database/schema.sql`, puis `database/seed.sql`, si elle n'est pas encore présente.
-Le seed contient 115 jeux ; les prix et les configurations sont des exemples
-de démonstration. Les sauvegardes locales dans `database/backups/` sont ignorées par Git.
+Le seed contient 115 jeux et des prix de démonstration en ariary. Les sauvegardes locales dans `database/backups/` sont ignorées par Git.
 
 L'inscription enregistre `nom_user`, `email` et le mot de passe haché (`mdp`)
 dans la table `user`, avec le rôle `Utilisateur`. La connexion utilise l'email
@@ -33,5 +32,6 @@ Les pages utilisent les fichiers Bootstrap locaux dans `public/css` et `public/j
 
 L’accueil présente deux sélections aléatoires. Le catalogue permet de rechercher
 un jeu et de filtrer par catégorie ou plateforme, avec 21 résultats par page.
-Les descriptions HTML sont filtrées avant affichage (titres, paragraphes et listes).
+Les descriptions sont stockées en texte brut et échappées à l’affichage.
+Le titre « Présentation » est défini dans la vue produit.
 Les images restent facultatives ; aucune commande ni paiement n’est créé depuis ces pages.
