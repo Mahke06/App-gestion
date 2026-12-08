@@ -1,14 +1,17 @@
-# Mini squelette FlightPHP MVC – Validation AJAX (PHP 7 + Bootstrap)
+# Game Store
 
-## Objectif
-- Formulaire d’inscription avec **validation AJAX** (endpoint JSON) + **soumission finale** (POST classique).
-- **Une seule source de vérité** des règles de validation côté serveur (`app/services/Validator.php`).
+Application web de gestion d'une boutique de jeux vidéo, realise en **PHP** avec
+**FlightPHP** et **SQLite**. 
 
 ## Prérequis
-- PHP 7.x
-- MySQL
-- Apache (XAMPP/WAMP/MAMP)
-- FlightPHP installé (recommandé via Composer)
+
+| Outil | Version conseillée | Vérification |
+|---|---|---|
+| PHP | 8.1 ou plus (testé avec 8.5.8) | `php -v` |
+| Extension SQLite | `pdo_sqlite` et `sqlite3` | `php -m \| grep sqlite` |
+| Composer | 2.x (testé avec 2.10.2) | `composer --version` |
+
+Aucun serveur MySQL n'est nécessaire : la base est un simple fichier SQLite.
 
 ## Installation Flight (option Composer)
 1) Ouvrir un terminal dans le dossier du projet
@@ -23,4 +26,4 @@ composer install
 2) Configurer l’accès DB : `app/config.php`
 
 ## Lancement
-- php -S localhost:8080 public
+- php -S localhost:8080 -t public
