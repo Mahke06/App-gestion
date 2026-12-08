@@ -18,7 +18,7 @@
             <?php
             $mainCategories = array_filter($categories, static fn($item) => in_array($item['nom_category'], ['Action', 'Aventure', 'RPG', 'Simulation'], true));
             foreach ($mainCategories as $item): ?>
-                <a class="btn btn-primary category-link" href="/categories/<?= (int)$item['id_category'] ?>"><?= ProductPresentation::escape($item['nom_category']) ?></a>
+                <a class="btn btn-primary category-link" href="/categories/<?= (int)$item['id_category'] ?>"><?= ProductPresentation::echapperHtml($item['nom_category']) ?></a>
             <?php endforeach; ?>
         </nav>
         <div class="catalogue-section-heading">
@@ -33,14 +33,14 @@
         <form class="catalogue-filters" method="get" action="/games" aria-label="Filtrer les jeux">
             <div>
                 <label class="form-label" for="search">Rechercher</label>
-                <input class="form-control" id="search" name="q" type="search" maxlength="100" placeholder="Nom du jeu" value="<?= ProductPresentation::escape($search) ?>">
+                <input class="form-control" id="search" name="q" type="search" maxlength="100" placeholder="Nom du jeu" value="<?= ProductPresentation::echapperHtml($search) ?>">
             </div>
             <div>
                 <label class="form-label" for="categories">Catégorie</label>
                 <select class="form-select" id="categories" name="category">
                     <option value="">Toutes</option>
                     <?php foreach ($categories as $item): ?>
-                        <option value="<?= (int)$item['id_category'] ?>"<?= $category === (int)$item['id_category'] ? ' selected' : '' ?>><?= ProductPresentation::escape($item['nom_category']) ?></option>
+                        <option value="<?= (int)$item['id_category'] ?>"<?= $category === (int)$item['id_category'] ? ' selected' : '' ?>><?= ProductPresentation::echapperHtml($item['nom_category']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -49,7 +49,7 @@
                 <select class="form-select" id="platforms" name="platform">
                     <option value="">Toutes</option>
                     <?php foreach ($platforms as $item): ?>
-                        <option value="<?= (int)$item['id_platforme'] ?>"<?= $platform === (int)$item['id_platforme'] ? ' selected' : '' ?>><?= ProductPresentation::escape($item['nom_platforme']) ?></option>
+                        <option value="<?= (int)$item['id_platforme'] ?>"<?= $platform === (int)$item['id_platforme'] ? ' selected' : '' ?>><?= ProductPresentation::echapperHtml($item['nom_platforme']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -70,7 +70,7 @@
         <nav class="catalogue-pagination" aria-label="Pages du catalogue">
             <?php for ($number = 1; $number <= $pages; $number++): ?>
                 <?php $pageUrl = '/games?' . http_build_query(['q' => $search, 'category' => $category, 'platform' => $platform, 'page' => $number]); ?>
-                <a class="btn <?= $number === $page ? 'btn-primary' : 'btn-outline-secondary' ?>" href="<?= ProductPresentation::escape($pageUrl) ?>"<?= $number === $page ? ' aria-current="page"' : '' ?>><?= $number ?></a>
+                <a class="btn <?= $number === $page ? 'btn-primary' : 'btn-outline-secondary' ?>" href="<?= ProductPresentation::echapperHtml($pageUrl) ?>"<?= $number === $page ? ' aria-current="page"' : '' ?>><?= $number ?></a>
             <?php endfor; ?>
         </nav>
     <?php endif; ?>

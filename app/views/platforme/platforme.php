@@ -14,7 +14,7 @@
             <?php foreach ($platforms as $item): ?>
                 <article class="platform-tile">
                     <div class="platform-art" aria-hidden="true"></div>
-                    <h2><?= ProductPresentation::escape($item['nom_platforme']) ?></h2>
+                    <h2><?= ProductPresentation::echapperHtml($item['nom_platforme']) ?></h2>
                     <a class="btn btn-primary platform-action" href="/platformes/<?= (int)$item['id_platforme'] ?>">
                         <span>Voir les jeux</span><span aria-hidden="true">→</span>
                     </a>

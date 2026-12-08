@@ -9,7 +9,7 @@
 <?php require __DIR__ . '/partials/navigation.php'; ?>
 <main class="catalogue-container orders-container">
     <div class="catalogue-section-heading">
-        <h1 class="catalogue-title"><?= ProductPresentation::escape($title) ?></h1>
+        <h1 class="catalogue-title"><?= ProductPresentation::echapperHtml($title) ?></h1>
         <span class="catalogue-count"><?= (int)$total ?> commande<?= $total > 1 ? 's' : '' ?></span>
     </div>
     <?php if ($orders): ?>
@@ -31,9 +31,9 @@
                                     CMD-<?= str_pad((string)$order['id_order'], 5, '0', STR_PAD_LEFT) ?>
                                 </button>
                             </td>
-                            <?php if ($manager): ?><td class="order-customer"><?= ProductPresentation::escape($order['nom_customer']) ?></td><?php endif; ?>
+                            <?php if ($manager): ?><td class="order-customer"><?= ProductPresentation::echapperHtml($order['nom_customer']) ?></td><?php endif; ?>
                             <td class="order-quantity"><?= (int)$order['articles'] ?></td>
-                            <td class="order-amount"><?= ProductPresentation::price($order['total']) ?></td>
+                            <td class="order-amount"><?= ProductPresentation::formaterPrix($order['total']) ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

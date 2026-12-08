@@ -1,5 +1,5 @@
 <div class="cart-content" data-cart-count-value="<?= (int)array_sum($_SESSION['cart'] ?? []) ?>">
-    <?php if ($error !== ''): ?><div class="alert alert-danger" role="alert"><?= ProductPresentation::escape($error) ?></div><?php endif; ?>
+    <?php if ($error !== ''): ?><div class="alert alert-danger" role="alert"><?= ProductPresentation::echapperHtml($error) ?></div><?php endif; ?>
     <?php if ($missing): ?><div class="alert alert-warning" role="alert">Les jeux indisponibles ont été retirés du panier.</div><?php endif; ?>
     <?php if ($lines): ?>
         <div class="cart-layout">
@@ -7,40 +7,40 @@
                 <?php foreach ($lines as $line): ?>
                     <?php $image = ProductPresentation::image($line['img']); ?>
                     <article class="cart-line" data-product-id="<?= (int)$line['id_product'] ?>">
-                        <a class="cart-cover" href="/product/<?= (int)$line['id_product'] ?>" aria-label="<?= ProductPresentation::escape($line['nom_product']) ?>">
-                            <?php if ($image): ?><img src="<?= ProductPresentation::escape($image) ?>" alt="" width="70" height="90"><?php endif; ?>
+                        <a class="cart-cover" href="/product/<?= (int)$line['id_product'] ?>" aria-label="<?= ProductPresentation::echapperHtml($line['nom_product']) ?>">
+                            <?php if ($image): ?><img src="<?= ProductPresentation::echapperHtml($image) ?>" alt="" width="70" height="90"><?php endif; ?>
                         </a>
                         <div class="cart-line-info">
-                            <a class="cart-product-name" href="/product/<?= (int)$line['id_product'] ?>"><?= ProductPresentation::escape($line['nom_product']) ?></a>
-                            <span class="order-item-platform"><?= ProductPresentation::escape($line['nom_platforme']) ?></span>
-                            <span class="order-item-price"><?= ProductPresentation::price($line['prix']) ?> / unité</span>
+                            <a class="cart-product-name" href="/product/<?= (int)$line['id_product'] ?>"><?= ProductPresentation::echapperHtml($line['nom_product']) ?></a>
+                            <span class="order-item-platform"><?= ProductPresentation::echapperHtml($line['nom_platforme']) ?></span>
+                            <span class="order-item-price"><?= ProductPresentation::formaterPrix($line['prix']) ?> / unité</span>
                             <div class="cart-actions">
                                 <form class="cart-quantity" method="post" action="/cart/update">
-                                    <input type="hidden" name="csrf_token" value="<?= ProductPresentation::escape($_SESSION['csrf_token']) ?>">
+                                    <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
                                     <input type="hidden" name="product_id" value="<?= (int)$line['id_product'] ?>">
                                     <label for="quantity-<?= $cartContext ?>-<?= (int)$line['id_product'] ?>">Qté</label>
                                     <input class="form-control" type="number" id="quantity-<?= $cartContext ?>-<?= (int)$line['id_product'] ?>" name="quantity" min="1" max="99" value="<?= $line['quantity'] ?>" data-saved-quantity="<?= $line['quantity'] ?>" required>
                                 </form>
                                 <form method="post" action="/cart/remove">
-                                    <input type="hidden" name="csrf_token" value="<?= ProductPresentation::escape($_SESSION['csrf_token']) ?>">
+                                    <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
                                     <input type="hidden" name="product_id" value="<?= (int)$line['id_product'] ?>">
-                                    <button class="cart-remove" type="submit" aria-label="Retirer <?= ProductPresentation::escape($line['nom_product']) ?> du panier" title="Retirer du panier">
+                                    <button class="cart-remove" type="submit" aria-label="Retirer <?= ProductPresentation::echapperHtml($line['nom_product']) ?> du panier" title="Retirer du panier">
                                         <img src="/images/icons/delete.png" width="20" height="20" alt="">
                                     </button>
                                 </form>
                             </div>
                         </div>
-                        <strong class="cart-line-total"><?= ProductPresentation::price($line['subtotal']) ?></strong>
+                        <strong class="cart-line-total"><?= ProductPresentation::formaterPrix($line['subtotal']) ?></strong>
                     </article>
                 <?php endforeach; ?>
             </div>
             <aside class="cart-summary">
                 <h2>Récapitulatif</h2>
-                <p class="cart-total"><span>Total</span><strong><?= ProductPresentation::price($total) ?></strong></p>
+                <p class="cart-total"><span>Total</span><strong><?= ProductPresentation::formaterPrix($total) ?></strong></p>
                 <?php if (!empty($_SESSION['user'])): ?>
                     <form class="cart-checkout" data-checkout method="post" action="/cart/checkout">
-                        <input type="hidden" name="csrf_token" value="<?= ProductPresentation::escape($_SESSION['csrf_token']) ?>">
-                        <input type="hidden" name="checkout_token" value="<?= ProductPresentation::escape($checkoutToken) ?>">
+                        <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
+                        <input type="hidden" name="checkout_token" value="<?= ProductPresentation::echapperHtml($checkoutToken) ?>">
                         <button class="btn btn-primary" data-checkout-button type="submit">Payer</button>
                     </form>
                 <?php else: ?>

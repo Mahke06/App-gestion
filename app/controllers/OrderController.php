@@ -57,14 +57,14 @@ class OrderController {
                     'name' => $line['nom_product'],
                     'platform' => $line['nom_platforme'],
                     'quantity' => (int)$line['qte'],
-                    'unit_price' => ProductPresentation::price($line['prix_unitaire']),
-                    'total' => ProductPresentation::price($amount),
+                    'unit_price' => ProductPresentation::formaterPrix($line['prix_unitaire']),
+                    'total' => ProductPresentation::formaterPrix($amount),
                 ];
             }
             $data = [
                 'reference' => 'CMD-' . str_pad((string)$id, 5, '0', STR_PAD_LEFT),
                 'lines' => $lines,
-                'total' => ProductPresentation::price($total),
+                'total' => ProductPresentation::formaterPrix($total),
             ];
             if ($manager) $data['customer'] = ['name' => $order['nom_customer'], 'email' => $order['email']];
             Flight::json($data);

@@ -6,17 +6,17 @@
 <?php require __DIR__ . '/partials/navigation.php'; ?>
 <main class="catalogue-container">
     <div class="catalogue-section-heading"><h1 class="catalogue-title">Clients <span class="catalogue-count">(<?= (int)$total ?>)</span></h1><a class="btn btn-primary" href="/customers/new">Ajouter un client</a></div>
-    <?php if ($notice): ?><div class="alert alert-success" role="status"><?= ProductPresentation::escape($notice) ?></div><?php endif; ?>
+    <?php if ($notice): ?><div class="alert alert-success" role="status"><?= ProductPresentation::echapperHtml($notice) ?></div><?php endif; ?>
     <?php if ($customers): ?>
         <div class="table-responsive orders-panel"><table class="table orders-table">
             <thead><tr><th scope="col">Nom</th><th scope="col">Email du compte</th><th scope="col">Commandes</th><th scope="col">Actions</th></tr></thead>
             <tbody><?php foreach ($customers as $customer): ?><tr>
-                <td><?= ProductPresentation::escape($customer['nom_customer']) ?></td>
-                <td class="order-customer"><?= ProductPresentation::escape($customer['email']) ?></td>
+                <td><?= ProductPresentation::echapperHtml($customer['nom_customer']) ?></td>
+                <td class="order-customer"><?= ProductPresentation::echapperHtml($customer['email']) ?></td>
                 <td><?= (int)$customer['orders_count'] ?></td>
                 <td><div class="customer-actions">
                     <a class="btn btn-outline-secondary" href="/customers/<?= (int)$customer['id_customer'] ?>/edit">Modifier</a>
-                    <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteCustomer" data-customer-id="<?= (int)$customer['id_customer'] ?>" data-customer-name="<?= ProductPresentation::escape($customer['nom_customer']) ?>"<?= $customer['orders_count'] ? ' disabled title="Ce client possède des commandes."' : '' ?>>Supprimer</button>
+                    <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteCustomer" data-customer-id="<?= (int)$customer['id_customer'] ?>" data-customer-name="<?= ProductPresentation::echapperHtml($customer['nom_customer']) ?>"<?= $customer['orders_count'] ? ' disabled title="Ce client possède des commandes."' : '' ?>>Supprimer</button>
                 </div></td>
             </tr><?php endforeach; ?></tbody>
         </table></div>
@@ -27,7 +27,7 @@
     <div class="modal-header"><h2 class="modal-title" id="deleteCustomerTitle">Supprimer le client ?</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
     <div class="modal-body"><p id="deleteCustomerName"></p></div>
     <div class="modal-footer"><button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Annuler</button><form id="deleteCustomerForm" method="post">
-        <input type="hidden" name="csrf_token" value="<?= ProductPresentation::escape($_SESSION['csrf_token']) ?>"><input type="hidden" name="confirm" value="1">
+        <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>"><input type="hidden" name="confirm" value="1">
         <button class="btn btn-danger" type="submit">Supprimer</button>
     </form></div>
 </div></div></div>

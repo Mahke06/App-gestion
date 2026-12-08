@@ -13,7 +13,7 @@
         <nav class="category-grid category-tiles" aria-label="Catégories de jeux">
             <?php foreach ($categories as $item): ?>
                 <a class="category-tile" href="/categories/<?= (int)$item['id_category'] ?>">
-                    <span><?= ProductPresentation::escape($item['nom_category']) ?></span>
+                    <span><?= ProductPresentation::echapperHtml($item['nom_category']) ?></span>
                 </a>
             <?php endforeach; ?>
         </nav>

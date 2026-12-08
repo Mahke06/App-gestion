@@ -1,10 +1,10 @@
 <?php
 class ProductPresentation {
-    public static function escape($value) {
+    public static function echapperHtml($value) {
         return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
     }
 
-    public static function price($value) {
+    public static function formaterPrix($value) {
         return number_format((float)$value, 0, ',', ' ') . ' Ar';
     }
 

@@ -14,9 +14,9 @@
             </svg>
         </div>
         <div class="profile-identity">
-            <h2><?= ProductPresentation::escape($user['nom_user']) ?></h2>
-            <p><?= ProductPresentation::escape($user['email']) ?></p>
-            <span class="profile-role"><?= ProductPresentation::escape($user['role']) ?></span>
+            <h2><?= ProductPresentation::echapperHtml($user['nom_user']) ?></h2>
+            <p><?= ProductPresentation::echapperHtml($user['email']) ?></p>
+            <span class="profile-role"><?= ProductPresentation::echapperHtml($user['role']) ?></span>
         </div>
         <div class="profile-game-count">
             <span class="profile-game-icon" aria-hidden="true">♧</span>
@@ -31,15 +31,15 @@
             <dl>
                 <div>
                     <dt>Nom d’utilisateur</dt>
-                    <dd><?= ProductPresentation::escape($user['nom_user']) ?></dd>
+                    <dd><?= ProductPresentation::echapperHtml($user['nom_user']) ?></dd>
                 </div>
                 <div>
                     <dt>E-mail</dt>
-                    <dd><?= ProductPresentation::escape($user['email']) ?></dd>
+                    <dd><?= ProductPresentation::echapperHtml($user['email']) ?></dd>
                 </div>
                 <div>
                     <dt>Type de compte</dt>
-                    <dd><?= ProductPresentation::escape($user['role']) ?></dd>
+                    <dd><?= ProductPresentation::echapperHtml($user['role']) ?></dd>
                 </div>
             </dl>
         </section>
@@ -56,11 +56,11 @@
                         <li>
                             <a class="profile-purchase-image" href="/product/<?= (int)$purchase['id_product'] ?>" aria-hidden="true" tabindex="-1">
                                 <?php if ($image): ?>
-                                    <img src="<?= ProductPresentation::escape($image) ?>" alt="" loading="lazy">
+                                    <img src="<?= ProductPresentation::echapperHtml($image) ?>" alt="" loading="lazy">
                                 <?php endif; ?>
                             </a>
                             <div class="profile-purchase-info">
-                                <a href="/product/<?= (int)$purchase['id_product'] ?>"><?= ProductPresentation::escape($purchase['nom_product']) ?></a>
+                                <a href="/product/<?= (int)$purchase['id_product'] ?>"><?= ProductPresentation::echapperHtml($purchase['nom_product']) ?></a>
                                 <span>Commande CMD-<?= str_pad((string)$purchase['id_order'], 5, '0', STR_PAD_LEFT) ?></span>
                             </div>
                             <a class="btn btn-primary profile-purchase-action" href="/product/<?= (int)$purchase['id_product'] ?>">Voir</a>
@@ -82,7 +82,7 @@
                 <span aria-hidden="true">→</span>
             </a>
             <form method="post" action="/logout" class="profile-logout">
-                <input type="hidden" name="csrf_token" value="<?= ProductPresentation::escape($_SESSION['csrf_token']) ?>">
+                <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
                 <button class="btn btn-outline-secondary" type="submit">Se déconnecter</button>
             </form>
         </section>

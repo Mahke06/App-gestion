@@ -153,7 +153,7 @@ class CartController {
                 'simulated' => true,
                 'order_id' => $order['id'],
                 'reference' => 'CMD-' . str_pad((string)$order['id'], 5, '0', STR_PAD_LEFT),
-                'total' => ProductPresentation::price($order['total']),
+                'total' => ProductPresentation::formaterPrix($order['total']),
                 'url' => '/orders?order=' . $order['id'],
             ];
             $_SESSION['cart'] = [];

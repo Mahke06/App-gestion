@@ -3,23 +3,23 @@ $image = ProductPresentation::image($game['img']);
 $url = '/product/' . (int)$game['id_product'];
 ?>
 <article class="card game-card<?= !empty($compact) ? ' game-card-compact' : '' ?>">
-    <a href="<?= $url ?>" class="game-cover" aria-label="<?= ProductPresentation::escape($game['nom_product']) ?>">
+    <a href="<?= $url ?>" class="game-cover" aria-label="<?= ProductPresentation::echapperHtml($game['nom_product']) ?>">
         <?php if ($image): ?>
-            <img src="<?= ProductPresentation::escape($image) ?>" alt="" loading="lazy" width="240" height="300">
+            <img src="<?= ProductPresentation::echapperHtml($image) ?>" alt="" loading="lazy" width="240" height="300">
         <?php endif; ?>
         <?php if (!empty($compact)): ?>
-            <span class="badge platform-badge"><?= ProductPresentation::escape($game['nom_platforme']) ?></span>
+            <span class="badge platform-badge"><?= ProductPresentation::echapperHtml($game['nom_platforme']) ?></span>
         <?php endif; ?>
     </a>
     <div class="card-body">
-        <h3 class="game-name"><a href="<?= $url ?>"><?= ProductPresentation::escape($game['nom_product']) ?></a></h3>
+        <h3 class="game-name"><a href="<?= $url ?>"><?= ProductPresentation::echapperHtml($game['nom_product']) ?></a></h3>
         <?php if (empty($compact)): ?>
-            <p class="game-platform"><?= ProductPresentation::escape($game['nom_platforme']) ?></p>
+            <p class="game-platform"><?= ProductPresentation::echapperHtml($game['nom_platforme']) ?></p>
         <?php endif; ?>
-        <p class="game-price"><?= ProductPresentation::price($game['prix']) ?></p>
+        <p class="game-price"><?= ProductPresentation::formaterPrix($game['prix']) ?></p>
         <?php if (empty($compact)): ?>
             <form method="post" action="/cart/add">
-                <input type="hidden" name="csrf_token" value="<?= ProductPresentation::escape($_SESSION['csrf_token']) ?>">
+                <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
                 <input type="hidden" name="product_id" value="<?= (int)$game['id_product'] ?>">
                 <button class="btn btn-primary" type="submit">Ajouter au panier</button>
             </form>

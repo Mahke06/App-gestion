@@ -6,7 +6,7 @@
 <main class="catalogue-container">
     <a class="catalogue-back" href="/platformes">‹ Toutes les plateformes</a>
     <div class="catalogue-section-heading">
-        <h1 class="catalogue-title"><?= ProductPresentation::escape($platform['nom_platforme']) ?></h1>
+        <h1 class="catalogue-title"><?= ProductPresentation::echapperHtml($platform['nom_platforme']) ?></h1>
         <span class="catalogue-count"><?= (int)$total ?> jeu<?= $total > 1 ? 'x' : '' ?></span>
     </div>
 
@@ -16,7 +16,7 @@
             <label class="form-label" for="platform-search">Rechercher un jeu</label>
             <input class="form-control" id="platform-search" name="q" type="search"
                    maxlength="100" placeholder="Nom du jeu"
-                   value="<?= ProductPresentation::escape($search) ?>">
+                   value="<?= ProductPresentation::echapperHtml($search) ?>">
         </div>
         <div>
             <label class="form-label" for="platform-sort">Trier par prix</label>
@@ -30,7 +30,7 @@
     </form>
 
     <?php if ($products): ?>
-        <section class="games-grid" aria-label="Jeux sur <?= ProductPresentation::escape($platform['nom_platforme']) ?>">
+        <section class="games-grid" aria-label="Jeux sur <?= ProductPresentation::echapperHtml($platform['nom_platforme']) ?>">
             <?php foreach ($products as $game): ?>
                 <?php $compact = false; require __DIR__ . '/../partials/product-card.php'; ?>
             <?php endforeach; ?>
@@ -44,7 +44,7 @@
             <?php for ($number = 1; $number <= $pages; $number++): ?>
                 <?php $pageUrl = '/platformes/' . (int)$platform['id_platforme'] . '?' . http_build_query(['q' => $search, 'sort' => $sort, 'page' => $number]); ?>
                 <a class="btn <?= $number === $page ? 'btn-primary' : 'btn-outline-secondary' ?>"
-                   href="<?= ProductPresentation::escape($pageUrl) ?>"
+                   href="<?= ProductPresentation::echapperHtml($pageUrl) ?>"
                    <?= $number === $page ? 'aria-current="page"' : '' ?>><?= $number ?></a>
             <?php endfor; ?>
         </nav>

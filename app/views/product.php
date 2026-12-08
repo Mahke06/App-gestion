@@ -10,19 +10,19 @@
         <div class="product-overview">
             <div class="product-cover">
                 <?php if ($image): ?>
-                    <img src="<?= ProductPresentation::escape($image) ?>" alt="<?= ProductPresentation::escape($product['nom_product']) ?>" width="360" height="450">
+                    <img src="<?= ProductPresentation::echapperHtml($image) ?>" alt="<?= ProductPresentation::echapperHtml($product['nom_product']) ?>" width="360" height="450">
                 <?php endif; ?>
             </div>
             <div class="product-summary">
-                <a class="product-category" href="/games?category=<?= (int)$product['id_category'] ?>"><?= ProductPresentation::escape($product['nom_category']) ?></a>
-                <h1><?= ProductPresentation::escape($product['nom_product']) ?></h1>
+                <a class="product-category" href="/games?category=<?= (int)$product['id_category'] ?>"><?= ProductPresentation::echapperHtml($product['nom_category']) ?></a>
+                <h1><?= ProductPresentation::echapperHtml($product['nom_product']) ?></h1>
                 <dl class="product-facts">
-                    <div><dt>Plateforme</dt><dd><?= ProductPresentation::escape($product['nom_platforme']) ?></dd></div>
-                    <div><dt>Catégorie</dt><dd><?= ProductPresentation::escape($product['nom_category']) ?></dd></div>
+                    <div><dt>Plateforme</dt><dd><?= ProductPresentation::echapperHtml($product['nom_platforme']) ?></dd></div>
+                    <div><dt>Catégorie</dt><dd><?= ProductPresentation::echapperHtml($product['nom_category']) ?></dd></div>
                 </dl>
-                <p class="product-price"><?= ProductPresentation::price($product['prix']) ?></p>
+                <p class="product-price"><?= ProductPresentation::formaterPrix($product['prix']) ?></p>
                 <form class="product-cart-form" method="post" action="/cart/add">
-                    <input type="hidden" name="csrf_token" value="<?= ProductPresentation::escape($_SESSION['csrf_token']) ?>">
+                    <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
                     <input type="hidden" name="product_id" value="<?= (int)$product['id_product'] ?>">
                     <button class="btn btn-primary" type="submit">Ajouter au panier</button>
                 </form>
@@ -33,7 +33,7 @@
             <?php $description = trim((string)($product['description_product'] ?? '')); ?>
             <?php if ($description !== ''): ?>
                 <?php foreach (preg_split('/\R\s*\R/u', $description) as $paragraph): ?>
-                    <p><?= nl2br(ProductPresentation::escape($paragraph), false) ?></p>
+                    <p><?= nl2br(ProductPresentation::echapperHtml($paragraph), false) ?></p>
                 <?php endforeach; ?>
             <?php else: ?>
                 <p>Aucune description disponible.</p>
