@@ -28,9 +28,9 @@
 | 3 | Premier « Hello » avec Flight | Terminé | 07/12/26 |
 | 4 | Cahier des charges lu et note de recherche commencée | Terminé | 07/12/26 |
 | 5 | Modèle de données et base SQLite | Terminé | 07/12/26 |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
-| 7 | Authentification et rôles | À faire | … |
-| 8 | Maquettes et retours visuels | À faire | … |
+| 6 | Première entité de bout en bout (clients) | Terminé | 08/12/26 |
+| 7 | Authentification et rôles | Terminé | 08/12/26 |
+| 8 | Maquettes et retours visuels | Terminé | 08/12/26 |
 | 9 | Jalon de fin de séance | À faire | … |
 
 ---
@@ -146,13 +146,13 @@ La vue est rendue dans le layout, puis la reponse HTML est donne au navigateur.
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Liste | [x] | 08/12/2026 | ETU 1 |
+| Pagination | [x] | 08/12/2026 | ETU 1 |
+| Détail | [x] | 08/12/2026 | ETU 2 |
+| Page 404 pour un identifiant inexistant | [x] | 08/12/2026 | ETU 2 |
+| Formulaire de création avec validation côté serveur | [x] | 08/12/2026 | ETU 2 |
+| Modification | [x] | 08/12/2026 | ETU 2 |
+| Suppression avec confirmation | [x] | 08/12/2026 | ETU 2 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -178,9 +178,9 @@ La vue est rendue dans le layout, puis la reponse HTML est donne au navigateur.
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [x] Croquis ou maquettes des écrans principaux ajoutés au dépôt
 - [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
+- [x] État « liste vide » présent
 - [ ] Indicateur de chargement ou retour après une action
 
 **Décisions de design prises (couleurs, polices, composants) :** …
