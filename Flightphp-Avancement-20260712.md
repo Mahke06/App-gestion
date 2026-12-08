@@ -154,8 +154,11 @@ La vue est rendue dans le layout, puis la reponse HTML est donne au navigateur.
 | Modification | [x] | 08/12/2026 | ETU 2 |
 | Suppression avec confirmation | [x] | 08/12/2026 | ETU 2 |
 
-**Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
-
+**Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :** 
+On a separe les routes, la logique, le SQL et l'affichage pour garder un code lisible et facile à corriger. 
+Les erreurs sont centralises pour renvoyer le bon statut (404, 403, 409, 503). 
+La validation est cote serveur car la HTML se contourne, le CSRF bloque les actions forges, et la transaction garde les donnees coherentes. 
+La pagination limite à 25 lignes pour ne pas surcharger le select.
 …
 
 ---
