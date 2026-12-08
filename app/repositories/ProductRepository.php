@@ -12,6 +12,12 @@ class ProductRepository {
         return $this->pdo->query('SELECT * FROM category ORDER BY nom_category')->fetchAll();
     }
 
+    public function findCategory($id) {
+        $query = $this->pdo->prepare('SELECT * FROM category WHERE id_category = ?');
+        $query->execute([$id]);
+        return $query->fetch() ?: null;
+    }
+
     public function platforms() {
         return $this->pdo->query('SELECT * FROM platforme ORDER BY nom_platforme')->fetchAll();
     }
@@ -36,7 +42,7 @@ class ProductRepository {
         return $query->fetch();
     }
 
-    public function catalogue($search, $category, $platform, $page) {
+    public function catalogue($search, $category, $platform, $page, $sort = 'name') {
         $where = [];
         $params = [];
         if ($search !== '') {
@@ -57,7 +63,12 @@ class ProductRepository {
         $total = (int)$count->fetchColumn();
         $pages = max(1, (int)ceil($total / 21));
         $page = min(max(1, $page), $pages);
-        $query = $this->pdo->prepare(self::SELECT . $sql . ' ORDER BY p.nom_product COLLATE NOCASE LIMIT 21 OFFSET ?');
+        $sortColumns = [
+            'price_asc' => 'p.prix ASC, p.nom_product COLLATE NOCASE ASC',
+            'price_desc' => 'p.prix DESC, p.nom_product COLLATE NOCASE ASC',
+        ];
+        $orderBy = $sortColumns[$sort] ?? 'p.nom_product COLLATE NOCASE';
+        $query = $this->pdo->prepare(self::SELECT . $sql . ' ORDER BY ' . $orderBy . ' LIMIT 21 OFFSET ?');
         foreach ($params as $index => $value) {
             $query->bindValue($index + 1, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
         }

@@ -186,6 +186,26 @@ html { scroll-padding-top: calc(var(--app-topbar-height) + 16px); }
 .game-card .btn { width: 100%; padding: .45rem .35rem; border-radius: 9px; font-size: .8rem; font-weight: 600; }
 .category-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; margin: 1.25rem 0 1.75rem; }
 .category-link.btn { padding: .95rem 1.1rem; border-radius: 12px; background: #0089b8; color: #eef8ff; text-align: left; font-size: .95rem; font-weight: 600; }
+.category-heading { margin-bottom: 1.5rem; }
+.category-heading .catalogue-title { margin-bottom: .25rem; text-transform: uppercase; }
+.category-heading p { margin: 0; color: var(--app-muted); font-size: .875rem; }
+.category-page .category-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem 1rem; margin: 1.5rem 0; }
+.category-tile {
+    display: flex;
+    min-width: 0;
+    min-height: 200px;
+    align-items: flex-end;
+    padding: 1rem;
+    border: 1px solid #252f43;
+    border-radius: 16px;
+    background: #101522;
+    color: #e3e7f0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+.category-tile:hover { border-color: var(--app-accent); color: #fff; }
+.category-filter-page .category-filters { grid-template-columns: minmax(0, 1.5fr) minmax(180px, 1fr) auto auto; }
 .catalogue-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
 .catalogue-section-heading h2 { margin: 0; font-size: 1.1rem; font-weight: 700; text-transform: uppercase; }
 .catalogue-section-heading .catalogue-title { margin: 0; }
@@ -235,6 +255,8 @@ html { scroll-padding-top: calc(var(--app-topbar-height) + 16px); }
     .games-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .catalogue-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .category-page .category-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
+    .category-filter-page .category-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .product-overview { grid-template-columns: minmax(160px, 210px) minmax(0, 1fr); gap: 1.25rem; }
 }
 @media (max-width: 767px) {
@@ -247,6 +269,9 @@ html { scroll-padding-top: calc(var(--app-topbar-height) + 16px); }
 @media (max-width: 479px) {
     .games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .catalogue-filters { grid-template-columns: 1fr; }
+    .category-page .category-tiles { grid-template-columns: 1fr; gap: 1rem; }
+    .category-tile { min-height: 160px; }
+    .category-filter-page .category-filters { grid-template-columns: 1fr; }
     .filter-reset { padding-bottom: 0; }
     .catalogue-section-heading h2 { font-size: 1rem; }
     .product-overview { grid-template-columns: 1fr; }

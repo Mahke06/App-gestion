@@ -47,6 +47,54 @@ class ProductController {
         }
     }
 
+    public static function categories() {
+        try {
+            Flight::render('categorie/categorie', [
+                'title' => 'Catégories',
+                'categories' => self::repository()->categories(),
+            ]);
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            self::error(503, 'Catégories indisponibles', 'Réessayez dans quelques instants.');
+        }
+    }
+
+    public static function category($id) {
+        $id = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if (!$id) {
+            self::error(404, 'Catégorie introuvable', 'Cette catégorie ne figure pas dans le catalogue.');
+            return;
+        }
+
+        $input = Flight::request()->query->getData();
+        $search = is_string($input['q'] ?? null) ? mb_substr(trim($input['q']), 0, 100) : '';
+        $sort = is_string($input['sort'] ?? null) ? $input['sort'] : 'price_asc';
+        if (!in_array($sort, ['price_asc', 'price_desc'], true)) {
+            $sort = 'price_asc';
+        }
+        $page = filter_var($input['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+
+        try {
+            $repo = self::repository();
+            $category = $repo->findCategory($id);
+            if (!$category) {
+                self::error(404, 'Catégorie introuvable', 'Cette catégorie ne figure pas dans le catalogue.');
+                return;
+            }
+
+            $result = $repo->catalogue($search, $id, null, $page, $sort);
+            Flight::render('categorie/liste_filtre', array_merge($result, [
+                'title' => $category['nom_category'],
+                'category' => $category,
+                'search' => $search,
+                'sort' => $sort,
+            ]));
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            self::error(503, 'Jeux indisponibles', 'Réessayez dans quelques instants.');
+        }
+    }
+
     public static function show($id) {
         $id = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if (!$id) {
