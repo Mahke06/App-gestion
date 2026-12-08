@@ -12,8 +12,9 @@ php -S localhost:8080 -t public
 ```
 
 Ouvrir http://localhost:8080/register pour créer un compte, puis
-http://localhost:8080/login pour se connecter. `/register.php` et `/login.php`
-sont aussi disponibles via FlightPHP.
+http://localhost:8080/login pour se connecter.
+Les requêtes passent par `public/index.php`, puis les routes définies dans
+`app/routes.php` appellent le contrôleur qui affiche la vue correspondante.
 
 La connexion SQLite est configurée dans `app/config.php` et utilise
 `database/database.db`. La variable d'environnement `DB_PATH` permet de choisir

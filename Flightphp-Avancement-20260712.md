@@ -120,18 +120,21 @@
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
 - [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
+- [x] Fichier `schema.sql` écrit
 - [ ] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
+    - Entites retenues : `role`, `user`, `customer`, `category`, `product`, `orders`, `orderline`, `auditlog`
+    - Choix importants : 
+      - coupe de PK dans `orderline` pour ne pas dupliquer le meme produits sur la meme commande
+      - mettre `prix` > 0 dans `product` pour ne pas autoriser des prix negatifs
+      - mettre `qte` > 0 dans `orderline` afin de ne pas avoir de ligne vide dans une commande
 
-…
-
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** Le choix de comment utiliser la table `auditlog`
 
 ---
 
@@ -157,9 +160,9 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
+| Inscription | [x] | 08/12/2026 | ETU 2 |
+| Connexion avec mot de passe haché | [x] | 08/12/2026 | ETU 2 |
+| Déconnexion | [x] | 08/12/2026 | ETU 2 |
 | Protection des pages selon le rôle | [ ] | … | … |
 | Contrôle des droits sur chaque route | [ ] | … | … |
 

@@ -40,7 +40,6 @@
                         <input id="password" name="password" type="password" autocomplete="new-password" placeholder="Choisissez un mot de passe" required minlength="8"
                                class="form-control <?= isset($errors['password']) ? 'is-invalid' : '' ?>" aria-describedby="password-help">
                         <div class="invalid-feedback"><?= $escape($errors['password'] ?? '') ?></div>
-                        <div id="password-help" class="form-text">Utilisez au moins 8 caractères.</div>
                     </div>
                     <button class="btn btn-primary w-100" type="submit">S'inscrire</button>
                 </form>
