@@ -1,0 +1,35 @@
+INSERT INTO roles(libelle) VALUES ('Visiteur'),('Utilisateur'),('Gestionnaire'),('Admin');
+
+INSERT INTO category(nom_category) VALUES ('Action'),('FPS'),('Arcade'),('Sport'),('Aventure'),('Simulation'),('Course'),('RPG'),('Stratégie');
+
+INSERT INTO product(nom_product, id_category, prix) VALUES 
+('Call of Duty', 2, 59.99),
+('Fc 27', 4, 49.99),
+('The Legend of Zelda: Breath of the Wild', 5, 59.99),
+('Forza Horizon 4', 7, 39.99),
+('The Witcher 3: Wild Hunt', 8, 29.99),
+('Civilization VI', 9, 49.99),
+('Super Mario Odyssey', 5, 59.99),
+('Overwatch', 2, 39.99),
+('Grand Theft Auto V', 1, 29.99),
+('Minecraft', 3, 26.95),
+('Resident Evil Village', 1, 59.99),
+('Cyberpunk 2077', 1, 59.99),
+('Apex Legends', 2, 0.00),
+('The Last of Us Part II', 5, 59.99),
+('Fall Guys: Ultimate Knockout', 3, 19.99),
+('Assassin''s Creed Odyssey', 1, 49.99),
+('Battlefield V', 2, 39.99),
+('NBA 2K27', 4, 59.99),
+('The Legend of Zelda: Link''s Awakening', 5, 59.99),
+('The Witcher 2: Assassins of Kings', 8, 19.99),
+('Star Wars Jedi: Fallen Order', 1, 59.99),
+('Assassin''s Creed Valhalla', 1, 59.99),
+('Red Dead Redemption 2', 1, 59.99),
+('The Elder Scrolls V: Skyrim', 8, 39.99),
+('Rocket League', 7, 19.99),
+('Horizon Zero Dawn', 5, 49.99),
+('Doom Eternal', 2, 59.99),
+('The Sims 4', 6, 39.99),
+('Dark Souls III', 8, 59.99),
+('StarCraft II', 9, 39.99);

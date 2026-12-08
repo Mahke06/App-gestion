@@ -3,7 +3,6 @@ CREATE TABLE roles(
   libelle TEXT NOT NULL
 );
 
-INSERT INTO roles(libelle) VALUES ('Visiteur'),('Utilisateur'),('Gestionnaire'),('Admin');
 
 CREATE TABLE user(
   id_user INTEGER PRIMARY KEY AUTOINCREMENT,
