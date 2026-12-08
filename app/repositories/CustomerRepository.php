@@ -1,0 +1,46 @@
+<?php
+class CustomerRepository {
+    private $pdo;
+    public function __construct(PDO $pdo) { $this->pdo = $pdo; }
+    public function users() {
+        return $this->pdo->query('SELECT id_user, nom_user, email FROM user ORDER BY nom_user')->fetchAll();
+    }
+    public function listing($page) {
+        $total = (int)$this->pdo->query('SELECT COUNT(*) FROM customer')->fetchColumn();
+        $pages = max(1, (int)ceil($total / 25));
+        $page = min(max(1, $page), $pages);
+        $query = $this->pdo->prepare('SELECT c.*, u.email, (SELECT COUNT(*) FROM orders o WHERE o.id_customer=c.id_customer) AS orders_count FROM customer c JOIN user u ON u.id_user=c.id_user ORDER BY c.id_customer DESC LIMIT 25 OFFSET ?');
+        $query->bindValue(1, ($page - 1) * 25, PDO::PARAM_INT);
+        $query->execute();
+        return ['customers' => $query->fetchAll(), 'total' => $total, 'page' => $page, 'pages' => $pages];
+    }
+    public function find($id) {
+        $query = $this->pdo->prepare('SELECT c.*, (SELECT COUNT(*) FROM orders o WHERE o.id_customer=c.id_customer) AS orders_count FROM customer c WHERE c.id_customer=?');
+        $query->execute([$id]);
+        return $query->fetch();
+    }
+    public function save($id, $name, $userId) {
+        $this->pdo->beginTransaction();
+        try {
+            if ($id) {
+                $customer = $this->find($id);
+                if (!$customer) throw new DomainException('Ce client n’existe plus.');
+                if ($customer['orders_count'] > 0 && (int)$customer['id_user'] !== $userId) throw new DomainException('Le compte lié ne peut plus changer : ce client possède des commandes.');
+                $query = $this->pdo->prepare('UPDATE customer SET nom_customer=?, id_user=? WHERE id_customer=?');
+                $query->execute([$name, $userId, $id]);
+            } else {
+                $query = $this->pdo->prepare('INSERT INTO customer(nom_customer,id_user) VALUES (?,?)');
+                $query->execute([$name, $userId]);
+            }
+            $this->pdo->commit();
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+            throw $e;
+        }
+    }
+    public function delete($id) {
+        $query = $this->pdo->prepare('DELETE FROM customer WHERE id_customer=? AND NOT EXISTS(SELECT 1 FROM orders WHERE id_customer=?)');
+        $query->execute([$id, $id]);
+        if (!$query->rowCount()) throw new DomainException('Ce client ne peut pas être supprimé : il possède des commandes ou n’existe plus.');
+    }
+}

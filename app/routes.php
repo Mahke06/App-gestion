@@ -33,3 +33,12 @@ Flight::route('POST /cart/add', ['CartController', 'add']);
 Flight::route('POST /cart/update', ['CartController', 'update']);
 Flight::route('POST /cart/remove', ['CartController', 'remove']);
 Flight::route('POST /cart/checkout', ['CartController', 'checkout']);
+
+require_once __DIR__ . '/repositories/CustomerRepository.php';
+require_once __DIR__ . '/controllers/CustomerController.php';
+Flight::route('GET /customers', ['CustomerController', 'index']);
+Flight::route('GET /customers/new', ['CustomerController', 'form']);
+Flight::route('POST /customers/new', ['CustomerController', 'save']);
+Flight::route('GET /customers/@id/edit', ['CustomerController', 'form']);
+Flight::route('POST /customers/@id/edit', ['CustomerController', 'save']);
+Flight::route('POST /customers/@id/delete', ['CustomerController', 'delete']);
