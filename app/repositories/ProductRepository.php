@@ -22,6 +22,12 @@ class ProductRepository {
         return $this->pdo->query('SELECT * FROM platforme ORDER BY nom_platforme')->fetchAll();
     }
 
+    public function findPlatform($id) {
+        $query = $this->pdo->prepare('SELECT * FROM platforme WHERE id_platforme = ?');
+        $query->execute([$id]);
+        return $query->fetch() ?: null;
+    }
+
     public function random($limit) {
         $query = $this->pdo->prepare(self::SELECT . ' ORDER BY RANDOM() LIMIT ?');
         $query->bindValue(1, $limit, PDO::PARAM_INT);

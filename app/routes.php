@@ -15,6 +15,8 @@ Flight::route('GET /home', ['ProductController', 'home']);
 Flight::route('GET /games', ['ProductController', 'catalogue']);
 Flight::route('GET /categories', ['ProductController', 'categories']);
 Flight::route('GET /categories/@id', ['ProductController', 'category']);
+Flight::route('GET /platformes', ['ProductController', 'platforms']);
+Flight::route('GET /platformes/@id', ['ProductController', 'platform']);
 Flight::route('GET /product/@id', ['ProductController', 'show']);
 Flight::route('GET /register', ['AuthController', 'showRegister']);
 Flight::route('POST /register', ['AuthController', 'postRegister']);
