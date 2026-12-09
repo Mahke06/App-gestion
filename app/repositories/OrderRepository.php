@@ -65,29 +65,40 @@ class OrderRepository {
         return ['orders' => $query->fetchAll(), 'total' => $total, 'page' => $page, 'pages' => $pages];
     }
 
-    public function resumeAchatsUtilisateur($userId) {
-        $count = $this->pdo->prepare('SELECT COUNT(DISTINCT ol.id_product)
-            FROM orders o
-            JOIN customer c ON c.id_customer = o.id_customer
-            JOIN orderline ol ON ol.id_order = o.id_order
-            WHERE c.id_user = ?');
+    public function bibliothequeUtilisateur($userId, $page = 1, $limit = 24) {
+        $count = $this->pdo->prepare('SELECT COUNT(DISTINCT ol.id_product) FROM orders o JOIN customer c ON c.id_customer=o.id_customer JOIN orderline ol ON ol.id_order=o.id_order WHERE c.id_user=?');
         $count->execute([$userId]);
+        $total = (int)$count->fetchColumn();
+        $pages = max(1, (int)ceil($total / $limit));
+        $page = min(max(1, $page), $pages);
+        $query = $this->pdo->prepare('SELECT p.*, pl.nom_platforme, c.nom_category, owned.last_order
+            FROM product p
+            JOIN platforme pl ON pl.id_platforme=p.id_platforme
+            JOIN category c ON c.id_category=p.id_category
+            JOIN (SELECT ol.id_product, MAX(o.id_order) AS last_order FROM orders o
+                JOIN customer customer ON customer.id_customer=o.id_customer
+                JOIN orderline ol ON ol.id_order=o.id_order WHERE customer.id_user=? GROUP BY ol.id_product) owned
+            ON owned.id_product=p.id_product
+            ORDER BY owned.last_order DESC, p.id_product ASC LIMIT ? OFFSET ?');
+        $query->bindValue(1, $userId, PDO::PARAM_INT);
+        $query->bindValue(2, $limit, PDO::PARAM_INT);
+        $query->bindValue(3, ($page - 1) * $limit, PDO::PARAM_INT);
+        $query->execute();
+        return ['products' => $query->fetchAll(), 'total' => $total, 'page' => $page, 'pages' => $pages];
+    }
 
-        $recent = $this->pdo->prepare('SELECT p.id_product, p.nom_product, p.img, MAX(o.id_order) AS id_order
-            FROM orders o
-            JOIN customer c ON c.id_customer = o.id_customer
-            JOIN orderline ol ON ol.id_order = o.id_order
-            JOIN product p ON p.id_product = ol.id_product
-            WHERE c.id_user = ?
-            GROUP BY p.id_product, p.nom_product, p.img
-            ORDER BY id_order DESC
-            LIMIT 3');
+    public function resumeAchatsUtilisateur($userId) {
+        $library = $this->bibliothequeUtilisateur($userId, 1, 4);
+        $recent = $this->pdo->prepare('SELECT o.id_order,
+                COALESCE(SUM(ol.qte * ol.prix_unitaire),0) AS total,
+                COUNT(ol.id_product) AS games_count,
+                (SELECT p.nom_product FROM orderline first_line JOIN product p ON p.id_product=first_line.id_product WHERE first_line.id_order=o.id_order ORDER BY first_line.id_product LIMIT 1) AS first_game,
+                (SELECT p.img FROM orderline first_line JOIN product p ON p.id_product=first_line.id_product WHERE first_line.id_order=o.id_order ORDER BY first_line.id_product LIMIT 1) AS img
+            FROM orders o JOIN customer c ON c.id_customer=o.id_customer
+            LEFT JOIN orderline ol ON ol.id_order=o.id_order
+            WHERE c.id_user=? GROUP BY o.id_order ORDER BY o.id_order DESC LIMIT 3');
         $recent->execute([$userId]);
-
-        return [
-            'nombre_jeux_achetes' => (int)$count->fetchColumn(),
-            'achats_recents' => $recent->fetchAll(),
-        ];
+        return ['nombre_jeux_achetes' => $library['total'], 'jeux_recents' => $library['products'], 'achats_recents' => $recent->fetchAll()];
     }
 
     public function find($id, $userId) {

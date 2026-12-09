@@ -25,8 +25,8 @@ Le seed contient 115 jeux et des prix de démonstration en ariary. Les sauvegard
 
 L'inscription enregistre `nom_user`, `email` et le mot de passe haché (`mdp`)
 dans la table `user`, avec le rôle `Utilisateur`. La connexion utilise l'email
-et le mot de passe, puis conserve l'utilisateur en session. La page de connexion
-affiche alors un message de bienvenue et un bouton de déconnexion.
+et le mot de passe, puis conserve l'utilisateur en session. Après connexion,
+l’utilisateur arrive sur l’accueil. La déconnexion se trouve dans le profil.
 
 Les pages utilisent les fichiers Bootstrap locaux dans `public/css` et `public/js`.
 
@@ -41,3 +41,9 @@ Le paiement simulé crée la commande et ses lignes en une transaction, conserve
 les prix unitaires et vide le panier après réussite. Sa confirmation ouvre
 la commande dans `/orders`. Les tentatives répétées avec le même jeton
 renvoient la même commande.
+
+Les routes privées utilisent `app/middlewares/AuthMiddleware.php` : profil,
+bibliothèque, commandes et paiement pour les comptes connectés ; gestion des clients
+pour les gestionnaires et admins. Le middleware relit le compte et son rôle
+en base, redirige les visiteurs vers la connexion et renvoie 401/403 en JSON
+pour les requêtes API. Les contrôles CSRF et de propriété restent dans les contrôleurs.

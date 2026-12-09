@@ -7,11 +7,6 @@ class CustomerController {
     private static function run($action) {
         Flight::response()->header('Cache-Control', 'no-store');
         try {
-            $id = filter_var($_SESSION['user']['id_user'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-            if (!$id) { Flight::redirect('/login'); return; }
-            $user = (new UserRepository(Flight::db()))->findById($id);
-            if (!$user || !in_array($user['role'], ['Gestionnaire','Admin'], true)) { self::error(403, 'Ce compte ne peut pas gérer les clients.'); return; }
-            $_SESSION['user'] = $user;
             $action(new CustomerRepository(Flight::db()));
         } catch (DomainException $e) {
             self::error(409, $e->getMessage());

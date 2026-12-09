@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="fr" data-bs-theme="dark">
 <head><?php require __DIR__ . '/../partials/catalogue-head.php'; ?></head>
 <body class="auth-page catalogue-page profile-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
@@ -42,6 +42,10 @@
                     <dd><?= ProductPresentation::echapperHtml($user['role']) ?></dd>
                 </div>
             </dl>
+            <form method="post" action="/logout" class="profile-logout">
+                <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
+                <button class="btn btn-outline-secondary" type="submit">Se déconnecter</button>
+            </form>
         </section>
 
         <section class="profile-panel profile-recent">
@@ -54,16 +58,18 @@
                     <?php foreach ($achats_recents as $purchase): ?>
                         <?php $image = ProductPresentation::image($purchase['img']); ?>
                         <li>
-                            <a class="profile-purchase-image" href="/product/<?= (int)$purchase['id_product'] ?>" aria-hidden="true" tabindex="-1">
-                                <?php if ($image): ?>
-                                    <img src="<?= ProductPresentation::echapperHtml($image) ?>" alt="" loading="lazy">
-                                <?php endif; ?>
+                            <a class="profile-order-entry" href="/orders?order=<?= (int)$purchase['id_order'] ?>">
+                                <span class="profile-purchase-image">
+                                    <?php if ($image): ?><img src="<?= ProductPresentation::echapperHtml($image) ?>" alt="" loading="lazy"><?php endif; ?>
+                                </span>
+                                <span class="profile-purchase-info">
+                                    <strong><?= ProductPresentation::echapperHtml($purchase['first_game'] ?? 'Commande sans article') ?></strong>
+                                    <?php $others = max(0, (int)$purchase['games_count'] - 1); ?>
+                                    <?php if ($others): ?><span>+ <?= $others ?> autre<?= $others > 1 ? 's' : '' ?> jeu<?= $others > 1 ? 'x' : '' ?></span><?php endif; ?>
+                                    <span>CMD-<?= str_pad((string)$purchase['id_order'], 5, '0', STR_PAD_LEFT) ?></span>
+                                </span>
+                                <strong class="profile-order-total"><?= ProductPresentation::formaterPrix($purchase['total']) ?></strong>
                             </a>
-                            <div class="profile-purchase-info">
-                                <a href="/product/<?= (int)$purchase['id_product'] ?>"><?= ProductPresentation::echapperHtml($purchase['nom_product']) ?></a>
-                                <span>Commande CMD-<?= str_pad((string)$purchase['id_order'], 5, '0', STR_PAD_LEFT) ?></span>
-                            </div>
-                            <a class="btn btn-primary profile-purchase-action" href="/product/<?= (int)$purchase['id_product'] ?>">Voir</a>
                         </li>
                     <?php endforeach; ?>
                 </ul>
@@ -72,19 +78,22 @@
             <?php endif; ?>
         </section>
 
-        <section class="profile-panel profile-security">
-            <h2>Sécurité et bibliothèque</h2>
-            <a class="profile-library-link" href="/orders">
-                <span>
-                    <strong>Ma bibliothèque</strong>
-                    <small>Retrouvez vos jeux et commandes</small>
-                </span>
-                <span aria-hidden="true">→</span>
-            </a>
-            <form method="post" action="/logout" class="profile-logout">
-                <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
-                <button class="btn btn-outline-secondary" type="submit">Se déconnecter</button>
-            </form>
+        <section class="profile-panel profile-library">
+            <div class="profile-panel-heading">
+                <h2>Bibliothèque</h2>
+                <a href="/bibliotheque">Voir tout <span aria-hidden="true">→</span></a>
+            </div>
+            <?php if ($jeux_recents): ?>
+                <div class="profile-library-grid">
+                    <?php $libraryMode = true; $compact = false; ?>
+                    <?php foreach ($jeux_recents as $game): ?>
+                        <?php require __DIR__ . '/../partials/product-card.php'; ?>
+                    <?php endforeach; ?>
+                    <?php unset($libraryMode); ?>
+                </div>
+            <?php else: ?>
+                <p class="profile-no-purchases">Aucun jeu acheté pour le moment.</p>
+            <?php endif; ?>
         </section>
     </div>
 </main>

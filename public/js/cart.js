@@ -27,7 +27,7 @@
         pay.disabled = true;
         spinner.hidden = false;
         check.hidden = orders.hidden = login.hidden = close.hidden = true;
-        title.textContent = 'Paiement simulé en cours…';
+        title.textContent = 'Paiement en cours…';
         message.textContent = 'Validation de la commande';
         const drawerElement = document.getElementById('cartDrawer');
         returnToDrawer = drawerElement.contains(form) && drawerElement.matches('.show, .showing');
@@ -49,11 +49,11 @@
             const result = await response.json();
             if (!response.ok || result.success !== true || result.payment !== true) {
                 if (response.status === 401) login.hidden = false;
-                throw new Error(result.error || 'Le paiement simulé a échoué. Réessayez.');
+                throw new Error(result.error || 'Le paiement a échoué. Réessayez.');
             }
             paid = true;
             check.hidden = false;
-            title.textContent = 'Paiement simulé validé';
+            title.textContent = 'Paiement validé';
             message.textContent = `${result.reference} · ${result.total}`;
             orders.href = `/orders?order=${Number(result.order_id)}`;
             orders.hidden = false;

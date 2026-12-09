@@ -122,16 +122,8 @@ class CartController {
             return;
         }
         try {
-            $userId = filter_var($_SESSION['user']['id_user'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-            $user = $userId ? (new UserRepository(Flight::db()))->findById($userId) : false;
-            if (!$user) {
-                Flight::json(['success' => false, 'error' => 'Connectez-vous pour payer.', 'login_url' => '/login?next=cart'], 401);
-                return;
-            }
-            if (!in_array($user['role'], ['Utilisateur', 'Gestionnaire', 'Admin'], true)) {
-                Flight::json(['success' => false, 'error' => 'Ce compte ne peut pas passer de commande.'], 403);
-                return;
-            }
+            $user = Flight::get('auth.user');
+            $userId = (int)$user['id_user'];
             $token = Flight::request()->data->checkout_token;
             if (is_string($token) && isset($_SESSION['checkout_results'][$token]) && $_SESSION['checkout_results'][$token]['user_id'] === (int)$userId) {
                 Flight::json($_SESSION['checkout_results'][$token]['response']);
@@ -165,7 +157,7 @@ class CartController {
             Flight::json(['success' => false, 'error' => $e->getMessage()], 409);
         } catch (PDOException $e) {
             error_log($e->getMessage());
-            Flight::json(['success' => false, 'error' => 'Le paiement simulé a échoué. Votre panier est conservé.'], 503);
+            Flight::json(['success' => false, 'error' => 'Le paiement a échoué. Votre panier est conservé.'], 503);
         }
     }
 }
