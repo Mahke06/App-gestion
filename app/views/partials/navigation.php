@@ -13,7 +13,7 @@ $navigation = [
     ['label' => 'Compte', 'url' => $user ? '/profil' : '/login', 'ready' => true],
     ['label' => 'Commandes', 'url' => '/orders', 'ready' => true, 'roles' => ['Utilisateur', 'Gestionnaire', 'Admin']],
     ['label' => 'Clients', 'url' => '/customers', 'ready' => true, 'roles' => ['Gestionnaire', 'Admin']],
-    ['label' => 'Tableau de bord', 'url' => '/dashboard', 'ready' => false, 'roles' => ['Gestionnaire', 'Admin']],
+    ['label' => 'Tableau de bord', 'url' => '/dashboard', 'ready' => true, 'roles' => ['Admin']],
     ['label' => 'Utilisateurs', 'url' => '/users', 'ready' => false, 'roles' => ['Admin']],
 ];
 $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/login', PHP_URL_PATH);
