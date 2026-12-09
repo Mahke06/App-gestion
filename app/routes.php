@@ -45,13 +45,6 @@ Flight::route('GET /register', ['AuthController', 'showRegister']);
 Flight::route('POST /register', ['AuthController', 'postRegister']);
 Flight::route('GET /login', ['AuthController', 'showLogin']);
 Flight::route('POST /login', ['AuthController', 'postLogin']);
-Flight::route('POST /logout', ['AuthController', 'logout']);
-Flight::route('GET /produits', function () { Flight::redirect('/gestion/jeux', 301); });
-
-require_once __DIR__ . '/repositories/OrderRepository.php';
-require_once __DIR__ . '/controllers/OrderController.php';
-Flight::route('GET /orders', ['OrderController', 'index']);
-Flight::route('GET /orders/@id/details', ['OrderController', 'details']);
 
 // Le panier invité reste public. Ses mutations sont protégées par un jeton CSRF.
 Flight::route('GET /cart', ['CartController', 'index']);
