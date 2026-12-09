@@ -1,6 +1,8 @@
 <?php
 $image = ProductPresentation::image($game['img']);
 $url = '/product/' . (int)$game['id_product'];
+$canPurchase = ($_SESSION['user']['role'] ?? null) === 'Utilisateur';
+$isVisitor = empty($_SESSION['user']);
 ?>
 <article class="card game-card<?= !empty($compact) ? ' game-card-compact' : '' ?>">
     <a href="<?= $url ?>" class="game-cover" aria-label="<?= ProductPresentation::echapperHtml($game['nom_product']) ?>">
@@ -20,12 +22,14 @@ $url = '/product/' . (int)$game['id_product'];
         <?php if (empty($compact)): ?>
             <?php if (!empty($libraryMode)): ?>
                 <a class="btn btn-primary" href="<?= $url ?>">Voir le jeu</a>
-            <?php else: ?>
+            <?php elseif ($canPurchase): ?>
             <form method="post" action="/cart/add">
                 <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
                 <input type="hidden" name="product_id" value="<?= (int)$game['id_product'] ?>">
                 <button class="btn btn-primary" type="submit">Ajouter au panier</button>
             </form>
+            <?php elseif ($isVisitor): ?>
+                <a class="btn btn-outline-secondary" href="/login">Acheter</a>
             <?php endif; ?>
         <?php endif; ?>
     </div>

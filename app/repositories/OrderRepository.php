@@ -5,6 +5,9 @@ class OrderRepository {
     public function __construct(PDO $pdo) { $this->pdo = $pdo; }
 
     public function createFromCart(array $user, array $cart) {
+        if (($user['role'] ?? null) !== 'Utilisateur') {
+            throw new DomainException('Seuls les utilisateurs peuvent passer une commande.');
+        }
         $this->pdo->beginTransaction();
         try {
             if (!$cart) throw new DomainException('Votre panier est vide.');

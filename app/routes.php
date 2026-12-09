@@ -16,7 +16,8 @@ require_once __DIR__ . '/middlewares/AuthMiddleware.php';
 $member = new AuthMiddleware();
 $staff = new AuthMiddleware(['Gestionnaire', 'Admin']);
 $orderDetails = new AuthMiddleware(['Utilisateur', 'Gestionnaire', 'Admin'], true);
-$checkout = new AuthMiddleware(['Utilisateur', 'Gestionnaire', 'Admin'], true, '/login?next=cart');
+$buyer = new AuthMiddleware(['Utilisateur'], false, '/login?next=cart');
+$checkout = new AuthMiddleware(['Utilisateur'], true, '/login?next=cart');
 
 // Routes publiques : catalogue et authentification.
 Flight::route('GET /', ['ProductController', 'home']);
@@ -46,12 +47,12 @@ Flight::route('POST /register', ['AuthController', 'postRegister']);
 Flight::route('GET /login', ['AuthController', 'showLogin']);
 Flight::route('POST /login', ['AuthController', 'postLogin']);
 
-// Le panier invité reste public. Ses mutations sont protégées par un jeton CSRF.
-Flight::route('GET /cart', ['CartController', 'index']);
-Flight::route('GET /cart/panel', ['CartController', 'panel']);
-Flight::route('POST /cart/add', ['CartController', 'add']);
-Flight::route('POST /cart/update', ['CartController', 'update']);
-Flight::route('POST /cart/remove', ['CartController', 'remove']);
+// Le panier et ses actions sont réservés au rôle Utilisateur.
+Flight::route('GET /cart', ['CartController', 'index'])->addMiddleware($buyer);
+Flight::route('GET /cart/panel', ['CartController', 'panel'])->addMiddleware($buyer);
+Flight::route('POST /cart/add', ['CartController', 'add'])->addMiddleware($buyer);
+Flight::route('POST /cart/update', ['CartController', 'update'])->addMiddleware($buyer);
+Flight::route('POST /cart/remove', ['CartController', 'remove'])->addMiddleware($buyer);
 
 // Comptes connectés : les contrôleurs limitent aussi les données au propriétaire.
 Flight::route('GET /profil', ['AuthController', 'profile'])->addMiddleware($member);

@@ -1,4 +1,9 @@
-<?php $title = $product['nom_product']; $image = ProductPresentation::image($product['img']); ?>
+<?php
+$title = $product['nom_product'];
+$image = ProductPresentation::image($product['img']);
+$canPurchase = ($_SESSION['user']['role'] ?? null) === 'Utilisateur';
+$isVisitor = empty($_SESSION['user']);
+?>
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="dark">
 <head><?php require __DIR__ . '/partials/catalogue-head.php'; ?></head>
@@ -21,11 +26,15 @@
                     <div><dt>Catégorie</dt><dd><?= ProductPresentation::echapperHtml($product['nom_category']) ?></dd></div>
                 </dl>
                 <p class="product-price"><?= ProductPresentation::formaterPrix($product['prix']) ?></p>
-                <form class="product-cart-form" method="post" action="/cart/add">
-                    <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
-                    <input type="hidden" name="product_id" value="<?= (int)$product['id_product'] ?>">
-                    <button class="btn btn-primary" type="submit">Ajouter au panier</button>
-                </form>
+                <?php if ($canPurchase): ?>
+                    <form class="product-cart-form" method="post" action="/cart/add">
+                        <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
+                        <input type="hidden" name="product_id" value="<?= (int)$product['id_product'] ?>">
+                        <button class="btn btn-primary" type="submit">Ajouter au panier</button>
+                    </form>
+                <?php elseif ($isVisitor): ?>
+                    <a class="btn btn-outline-secondary product-cart-form" href="/login">Acheter</a>
+                <?php endif; ?>
             </div>
         </div>
         <div class="product-description">
