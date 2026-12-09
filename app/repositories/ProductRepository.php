@@ -82,4 +82,89 @@ class ProductRepository {
         $query->execute();
         return ['products' => $query->fetchAll(), 'total' => $total, 'page' => $page, 'pages' => $pages];
     }
+
+    public function managementCategories() {
+        return $this->pdo->query('SELECT c.*, COUNT(p.id_product) AS games_count
+            FROM category c
+            LEFT JOIN product p ON p.id_category = c.id_category
+            GROUP BY c.id_category
+            ORDER BY c.nom_category COLLATE NOCASE')->fetchAll();
+    }
+
+    public function managementPlatforms() {
+        return $this->pdo->query('SELECT pl.*, COUNT(p.id_product) AS games_count
+            FROM platforme pl
+            LEFT JOIN product p ON p.id_platforme = pl.id_platforme
+            GROUP BY pl.id_platforme
+            ORDER BY pl.nom_platforme COLLATE NOCASE')->fetchAll();
+    }
+
+    public function categoryNameExists($name, $exceptId = null) {
+        $sql = 'SELECT 1 FROM category WHERE nom_category = ? COLLATE NOCASE';
+        $params = [$name];
+        if ($exceptId !== null) {
+            $sql .= ' AND id_category <> ?';
+            $params[] = $exceptId;
+        }
+        $query = $this->pdo->prepare($sql . ' LIMIT 1');
+        $query->execute($params);
+        return (bool)$query->fetchColumn();
+    }
+
+    public function platformNameExists($name, $exceptId = null) {
+        $sql = 'SELECT 1 FROM platforme WHERE nom_platforme = ? COLLATE NOCASE';
+        $params = [$name];
+        if ($exceptId !== null) {
+            $sql .= ' AND id_platforme <> ?';
+            $params[] = $exceptId;
+        }
+        $query = $this->pdo->prepare($sql . ' LIMIT 1');
+        $query->execute($params);
+        return (bool)$query->fetchColumn();
+    }
+
+    public function saveCategory($id, $name) {
+        if ($this->categoryNameExists($name, $id)) {
+            throw new DomainException('Une catégorie porte déjà ce nom.');
+        }
+        if ($id === null) {
+            $query = $this->pdo->prepare('INSERT INTO category (nom_category) VALUES (?)');
+            $query->execute([$name]);
+            return (int)$this->pdo->lastInsertId();
+        }
+        if (!$this->findCategory($id)) {
+            throw new DomainException('Cette catégorie n’existe plus.');
+        }
+        $query = $this->pdo->prepare('UPDATE category SET nom_category = ? WHERE id_category = ?');
+        $query->execute([$name, $id]);
+        return $id;
+    }
+
+    public function savePlatform($id, $name) {
+        if ($this->platformNameExists($name, $id)) {
+            throw new DomainException('Une plateforme porte déjà ce nom.');
+        }
+        if (!$this->findPlatform($id)) {
+            throw new DomainException('Cette plateforme n’existe plus.');
+        }
+        $query = $this->pdo->prepare('UPDATE platforme SET nom_platforme = ? WHERE id_platforme = ?');
+        $query->execute([$name, $id]);
+    }
+
+    public function saveProduct($id, $name, $categoryId, $image, $description, $price, $platformId) {
+        if ($id !== null && !$this->find($id)) {
+            throw new DomainException('Ce jeu n’existe plus.');
+        }
+        if ($id === null) {
+            $query = $this->pdo->prepare('INSERT INTO product (nom_product, id_category, img, description_product, prix, id_platforme)
+                VALUES (?, ?, ?, ?, ?, ?)');
+            $query->execute([$name, $categoryId, $image, $description, $price, $platformId]);
+            return (int)$this->pdo->lastInsertId();
+        }
+        $query = $this->pdo->prepare('UPDATE product
+            SET nom_product = ?, id_category = ?, img = ?, description_product = ?, prix = ?, id_platforme = ?
+            WHERE id_product = ?');
+        $query->execute([$name, $categoryId, $image, $description, $price, $platformId, $id]);
+        return $id;
+    }
 }

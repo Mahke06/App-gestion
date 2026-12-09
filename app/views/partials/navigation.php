@@ -6,6 +6,9 @@ $navigation = [
     ['label' => 'Tous les jeux', 'url' => '/games', 'ready' => true],
     ['label' => 'Catégories', 'url' => '/categories', 'ready' => true],
     ['label' => 'Plateformes', 'url' => '/platformes', 'ready' => true],
+    ['label' => 'Gestion des jeux', 'url' => '/gestion/jeux', 'ready' => true, 'roles' => ['Gestionnaire', 'Admin']],
+    ['label' => 'Gestion des catégories', 'url' => '/gestion/categories', 'ready' => true, 'roles' => ['Gestionnaire', 'Admin']],
+    ['label' => 'Gestion des plateformes', 'url' => '/gestion/platformes', 'ready' => true, 'roles' => ['Gestionnaire', 'Admin']],
     ['label' => 'Compte', 'url' => $user ? '/profil' : '/login', 'ready' => true],
     ['label' => 'Commandes', 'url' => '/orders', 'ready' => true, 'roles' => ['Utilisateur', 'Gestionnaire', 'Admin']],
     ['label' => 'Clients', 'url' => '/customers', 'ready' => true, 'roles' => ['Gestionnaire', 'Admin']],
@@ -31,6 +34,13 @@ $navEscape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, '
         <?php foreach ($navigation as $item): ?>
             <?php
             if (isset($item['roles']) && (!$user || !in_array($role, $item['roles'], true))) continue;
+            $active = $item['url'] === $currentPath
+                || $item['url'] === '/customers' && str_starts_with($currentPath, '/customers/')
+                || $item['url'] === '/games' && str_starts_with($currentPath, '/product/')
+                || $item['url'] === '/login' && $currentPath === '/register'
+                || $item['url'] === '/gestion/jeux' && str_starts_with($currentPath, '/gestion/jeux/')
+                || $item['url'] === '/gestion/categories' && str_starts_with($currentPath, '/gestion/categories/')
+                || $item['url'] === '/gestion/platformes' && str_starts_with($currentPath, '/gestion/platformes/');
             $active = $item['url'] === $currentPath || ($item['url'] === '/profil' && $currentPath === '/bibliotheque') || ($item['url'] === '/customers' && str_starts_with($currentPath, '/customers/')) || ($item['url'] === '/games' && str_starts_with($currentPath, '/product/')) || ($item['url'] === '/login' && $currentPath === '/register');
             ?>
             <?php if ($item['ready']): ?>
