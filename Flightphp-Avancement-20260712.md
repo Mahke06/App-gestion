@@ -170,12 +170,11 @@ La pagination limite à 25 lignes pour ne pas surcharger le select.
 | Inscription | [x] | 08/12/2026 | ETU 2 |
 | Connexion avec mot de passe haché | [x] | 08/12/2026 | ETU 2 |
 | Déconnexion | [x] | 08/12/2026 | ETU 2 |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Protection des pages selon le rôle | [x] | 09/12/2026 | ETU 2 |
+| Contrôle des droits sur chaque route | [x] | 09/12/2026 | ETU 2 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
-
-…
+  - aller dans /customers en etant connecte en tant qu'utilisateur
 
 ---
 

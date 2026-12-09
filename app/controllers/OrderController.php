@@ -1,29 +1,8 @@
 <?php
 class OrderController {
-    private static function viewer($json = false) {
-        $id = filter_var($_SESSION['user']['id_user'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        if (!$id) {
-            if ($json) Flight::json(['error' => 'Connectez-vous pour consulter vos commandes.'], 401);
-            else Flight::redirect('/login');
-            return null;
-        }
-        $user = (new UserRepository(Flight::db()))->findById($id);
-        if (!$user || !in_array($user['role'], ['Utilisateur', 'Gestionnaire', 'Admin'], true)) {
-            if ($json) Flight::json(['error' => 'Accès indisponible.'], 403);
-            else {
-                Flight::response()->status(403);
-                Flight::render('error', ['title' => 'Accès indisponible', 'message' => 'Ce compte ne peut pas consulter les commandes.']);
-            }
-            return null;
-        }
-        $_SESSION['user'] = $user;
-        return $user;
-    }
-
     public static function index() {
         try {
-            $viewer = self::viewer();
-            if (!$viewer) return;
+            $viewer = Flight::get('auth.user');
             $manager = in_array($viewer['role'], ['Gestionnaire', 'Admin'], true);
             $page = filter_var(Flight::request()->query->page ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
             $result = (new OrderRepository(Flight::db()))->listing($manager ? null : (int)$viewer['id_user'], $page);
@@ -38,8 +17,7 @@ class OrderController {
     public static function details($id) {
         Flight::response()->header('Cache-Control', 'no-store');
         try {
-            $viewer = self::viewer(true);
-            if (!$viewer) return;
+            $viewer = Flight::get('auth.user');
             $id = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             $manager = in_array($viewer['role'], ['Gestionnaire', 'Admin'], true);
             $order = $id ? (new OrderRepository(Flight::db()))->find($id, $manager ? null : (int)$viewer['id_user']) : false;

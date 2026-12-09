@@ -41,3 +41,9 @@ Le paiement simulé crée la commande et ses lignes en une transaction, conserve
 les prix unitaires et vide le panier après réussite. Sa confirmation ouvre
 la commande dans `/orders`. Les tentatives répétées avec le même jeton
 renvoient la même commande.
+
+Les routes privées utilisent `app/middlewares/AuthMiddleware.php` : profil,
+bibliothèque, commandes et paiement pour les comptes connectés ; gestion des clients
+pour les gestionnaires et admins. Le middleware relit le compte et son rôle
+en base, redirige les visiteurs vers la connexion et renvoie 401/403 en JSON
+pour les requêtes API. Les contrôles CSRF et de propriété restent dans les contrôleurs.

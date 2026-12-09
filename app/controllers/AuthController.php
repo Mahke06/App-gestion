@@ -81,21 +81,9 @@ class AuthController {
     }
 
     public static function profile() {
-        $id = filter_var($_SESSION['user']['id_user'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        if (!$id) {
-            Flight::redirect('/login');
-            return;
-        }
-
+        $user = Flight::get('auth.user');
+        $id = (int)$user['id_user'];
         try {
-            $user = (new UserRepository(Flight::db()))->findById($id);
-            if (!$user) {
-                unset($_SESSION['user']);
-                Flight::redirect('/login');
-                return;
-            }
-
-            $_SESSION['user'] = $user;
             $summary = (new OrderRepository(Flight::db()))->resumeAchatsUtilisateur($id);
             Flight::render('profil/profil', array_merge([
                 'title' => 'Mon profil',
@@ -112,13 +100,9 @@ class AuthController {
     }
 
     public static function library() {
-        $id = filter_var($_SESSION['user']['id_user'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        if (!$id) { Flight::redirect('/login'); return; }
-        Flight::response()->header('Cache-Control', 'no-store');
+        $user = Flight::get('auth.user');
+        $id = (int)$user['id_user'];
         try {
-            $user = (new UserRepository(Flight::db()))->findById($id);
-            if (!$user) { unset($_SESSION['user']); Flight::redirect('/login'); return; }
-            $_SESSION['user'] = $user;
             $page = filter_var(Flight::request()->query->page ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
             $data = (new OrderRepository(Flight::db()))->bibliothequeUtilisateur($id, $page);
             Flight::render('profil/bibliotheque', array_merge($data, ['title' => 'Ma bibliothèque']));
