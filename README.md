@@ -25,8 +25,8 @@ Le seed contient 115 jeux et des prix de démonstration en ariary. Les sauvegard
 
 L'inscription enregistre `nom_user`, `email` et le mot de passe haché (`mdp`)
 dans la table `user`, avec le rôle `Utilisateur`. La connexion utilise l'email
-et le mot de passe, puis conserve l'utilisateur en session. La page de connexion
-affiche alors un message de bienvenue et un bouton de déconnexion.
+et le mot de passe, puis conserve l'utilisateur en session. Après connexion,
+l’utilisateur arrive sur l’accueil. La déconnexion se trouve dans le profil.
 
 Les pages utilisent les fichiers Bootstrap locaux dans `public/css` et `public/js`.
 
