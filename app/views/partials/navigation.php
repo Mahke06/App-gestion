@@ -41,6 +41,7 @@ $navEscape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, '
                 || $item['url'] === '/gestion/jeux' && str_starts_with($currentPath, '/gestion/jeux/')
                 || $item['url'] === '/gestion/categories' && str_starts_with($currentPath, '/gestion/categories/')
                 || $item['url'] === '/gestion/platformes' && str_starts_with($currentPath, '/gestion/platformes/');
+            $active = $item['url'] === $currentPath || ($item['url'] === '/profil' && $currentPath === '/bibliotheque') || ($item['url'] === '/customers' && str_starts_with($currentPath, '/customers/')) || ($item['url'] === '/games' && str_starts_with($currentPath, '/product/')) || ($item['url'] === '/login' && $currentPath === '/register');
             ?>
             <?php if ($item['ready']): ?>
                 <a class="nav-link<?= $active ? ' active' : '' ?>" href="<?= $navEscape($item['url']) ?>"<?= $active ? ' aria-current="page"' : '' ?>>

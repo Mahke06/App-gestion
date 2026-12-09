@@ -16,13 +16,17 @@ $url = '/product/' . (int)$game['id_product'];
         <?php if (empty($compact)): ?>
             <p class="game-platform"><?= ProductPresentation::echapperHtml($game['nom_platforme']) ?></p>
         <?php endif; ?>
-        <p class="game-price"><?= ProductPresentation::formaterPrix($game['prix']) ?></p>
+        <?php if (empty($libraryMode)): ?><p class="game-price"><?= ProductPresentation::formaterPrix($game['prix']) ?></p><?php endif; ?>
         <?php if (empty($compact)): ?>
+            <?php if (!empty($libraryMode)): ?>
+                <a class="btn btn-primary" href="<?= $url ?>">Voir le jeu</a>
+            <?php else: ?>
             <form method="post" action="/cart/add">
                 <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
                 <input type="hidden" name="product_id" value="<?= (int)$game['id_product'] ?>">
                 <button class="btn btn-primary" type="submit">Ajouter au panier</button>
             </form>
+            <?php endif; ?>
         <?php endif; ?>
     </div>
 </article>

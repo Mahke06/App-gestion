@@ -23,15 +23,15 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | Terminé | 07/12/26 |
-| 2 | Environnement installé | Terminé | 07/12/26 |
-| 3 | Premier « Hello » avec Flight | Terminé | 07/12/26 |
-| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 07/12/26 |
-| 5 | Modèle de données et base SQLite | Terminé | 07/12/26 |
-| 6 | Première entité de bout en bout (clients) | Terminé | 08/12/26 |
-| 7 | Authentification et rôles | Terminé | 08/12/26 |
-| 8 | Maquettes et retours visuels | Terminé | 08/12/26 |
-| 9 | Jalon de fin de séance | À faire | … |
+| 1 | Organisation du binôme | Terminé | 07/12/2026 |
+| 2 | Environnement installé | Terminé | 07/12/2026 |
+| 3 | Premier « Hello » avec Flight | Terminé | 07/12/2026 |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 07/12/2026 |
+| 5 | Modèle de données et base SQLite | Terminé | 07/12/2026 |
+| 6 | Première entité de bout en bout (clients) | Terminé | 08/12/2026 |
+| 7 | Authentification et rôles | Terminé | 08/12/2026 |
+| 8 | Maquettes et retours visuels | Terminé | 08/12/2026 |
+| 9 | Jalon de fin de séance | Terminé | 09/12/2026 |
 
 ---
 
@@ -118,7 +118,10 @@ La vue est rendue dans le layout, puis la reponse HTML est donne au navigateur.
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| Comment afficher les jeux ? | Les jeux sont présentés avec une image, un nom et un prix.<br>On reprend cette idée pour les cartes de notre catalogue.<br>Un clic ouvre la page du jeu. | [G2A](https://www.g2a.com/) |
+| Comment aider à trouver un jeu ? | Le site propose une recherche et des choix de plateformes.<br>On peut aller vers les jeux PC, PlayStation, Xbox ou Nintendo.<br>Notre site propose aussi une recherche et des filtres par catégorie et plateforme. | [Instant Gaming](https://www.instant-gaming.com/fr/) |
+| Que mettre dans le panier ? | Le panier montre les jeux ajoutés, les quantités et le total.<br>On peut continuer ses achats ou passer au paiement.<br>Dans notre projet, le panier s’ouvre à droite et les quantités changent sans recharger la page. | [Instant Gaming](https://www.instant-gaming.com/fr/) |
+| Que proposer dans le compte ? | Le site propose de se connecter ou de créer un compte.<br>On garde ces deux choix pour les visiteurs de notre site.<br>Après connexion, notre profil donne accès aux commandes et aux jeux achetés. | [G2A](https://www.g2a.com/) |
 
 ---
 
@@ -170,34 +173,42 @@ La pagination limite à 25 lignes pour ne pas surcharger le select.
 | Inscription | [x] | 08/12/2026 | ETU 2 |
 | Connexion avec mot de passe haché | [x] | 08/12/2026 | ETU 2 |
 | Déconnexion | [x] | 08/12/2026 | ETU 2 |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Protection des pages selon le rôle | [x] | 09/12/2026 | ETU 2 |
+| Contrôle des droits sur chaque route | [x] | 09/12/2026 | ETU 2 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
-
-…
+  - aller dans /customers en etant connecte en tant qu'utilisateur
 
 ---
 
 ## Étape 8 : Maquettes et retours visuels
 
 - [x] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
+- [x] Messages de succès et d'erreur présents
 - [x] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [x] Indicateur de chargement ou retour après une action
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :**
+
+- Fond sombre, texte clair et boutons bleus.
+- Police de base de Bootstrap.
+- Jeux affichés dans des cartes avec les coins arrondis.
+- Listes affichées dans des tableaux.
+- Petites fenêtres pour voir les détails ou confirmer une suppression.
+- Menu et barre du haut fixes. Le panier s’ouvre à droite.
+- Messages pour dire si une action a marché ou s’il y a une erreur.
+- Un chargement puis une coche après le paiement.
 
 ---
 
 ## Étape 9 : Jalon de fin de séance
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [x] `README` expliquant comment installer et lancer le projet
+- [x] Base SQLite créée par script
+- [x] Liste des clients affichée depuis la base
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit :** 
 
 ---
 
