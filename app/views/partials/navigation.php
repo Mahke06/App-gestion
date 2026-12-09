@@ -31,7 +31,7 @@ $navEscape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, '
         <?php foreach ($navigation as $item): ?>
             <?php
             if (isset($item['roles']) && (!$user || !in_array($role, $item['roles'], true))) continue;
-            $active = $item['url'] === $currentPath || ($item['url'] === '/customers' && str_starts_with($currentPath, '/customers/')) || ($item['url'] === '/games' && str_starts_with($currentPath, '/product/')) || ($item['url'] === '/login' && $currentPath === '/register');
+            $active = $item['url'] === $currentPath || ($item['url'] === '/profil' && $currentPath === '/bibliotheque') || ($item['url'] === '/customers' && str_starts_with($currentPath, '/customers/')) || ($item['url'] === '/games' && str_starts_with($currentPath, '/product/')) || ($item['url'] === '/login' && $currentPath === '/register');
             ?>
             <?php if ($item['ready']): ?>
                 <a class="nav-link<?= $active ? ' active' : '' ?>" href="<?= $navEscape($item['url']) ?>"<?= $active ? ' aria-current="page"' : '' ?>>

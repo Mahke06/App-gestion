@@ -48,7 +48,10 @@ class AuthController {
     }
 
     public static function showLogin() {
-        if (Flight::request()->query->next === 'cart') $_SESSION['login_redirect'] = '/cart';
+        if (!empty($_SESSION['user'])) {
+            Flight::redirect('/');
+            return;
+        }
         $registered = !empty($_SESSION['registered']);
         unset($_SESSION['registered']);
         Flight::render('auth/login', ['email' => '', 'error' => '', 'registered' => $registered]);
@@ -66,9 +69,8 @@ class AuthController {
                 session_regenerate_id(true);
                 $_SESSION['user'] = $user;
                 $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-                $destination = ($_SESSION['login_redirect'] ?? '') === '/cart' ? '/cart' : '/login';
                 unset($_SESSION['login_redirect']);
-                Flight::redirect($destination);
+                Flight::redirect('/');
                 return;
             }
         } catch (PDOException $e) {
@@ -106,6 +108,24 @@ class AuthController {
                 'title' => 'Profil indisponible',
                 'message' => 'Réessayez dans quelques instants.',
             ]);
+        }
+    }
+
+    public static function library() {
+        $id = filter_var($_SESSION['user']['id_user'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if (!$id) { Flight::redirect('/login'); return; }
+        Flight::response()->header('Cache-Control', 'no-store');
+        try {
+            $user = (new UserRepository(Flight::db()))->findById($id);
+            if (!$user) { unset($_SESSION['user']); Flight::redirect('/login'); return; }
+            $_SESSION['user'] = $user;
+            $page = filter_var(Flight::request()->query->page ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+            $data = (new OrderRepository(Flight::db()))->bibliothequeUtilisateur($id, $page);
+            Flight::render('profil/bibliotheque', array_merge($data, ['title' => 'Ma bibliothèque']));
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            Flight::response()->status(503);
+            Flight::render('error', ['title' => 'Bibliothèque indisponible', 'message' => 'Réessayez dans quelques instants.']);
         }
     }
 

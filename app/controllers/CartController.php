@@ -165,7 +165,7 @@ class CartController {
             Flight::json(['success' => false, 'error' => $e->getMessage()], 409);
         } catch (PDOException $e) {
             error_log($e->getMessage());
-            Flight::json(['success' => false, 'error' => 'Le paiement simulé a échoué. Votre panier est conservé.'], 503);
+            Flight::json(['success' => false, 'error' => 'Le paiement a échoué. Votre panier est conservé.'], 503);
         }
     }
 }
