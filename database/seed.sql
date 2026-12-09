@@ -11,9 +11,18 @@
 
 INSERT INTO roles(libelle) VALUES ('Utilisateur'),('Gestionnaire'),('Admin');
 
-INSERT INTO category(nom_category) VALUES ('Action'),('FPS'),('Arcade'),('Sport'),('Aventure'),('Simulation'),('Course'),('RPG'),('Stratégie');
+INSERT INTO category(nom_category,img) VALUES 
+  ('Action', '/images/categories/action.jpg'),
+  ('FPS', '/images/categories/fps.jpg'),
+  ('Arcade', '/images/categories/arcade.jpg'),
+  ('Sport', '/images/categories/sport.jpg'),
+  ('Aventure', '/images/categories/aventure.jpg'),
+  ('Simulation', '/images/categories/simulation.jpg'),
+  ('Course', '/images/categories/course.jpg'),
+  ('RPG', '/images/categories/rpg.jpg'),
+  ('Stratégie', '/images/categories/strategie.jpg');
 
-INSERT INTO platforme(nom_platforme) VALUES ('PC'),('Mobile'),('PlayStation'),('Xbox'),('Nintendo Switch');
+INSERT INTO platforme(nom_platforme, img) VALUES ('PC', '/images/platformes/pc.png'),('Mobile', '/images/platformes/mobile.jpg'),('PlayStation', '/images/platformes/playstation.jpg'),('Xbox', '/images/platformes/xbox.jpg'),('Nintendo Switch', '/images/platformes/nintendo-switch.jpg');
 
 
 -- 001. The Legend of Zelda: Breath of the Wild

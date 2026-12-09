@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="fr" data-bs-theme="dark">
 <head><?php require __DIR__ . '/../partials/catalogue-head.php'; ?></head>
 <body class="auth-page catalogue-page category-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
@@ -12,9 +12,15 @@
     <?php if ($categories): ?>
         <nav class="category-grid category-tiles" aria-label="Catégories de jeux">
             <?php foreach ($categories as $item): ?>
-                <a class="category-tile" href="/categories/<?= (int)$item['id_category'] ?>">
-                    <span><?= ProductPresentation::echapperHtml($item['nom_category']) ?></span>
-                </a>
+                <?php $image = ProductPresentation::image($item['img'] ?? null); ?>
+                <article class="category-tile-wrap">
+                    <a class="category-tile" href="/categories/<?= (int)$item['id_category'] ?>">
+                        <?php if ($image !== null): ?>
+                            <img src="<?= ProductPresentation::echapperHtml($image) ?>" alt="" loading="lazy">
+                        <?php endif; ?>
+                        <span><?= ProductPresentation::echapperHtml($item['nom_category']) ?></span>
+                    </a>
+                </article>
             <?php endforeach; ?>
         </nav>
     <?php else: ?>
