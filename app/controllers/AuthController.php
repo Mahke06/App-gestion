@@ -99,7 +99,7 @@ class AuthController {
         }
     }
 
-    public static function library() {
+    public static function bibliotheque() {
         $user = Flight::get('auth.user');
         $id = (int)$user['id_user'];
         try {

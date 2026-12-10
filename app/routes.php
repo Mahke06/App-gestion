@@ -7,6 +7,7 @@ require_once __DIR__ . '/controllers/CustomerController.php';
 require_once __DIR__ . '/services/Validator.php';
 require_once __DIR__ . '/services/UserService.php';
 require_once __DIR__ . '/services/ProductPresentation.php';
+require_once __DIR__ . '/services/OutilsCrud.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
 require_once __DIR__ . '/repositories/ProductRepository.php';
 require_once __DIR__ . '/repositories/OrderRepository.php';
@@ -60,11 +61,11 @@ Flight::route('POST /cart/remove', ['CartController', 'remove'])->addMiddleware(
 
 // Comptes connectés : les contrôleurs limitent aussi les données au propriétaire.
 Flight::route('GET /profil', ['AuthController', 'profile'])->addMiddleware($member);
-Flight::route('GET /bibliotheque', ['AuthController', 'library'])->addMiddleware($member);
+Flight::route('GET /bibliotheque', ['AuthController', 'bibliotheque'])->addMiddleware($member);
 Flight::route('POST /logout', ['AuthController', 'logout'])->addMiddleware($member);
 Flight::route('GET /orders', ['OrderController', 'index'])->addMiddleware($member);
 Flight::route('GET /orders/@id/details', ['OrderController', 'details'])->addMiddleware($orderDetails);
-Flight::route('POST /cart/checkout', ['CartController', 'checkout'])->addMiddleware($checkout);
+Flight::route('POST /cart/checkout', ['CartController', 'finaliserCommande'])->addMiddleware($checkout);
 
 // Gestion des clients : gestionnaire et administrateur, sur chaque route GET et POST.
 Flight::route('GET /customers', ['CustomerController', 'index'])->addMiddleware($staff);

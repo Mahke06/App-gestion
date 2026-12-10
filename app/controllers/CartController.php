@@ -22,7 +22,7 @@ class CartController {
         return true;
     }
 
-    private static function snapshot() {
+    private static function instantanePanier() {
         $cart = $_SESSION['cart'] ?? [];
         $products = (new ProductRepository(Flight::db()))->findMany(array_keys($cart));
         $lines = [];
@@ -39,14 +39,14 @@ class CartController {
         return compact('lines', 'total', 'missing');
     }
 
-    public static function index() { self::renderCart(false); }
+    public static function index() { self::afficherCart(false); }
 
-    public static function panel() { self::renderCart(true); }
+    public static function panel() { self::afficherCart(true); }
 
-    private static function renderCart($panel) {
+    private static function afficherCart($panel) {
         Flight::response()->header('Cache-Control', 'no-store');
         try {
-            $snapshot = self::snapshot();
+            $snapshot = self::instantanePanier();
             foreach ($snapshot['missing'] as $id) unset($_SESSION['cart'][$id]);
             if ($snapshot['missing']) unset($_SESSION['checkout_token']);
             $_SESSION['checkout_token'] ??= bin2hex(random_bytes(32));
@@ -114,7 +114,7 @@ class CartController {
         self::changed();
     }
 
-    public static function checkout() {
+    public static function finaliserCommande() {
         Flight::response()->header('Cache-Control', 'no-store');
         $csrf = Flight::request()->data->csrf_token;
         if (!is_string($csrf) || !hash_equals($_SESSION['csrf_token'], $csrf)) {
