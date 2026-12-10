@@ -19,6 +19,29 @@ class CustomerRepository {
         $query->execute([$id]);
         return $query->fetch();
     }
+
+    public function detail($id) {
+        $customer = $this->pdo->prepare('SELECT c.*, u.nom_user, u.email,
+                (SELECT COUNT(*) FROM orders o WHERE o.id_customer = c.id_customer) AS orders_count
+            FROM customer c JOIN user u ON u.id_user = c.id_user
+            WHERE c.id_customer = ?');
+        $customer->execute([$id]);
+        $row = $customer->fetch();
+        if (!$row) return null;
+
+        $orders = $this->pdo->prepare('SELECT o.id_order,
+                COALESCE(SUM(ol.qte), 0) AS articles,
+                COALESCE(SUM(ol.qte * ol.prix_unitaire), 0) AS total
+            FROM orders o
+            LEFT JOIN orderline ol ON ol.id_order = o.id_order
+            WHERE o.id_customer = ?
+            GROUP BY o.id_order
+            ORDER BY o.id_order DESC
+            LIMIT 10');
+        $orders->execute([$id]);
+        $row['orders'] = $orders->fetchAll();
+        return $row;
+    }
     public function save($id, $name, $userId) {
         $this->pdo->beginTransaction();
         try {

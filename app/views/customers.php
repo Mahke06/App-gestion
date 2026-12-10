@@ -15,6 +15,7 @@
                 <td class="order-customer"><?= ProductPresentation::echapperHtml($customer['email']) ?></td>
                 <td><?= (int)$customer['orders_count'] ?></td>
                 <td><div class="customer-actions">
+                    <a class="btn btn-outline-secondary" href="/customers/<?= (int)$customer['id_customer'] ?>">Détail</a>
                     <a class="btn btn-outline-secondary" href="/customers/<?= (int)$customer['id_customer'] ?>/edit">Modifier</a>
                     <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteCustomer" data-customer-id="<?= (int)$customer['id_customer'] ?>" data-customer-name="<?= ProductPresentation::echapperHtml($customer['nom_customer']) ?>"<?= $customer['orders_count'] ? ' disabled title="Ce client possède des commandes."' : '' ?>>Supprimer</button>
                 </div></td>

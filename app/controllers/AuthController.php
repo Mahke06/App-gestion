@@ -88,7 +88,11 @@ class AuthController {
             Flight::render('profil/profil', array_merge([
                 'title' => 'Mon profil',
                 'user' => $user,
+                'notice' => OutilsCrud::recupererNotification('profile_notice'),
+                'profileErrors' => $_SESSION['profile_errors'] ?? [],
+                'passwordErrors' => $_SESSION['password_errors'] ?? [],
             ], $summary));
+            unset($_SESSION['profile_errors'], $_SESSION['password_errors']);
         } catch (PDOException $e) {
             error_log($e->getMessage());
             Flight::response()->status(503);
@@ -97,6 +101,74 @@ class AuthController {
                 'message' => 'Réessayez dans quelques instants.',
             ]);
         }
+    }
+
+    public static function modifierProfil() {
+        if (!OutilsCrud::verifierJetonCsrf('Profil indisponible', 'Formulaire expiré. Rechargez la page.')) return;
+        $user = Flight::get('auth.user');
+        $input = Flight::request()->data->getData();
+        $name = OutilsCrud::texte($input['nom_user'] ?? '');
+        $email = strtolower(OutilsCrud::texte($input['email'] ?? ''));
+        $errors = [];
+        if (mb_strlen($name) < 2 || mb_strlen($name) > 100) {
+            $errors['nom_user'] = 'Le nom doit contenir entre 2 et 100 caractères.';
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254) {
+            $errors['email'] = 'Saisissez une adresse e-mail valide.';
+        }
+        try {
+            $repo = new UserRepository(Flight::db());
+            if (!isset($errors['nom_user']) && $repo->nomUtilisateurExisteSauf($name, (int)$user['id_user'])) {
+                $errors['nom_user'] = 'Ce nom est déjà utilisé.';
+            }
+            if (!isset($errors['email']) && $repo->emailExisteSauf($email, (int)$user['id_user'])) {
+                $errors['email'] = 'Cet e-mail est déjà utilisé.';
+            }
+            if (!$errors) {
+                $repo->updateProfile((int)$user['id_user'], $name, $email);
+                $_SESSION['profile_notice'] = 'Informations personnelles enregistrées.';
+            } else {
+                $_SESSION['profile_errors'] = $errors;
+            }
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            $_SESSION['profile_errors'] = ['_global' => 'Le profil n’a pas pu être enregistré.'];
+        }
+        Flight::redirect('/profil', 303);
+    }
+
+    public static function modifierMotDePasse() {
+        if (!OutilsCrud::verifierJetonCsrf('Mot de passe indisponible', 'Formulaire expiré. Rechargez la page.')) return;
+        $user = Flight::get('auth.user');
+        $input = Flight::request()->data->getData();
+        $ancienMotDePasse = (string)($input['ancien_mot_de_passe'] ?? '');
+        $nouveauMotDePasse = (string)($input['nouveau_mot_de_passe'] ?? '');
+        $confirmation = (string)($input['confirmation_mot_de_passe'] ?? '');
+        $errors = [];
+
+        if (strlen($nouveauMotDePasse) < 8 || strlen($nouveauMotDePasse) > 72) {
+            $errors['nouveau_mot_de_passe'] = 'Le nouveau mot de passe doit contenir entre 8 et 72 caractères.';
+        } elseif ($nouveauMotDePasse !== $confirmation) {
+            $errors['confirmation_mot_de_passe'] = 'La confirmation ne correspond pas au nouveau mot de passe.';
+        }
+
+        try {
+            $repo = new UserRepository(Flight::db());
+            $account = $repo->findPasswordById((int)$user['id_user']);
+            if (!$account || !password_verify($ancienMotDePasse, $account['mdp'])) {
+                $errors['ancien_mot_de_passe'] = 'Mot de passe actuel incorrect.';
+            }
+            if (!$errors) {
+                $repo->updatePassword((int)$user['id_user'], password_hash($nouveauMotDePasse, PASSWORD_DEFAULT));
+                $_SESSION['profile_notice'] = 'Mot de passe modifié.';
+            } else {
+                $_SESSION['password_errors'] = $errors;
+            }
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            $_SESSION['password_errors'] = ['_global' => 'Le mot de passe n’a pas pu être modifié.'];
+        }
+        Flight::redirect('/profil', 303);
     }
 
     public static function bibliotheque() {

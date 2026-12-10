@@ -35,6 +35,17 @@ class CustomerController {
             Flight::render('customer-form', ['customer' => $customer, 'users' => $repo->users(), 'errors' => []]);
         });
     }
+    public static function detail($id) {
+        self::run(function ($repo) use ($id) {
+            $id = OutilsCrud::entierPositif($id);
+            $customer = $id ? $repo->detail($id) : null;
+            if (!$customer) {
+                self::error(404, 'Client introuvable.');
+                return;
+            }
+            Flight::render('customer-detail', ['title' => 'Détail du client', 'customer' => $customer]);
+        });
+    }
     public static function save($id = null) {
         self::run(function ($repo) use ($id) {
             if (!OutilsCrud::verifierJetonCsrf('Gestion des clients', 'Formulaire expiré. Rechargez la page.')) return;

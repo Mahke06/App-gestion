@@ -5,6 +5,10 @@
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
 <main class="catalogue-container profile-container">
     <h1 class="catalogue-title profile-title">Mon profil</h1>
+    <?php if (!empty($notice)): ?><div class="alert alert-success" role="status"><?= ProductPresentation::echapperHtml($notice) ?></div><?php endif; ?>
+    <?php if (!empty($profileErrors['_global']) || !empty($passwordErrors['_global'])): ?>
+        <div class="alert alert-danger" role="alert"><?= ProductPresentation::echapperHtml($profileErrors['_global'] ?? $passwordErrors['_global']) ?></div>
+    <?php endif; ?>
 
     <section class="profile-summary" aria-label="Résumé du profil">
         <div class="profile-avatar" aria-hidden="true">
@@ -28,23 +32,47 @@
     <div class="profile-columns">
         <section class="profile-panel profile-personal">
             <h2>Informations personnelles</h2>
-            <dl>
+            <form class="profile-edit-form" method="post" action="/profil/modifier">
+                <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
                 <div>
-                    <dt>Nom d’utilisateur</dt>
-                    <dd><?= ProductPresentation::echapperHtml($user['nom_user']) ?></dd>
+                    <label class="form-label" for="profileName">Nom d’utilisateur</label>
+                    <input class="form-control<?= isset($profileErrors['nom_user']) ? ' is-invalid' : '' ?>" id="profileName" name="nom_user" required minlength="2" maxlength="100" value="<?= ProductPresentation::echapperHtml($user['nom_user']) ?>">
+                    <div class="invalid-feedback"><?= ProductPresentation::echapperHtml($profileErrors['nom_user'] ?? '') ?></div>
                 </div>
                 <div>
-                    <dt>E-mail</dt>
-                    <dd><?= ProductPresentation::echapperHtml($user['email']) ?></dd>
+                    <label class="form-label" for="profileEmail">E-mail</label>
+                    <input class="form-control<?= isset($profileErrors['email']) ? ' is-invalid' : '' ?>" id="profileEmail" name="email" type="email" required maxlength="254" value="<?= ProductPresentation::echapperHtml($user['email']) ?>">
+                    <div class="invalid-feedback"><?= ProductPresentation::echapperHtml($profileErrors['email'] ?? '') ?></div>
                 </div>
-                <div>
-                    <dt>Type de compte</dt>
-                    <dd><?= ProductPresentation::echapperHtml($user['role']) ?></dd>
-                </div>
-            </dl>
+                <p class="profile-account-role"><span>Type de compte</span><strong><?= ProductPresentation::echapperHtml($user['role']) ?></strong></p>
+                <button class="btn btn-primary" type="submit">Enregistrer mes informations</button>
+            </form>
             <form method="post" action="/logout" class="profile-logout">
                 <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
                 <button class="btn btn-outline-secondary" type="submit">Se déconnecter</button>
+            </form>
+        </section>
+
+        <section class="profile-panel profile-password">
+            <h2>Changer le mot de passe</h2>
+            <form class="profile-edit-form" method="post" action="/profil/mot-de-passe">
+                <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
+                <div>
+                    <label class="form-label" for="oldPassword">Mot de passe actuel</label>
+                    <input class="form-control<?= isset($passwordErrors['ancien_mot_de_passe']) ? ' is-invalid' : '' ?>" id="oldPassword" name="ancien_mot_de_passe" type="password" autocomplete="current-password" required>
+                    <div class="invalid-feedback"><?= ProductPresentation::echapperHtml($passwordErrors['ancien_mot_de_passe'] ?? '') ?></div>
+                </div>
+                <div>
+                    <label class="form-label" for="newPassword">Nouveau mot de passe</label>
+                    <input class="form-control<?= isset($passwordErrors['nouveau_mot_de_passe']) ? ' is-invalid' : '' ?>" id="newPassword" name="nouveau_mot_de_passe" type="password" autocomplete="new-password" required minlength="8" maxlength="72">
+                    <div class="invalid-feedback"><?= ProductPresentation::echapperHtml($passwordErrors['nouveau_mot_de_passe'] ?? '') ?></div>
+                </div>
+                <div>
+                    <label class="form-label" for="confirmPassword">Confirmer le nouveau mot de passe</label>
+                    <input class="form-control<?= isset($passwordErrors['confirmation_mot_de_passe']) ? ' is-invalid' : '' ?>" id="confirmPassword" name="confirmation_mot_de_passe" type="password" autocomplete="new-password" required minlength="8" maxlength="72">
+                    <div class="invalid-feedback"><?= ProductPresentation::echapperHtml($passwordErrors['confirmation_mot_de_passe'] ?? '') ?></div>
+                </div>
+                <button class="btn btn-primary" type="submit">Modifier le mot de passe</button>
             </form>
         </section>
 

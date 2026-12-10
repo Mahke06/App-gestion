@@ -63,6 +63,8 @@ Flight::route('POST /cart/remove', ['CartController', 'remove'])->addMiddleware(
 
 // Comptes connectés : les contrôleurs limitent aussi les données au propriétaire.
 Flight::route('GET /profil', ['AuthController', 'profile'])->addMiddleware($member);
+Flight::route('POST /profil/modifier', ['AuthController', 'modifierProfil'])->addMiddleware($member);
+Flight::route('POST /profil/mot-de-passe', ['AuthController', 'modifierMotDePasse'])->addMiddleware($member);
 Flight::route('GET /bibliotheque', ['AuthController', 'bibliotheque'])->addMiddleware($member);
 Flight::route('POST /logout', ['AuthController', 'logout'])->addMiddleware($member);
 Flight::route('GET /orders', ['OrderController', 'index'])->addMiddleware($member);
@@ -73,6 +75,7 @@ Flight::route('POST /cart/checkout', ['CartController', 'finaliserCommande'])->a
 Flight::route('GET /customers', ['CustomerController', 'index'])->addMiddleware($staff);
 Flight::route('GET /customers/new', ['CustomerController', 'form'])->addMiddleware($staff);
 Flight::route('POST /customers/new', ['CustomerController', 'save'])->addMiddleware($staff);
+Flight::route('GET /customers/@id', ['CustomerController', 'detail'])->addMiddleware($staff);
 Flight::route('GET /customers/@id/edit', ['CustomerController', 'form'])->addMiddleware($staff);
 Flight::route('POST /customers/@id/edit', ['CustomerController', 'save'])->addMiddleware($staff);
 Flight::route('POST /customers/@id/delete', ['CustomerController', 'delete'])->addMiddleware($staff);
