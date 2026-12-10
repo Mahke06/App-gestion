@@ -1,4 +1,7 @@
-<?php $title = $title ?? 'Gestion des catégories'; ?>
+<?php
+$title = $title ?? 'Gestion des catégories';
+$isAdmin = ($_SESSION['user']['role'] ?? null) === 'Admin';
+?>
 <!DOCTYPE html>
 <html lang="fr" data-bs-theme="dark">
 <head><?php require __DIR__ . '/../../partials/catalogue-head.php'; ?></head>
@@ -36,7 +39,17 @@
                         <tr>
                             <td><?= ProductPresentation::echapperHtml($category['nom_category']) ?></td>
                             <td><?= (int)$category['games_count'] ?></td>
-                            <td><a class="btn btn-outline-secondary btn-sm" href="/gestion/categories/<?= (int)$category['id_category'] ?>/modifier">Modifier</a></td>
+                            <td>
+                                <div class="management-actions">
+                                    <a class="btn btn-outline-secondary btn-sm" href="/gestion/categories/<?= (int)$category['id_category'] ?>/modifier">Modifier</a>
+                                    <?php if ($isAdmin): ?>
+                                        <form method="post" action="/gestion/categories/<?= (int)$category['id_category'] ?>/supprimer" onsubmit="return confirm('Supprimer définitivement cette catégorie ? Cette action est irréversible.')">
+                                            <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
+                                            <button class="btn btn-outline-danger btn-sm" type="submit"<?= (int)$category['games_count'] > 0 ? ' disabled title="Cette catégorie contient des jeux."' : '' ?>>Supprimer</button>
+                                        </form>
+                                    <?php endif; ?>
+                                </div>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>

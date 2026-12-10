@@ -343,4 +343,52 @@ class ManagementController {
             Flight::redirect('/gestion/platformes', 303);
         });
     }
+
+    public static function deleteGame($id) {
+        self::run(function ($repo) use ($id) {
+            $user = $_SESSION['user'];
+            if (($user['role'] ?? null) !== 'Admin') {
+                self::error(403, 'Suppression refusée', 'Seul un administrateur peut supprimer définitivement un jeu.');
+                return;
+            }
+            if (!OutilsCrud::verifierJetonCsrf('Formulaire expiré', 'Rechargez la page avant de réessayer.')) {
+                return;
+            }
+            $id = OutilsCrud::entierPositif($id);
+            if (!$id) {
+                self::error(404, 'Jeu introuvable', 'Ce jeu ne figure pas dans le catalogue.');
+                return;
+            }
+            $image = $repo->deleteProduct($id);
+            if (is_string($image) && str_starts_with($image, '/images/products/')) {
+                $path = __DIR__ . '/../../public' . $image;
+                if (is_file($path) && !unlink($path)) {
+                    error_log('Impossible de supprimer l’image du jeu supprimé : ' . $path);
+                }
+            }
+            $_SESSION['management_notice'] = 'Jeu supprimé définitivement.';
+            Flight::redirect('/gestion/jeux', 303);
+        });
+    }
+
+    public static function deleteCategory($id) {
+        self::run(function ($repo) use ($id) {
+            $user = $_SESSION['user'];
+            if (($user['role'] ?? null) !== 'Admin') {
+                self::error(403, 'Suppression refusée', 'Seul un administrateur peut supprimer définitivement une catégorie.');
+                return;
+            }
+            if (!OutilsCrud::verifierJetonCsrf('Formulaire expiré', 'Rechargez la page avant de réessayer.')) {
+                return;
+            }
+            $id = OutilsCrud::entierPositif($id);
+            if (!$id) {
+                self::error(404, 'Catégorie introuvable', 'Cette catégorie n’existe pas.');
+                return;
+            }
+            $repo->deleteCategory($id);
+            $_SESSION['management_notice'] = 'Catégorie supprimée définitivement.';
+            Flight::redirect('/gestion/categories', 303);
+        });
+    }
 }

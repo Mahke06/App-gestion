@@ -167,4 +167,45 @@ class ProductRepository {
         $query->execute([$name, $categoryId, $image, $description, $price, $platformId, $id]);
         return $id;
     }
+
+    public function deleteProduct($id) {
+        $product = $this->find($id);
+        if (!$product) {
+            throw new DomainException('Ce jeu n’existe plus.');
+        }
+        $query = $this->pdo->prepare('SELECT 1 FROM orderline WHERE id_product = ? LIMIT 1');
+        $query->execute([$id]);
+        if ($query->fetchColumn()) {
+            throw new DomainException('Ce jeu ne peut pas être supprimé définitivement : il figure dans une ou plusieurs commandes.');
+        }
+
+        $this->pdo->beginTransaction();
+        try {
+            $delete = $this->pdo->prepare('DELETE FROM product WHERE id_product = ?');
+            $delete->execute([$id]);
+            $this->pdo->commit();
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+            throw $e;
+        }
+        return $product['img'] ?? null;
+    }
+
+    public function deleteCategory($id) {
+        $category = $this->findCategory($id);
+        if (!$category) {
+            throw new DomainException('Cette catégorie n’existe plus.');
+        }
+        $query = $this->pdo->prepare('SELECT 1 FROM product WHERE id_category = ? LIMIT 1');
+        $query->execute([$id]);
+        if ($query->fetchColumn()) {
+            throw new DomainException('Cette catégorie ne peut pas être supprimée définitivement : des jeux lui sont associés.');
+        }
+
+        $delete = $this->pdo->prepare('DELETE FROM category WHERE id_category = ?');
+        $delete->execute([$id]);
+        if (!$delete->rowCount()) {
+            throw new DomainException('Cette catégorie n’a pas pu être supprimée.');
+        }
+    }
 }

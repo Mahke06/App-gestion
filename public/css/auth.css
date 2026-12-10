@@ -486,6 +486,8 @@ html { scroll-padding-top: calc(var(--app-topbar-height) + 16px); }
 .management-pagination { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem .25rem 0; color: var(--app-muted); font-size: .8rem; }
 .management-pagination .catalogue-pagination { margin: 0; }
 .management-pagination .btn { min-width: 34px; padding: .3rem .55rem; }
+.management-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.management-actions form { margin: 0; }
 .management-add-panel h2 { margin: 0 0 .75rem; font-size: 1rem; font-weight: 600; }
 .management-inline-form { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .65rem; }
 .management-inline-form .management-field { width: min(100%, 390px); }
