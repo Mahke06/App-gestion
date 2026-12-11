@@ -5,7 +5,9 @@ class UserRepository {
     public function __construct(PDO $pdo) { $this->pdo = $pdo; }
 
     public function emailExists($email) {
-        return $this->findByEmail($email) !== false;
+        $query = $this->pdo->prepare('SELECT 1 FROM user WHERE email=?');
+        $query->execute([$email]);
+        return (bool)$query->fetchColumn();
     }
 
     public function nameExists($name) {
@@ -15,20 +17,20 @@ class UserRepository {
     }
 
     public function findByEmail($email) {
-        $query = $this->pdo->prepare('SELECT u.id_user, u.id_role, u.nom_user, u.email, u.mdp, r.libelle AS role FROM user u JOIN roles r ON r.id_role = u.id_role WHERE u.email = ?');
+        $query = $this->pdo->prepare('SELECT u.id_user, u.id_role, u.nom_user, u.email, u.mdp, r.libelle AS role FROM user u JOIN roles r ON r.id_role = u.id_role WHERE u.email = ? AND u.id_statut=1 AND u.deleted_at IS NULL');
         $query->execute([$email]);
         return $query->fetch();
     }
 
     public function findById($id) {
-        $query = $this->pdo->prepare('SELECT u.id_user, u.id_role, u.nom_user, u.email, r.libelle AS role FROM user u JOIN roles r ON r.id_role = u.id_role WHERE u.id_user = ?');
+        $query = $this->pdo->prepare('SELECT u.id_user, u.id_role, u.nom_user, u.email, r.libelle AS role FROM user u JOIN roles r ON r.id_role = u.id_role WHERE u.id_user = ? AND u.id_statut=1 AND u.deleted_at IS NULL');
         $query->execute([$id]);
         return $query->fetch();
     }
 
     public function findPasswordById($id) {
         $query = $this->pdo->prepare('SELECT u.id_user, u.nom_user, u.email, u.mdp, r.libelle AS role
-            FROM user u JOIN roles r ON r.id_role = u.id_role WHERE u.id_user = ?');
+            FROM user u JOIN roles r ON r.id_role = u.id_role WHERE u.id_user = ? AND u.id_statut=1 AND u.deleted_at IS NULL');
         $query->execute([$id]);
         return $query->fetch();
     }
@@ -62,5 +64,84 @@ class UserRepository {
         $query = $this->pdo->prepare('INSERT INTO user (id_role, nom_user, email, mdp) VALUES (?, ?, ?, ?)');
         $query->execute([$role, $name, $email, $hash]);
         return (int)$this->pdo->lastInsertId();
+    }
+
+    public function roles() {
+        return $this->pdo->query("SELECT id_role,libelle FROM roles WHERE libelle IN ('Utilisateur','Gestionnaire','Admin') ORDER BY id_role")->fetchAll();
+    }
+
+    public function listingAdmin(string $search, $roleId, int $page): array {
+        $where = 'u.id_statut=1 AND u.deleted_at IS NULL';
+        $params = [];
+        if ($search !== '') { $where .= ' AND (u.nom_user LIKE ? OR u.email LIKE ?)'; $params = ['%' . $search . '%', '%' . $search . '%']; }
+        if ($roleId) { $where .= ' AND u.id_role=?'; $params[] = $roleId; }
+        $count = $this->pdo->prepare('SELECT COUNT(*) FROM user u WHERE ' . $where);
+        $count->execute($params);
+        $total = (int)$count->fetchColumn();
+        $pages = max(1, (int)ceil($total / 25));
+        $page = min(max(1, $page), $pages);
+        $query = $this->pdo->prepare('SELECT u.id_user,u.nom_user,u.email,u.id_role,r.libelle AS role FROM user u JOIN roles r ON r.id_role=u.id_role WHERE ' . $where . ' ORDER BY u.nom_user COLLATE NOCASE,u.id_user LIMIT 25 OFFSET ?');
+        foreach ($params as $index => $value) $query->bindValue($index + 1, $value);
+        $query->bindValue(count($params) + 1, ($page - 1) * 25, PDO::PARAM_INT);
+        $query->execute();
+        return ['accounts' => $query->fetchAll(), 'total' => $total, 'page' => $page, 'pages' => $pages];
+    }
+
+    private function requireAdmin(int $actorId): void {
+        // Verrou SQLite avant la lecture : les retraits de droits sont immédiats.
+        $lock = $this->pdo->prepare('UPDATE user SET id_role=id_role WHERE id_user=?');
+        $lock->execute([$actorId]);
+        $actor = $this->findById($actorId);
+        if (!$actor || $actor['role'] !== 'Admin') throw new DomainException('Cette action est réservée à l’administrateur.');
+    }
+
+    private function protectLastAdmin(array $account): void {
+        if ($account['role'] === 'Admin' && (int)$this->pdo->query("SELECT COUNT(*) FROM user u JOIN roles r ON r.id_role=u.id_role WHERE r.libelle='Admin' AND u.id_statut=1 AND u.deleted_at IS NULL")->fetchColumn() <= 1) {
+            throw new DomainException('Conservez au moins un administrateur actif.');
+        }
+    }
+
+    public function saveByAdmin($id, string $name, string $email, int $roleId, ?string $password, int $actorId): int {
+        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $name, $email, $roleId, $password, $actorId) {
+            $this->requireAdmin($actorId);
+            $before = $id === null ? null : $this->findById($id);
+            if ($id !== null && !$before) throw new DomainException('Compte introuvable.');
+            $roles = array_column($this->roles(), 'libelle', 'id_role');
+            if (!isset($roles[$roleId])) throw new DomainException('Choisissez un rôle de la liste.');
+            if (mb_strlen($name) < 2 || mb_strlen($name) > 100 || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254) throw new DomainException('Nom ou e-mail invalide.');
+            if ($this->nomUtilisateurExisteSauf($name, $id ?? 0) || $this->emailExisteSauf($email, $id ?? 0)) throw new DomainException('Ce nom ou cet e-mail est déjà utilisé.');
+            if ($before && (int)$before['id_role'] !== $roleId) {
+                $this->protectLastAdmin($before);
+                if ((int)$id === $actorId) throw new DomainException('Vous ne pouvez pas changer votre propre rôle.');
+            }
+            if ($id === null) {
+                if ($password === null || strlen($password) < 8 || strlen($password) > 72) throw new DomainException('Le mot de passe doit contenir entre 8 et 72 octets.');
+                $query = $this->pdo->prepare('INSERT INTO user(id_role,nom_user,email,mdp) VALUES(?,?,?,?)');
+                $query->execute([$roleId, $name, $email, password_hash($password, PASSWORD_DEFAULT)]);
+                $id = (int)$this->pdo->lastInsertId();
+                $audit->enregistrer(AuditLog::creation($actorId, 'le compte « ' . $name . ' » (#' . $id . ')', 'Rôle : ' . $roles[$roleId]));
+            } else {
+                $query = $this->pdo->prepare('UPDATE user SET nom_user=?,email=?,id_role=? WHERE id_user=?');
+                $query->execute([$name, $email, $roleId, $id]);
+                $details = 'Nom : ' . $before['nom_user'] . ' → ' . $name . ' ; e-mail : ' . $before['email'] . ' → ' . $email;
+                if ((int)$before['id_role'] !== $roleId) $details .= ' ; rôle : ' . $before['role'] . ' → ' . $roles[$roleId];
+                $audit->enregistrer(AuditLog::modification($actorId, 'le compte #' . $id, $details));
+            }
+            return (int)$id;
+        });
+    }
+
+    public function deleteByAdmin(int $id, int $actorId, ?string $comment): void {
+        (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $actorId, $comment) {
+            $this->requireAdmin($actorId);
+            $account = $this->findById($id);
+            if (!$account) throw new DomainException('Compte introuvable.');
+            $this->protectLastAdmin($account);
+            if ($id === $actorId) throw new DomainException('Vous ne pouvez pas supprimer votre propre compte.');
+            $query = $this->pdo->prepare('UPDATE user SET id_statut=2,deleted_at=CURRENT_TIMESTAMP WHERE id_user=? AND id_statut=1 AND deleted_at IS NULL');
+            $query->execute([$id]);
+            if ($query->rowCount() !== 1) throw new DomainException('Ce compte est déjà supprimé.');
+            $audit->enregistrer(AuditLog::suppression($actorId, 'le compte « ' . $account['nom_user'] . ' » (#' . $id . ')', $comment));
+        });
     }
 }

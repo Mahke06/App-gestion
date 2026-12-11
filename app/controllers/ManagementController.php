@@ -7,14 +7,18 @@ class ManagementController {
                 (SELECT COUNT(*) FROM category WHERE id_statut=1 AND deleted_at IS NULL) AS categories,
                 (SELECT COUNT(*) FROM platforme WHERE id_statut=1 AND deleted_at IS NULL) AS platforms,
                 (SELECT COUNT(*) FROM customer WHERE id_statut=1 AND deleted_at IS NULL) AS customers')->fetch();
-            Flight::render('management', [
-                'title' => 'Gestion des ressources',
-                'resources' => [
+            $resources = [
                     ['label' => 'Jeux', 'url' => '/gestion/jeux', 'count' => $counts['games']],
                     ['label' => 'Catégories', 'url' => '/gestion/categories', 'count' => $counts['categories']],
                     ['label' => 'Plateformes', 'url' => '/gestion/platformes', 'count' => $counts['platforms']],
                     ['label' => 'Clients', 'url' => '/customers', 'count' => $counts['customers']],
-                ],
+            ];
+            if (Flight::get('auth.user')['role'] === 'Admin') {
+                $resources[] = ['label' => 'Comptes utilisateurs', 'url' => '/gestion/comptes', 'count' => (int)Flight::db()->query('SELECT COUNT(*) FROM user WHERE id_statut=1 AND deleted_at IS NULL')->fetchColumn()];
+            }
+            Flight::render('management', [
+                'title' => 'Gestion des ressources',
+                'resources' => $resources,
             ]);
         } catch (PDOException $e) {
             error_log($e->getMessage());
