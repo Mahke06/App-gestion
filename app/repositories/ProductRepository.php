@@ -6,7 +6,7 @@ class ProductRepository {
         JOIN category c ON c.id_category = p.id_category
         JOIN platforme pl ON pl.id_platforme = p.id_platforme';
 
-    private const ACTIVE = 'p.id_statut = 1 AND p.deleted_at IS NULL AND c.id_statut = 1 AND c.deleted_at IS NULL';
+    private const ACTIVE = 'p.id_statut = 1 AND p.deleted_at IS NULL AND c.id_statut = 1 AND c.deleted_at IS NULL AND pl.id_statut=1 AND pl.deleted_at IS NULL';
 
     public function __construct(PDO $pdo) { $this->pdo = $pdo; }
 
@@ -21,11 +21,11 @@ class ProductRepository {
     }
 
     public function platforms() {
-        return $this->pdo->query('SELECT * FROM platforme ORDER BY nom_platforme')->fetchAll();
+        return $this->pdo->query('SELECT * FROM platforme WHERE id_statut=1 AND deleted_at IS NULL ORDER BY nom_platforme')->fetchAll();
     }
 
     public function findPlatform($id) {
-        $query = $this->pdo->prepare('SELECT * FROM platforme WHERE id_platforme = ?');
+        $query = $this->pdo->prepare('SELECT * FROM platforme WHERE id_platforme = ? AND id_statut=1 AND deleted_at IS NULL');
         $query->execute([$id]);
         return $query->fetch() ?: null;
     }
@@ -76,7 +76,7 @@ class ProductRepository {
             $params[] = $platform;
         }
         $sql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
-        $count = $this->pdo->prepare('SELECT COUNT(*) FROM product p JOIN category c ON c.id_category=p.id_category' . $sql);
+        $count = $this->pdo->prepare('SELECT COUNT(*) FROM product p JOIN category c ON c.id_category=p.id_category JOIN platforme pl ON pl.id_platforme=p.id_platforme' . $sql);
         $count->execute($params);
         $total = (int)$count->fetchColumn();
         $pages = max(1, (int)ceil($total / 21));
@@ -110,6 +110,7 @@ class ProductRepository {
         return $this->pdo->query('SELECT pl.*, COUNT(p.id_product) AS games_count
             FROM platforme pl
             LEFT JOIN product p ON p.id_platforme = pl.id_platforme AND p.id_statut=1 AND p.deleted_at IS NULL
+            WHERE pl.id_statut=1 AND pl.deleted_at IS NULL
             GROUP BY pl.id_platforme
             ORDER BY pl.nom_platforme COLLATE NOCASE')->fetchAll();
     }
@@ -127,7 +128,7 @@ class ProductRepository {
     }
 
     public function platformNameExists($name, $exceptId = null) {
-        $sql = 'SELECT 1 FROM platforme WHERE nom_platforme = ? COLLATE NOCASE';
+        $sql = 'SELECT 1 FROM platforme WHERE nom_platforme = ? COLLATE NOCASE AND id_statut=1 AND deleted_at IS NULL';
         $params = [$name];
         if ($exceptId !== null) {
             $sql .= ' AND id_platforme <> ?';
@@ -215,6 +216,20 @@ class ProductRepository {
             $delete->execute([$id]);
             if (!$delete->rowCount()) throw new DomainException('Cette catégorie n’a pas pu être supprimée.');
             $audit->enregistrer(AuditLog::suppression($actorId, 'la catégorie « ' . $category['nom_category'] . ' » (#' . $id . ')', $comment));
+        });
+    }
+
+    public function deletePlatform($id, int $actorId, ?string $comment = null) {
+        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $actorId, $comment) {
+            $platform = $this->findPlatform($id);
+            if (!$platform) throw new DomainException('Cette plateforme n’existe plus.');
+            $query = $this->pdo->prepare('SELECT 1 FROM product WHERE id_platforme=? AND id_statut=1 AND deleted_at IS NULL LIMIT 1');
+            $query->execute([$id]);
+            if ($query->fetchColumn()) throw new DomainException('Réaffectez les jeux actifs avant de supprimer cette plateforme.');
+            $delete = $this->pdo->prepare('UPDATE platforme SET deleted_at=CURRENT_TIMESTAMP, id_statut=2 WHERE id_platforme=? AND id_statut=1 AND deleted_at IS NULL');
+            $delete->execute([$id]);
+            if ($delete->rowCount() !== 1) throw new DomainException('Cette plateforme est déjà supprimée.');
+            $audit->enregistrer(AuditLog::suppression($actorId, 'la plateforme « ' . $platform['nom_platforme'] . ' » (#' . $id . ')', $comment));
         });
     }
 }

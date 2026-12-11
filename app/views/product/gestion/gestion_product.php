@@ -1,5 +1,4 @@
 <?php $title = $title ?? 'Gestion des jeux'; ?>
-<?php $isAdmin = ($_SESSION['user']['role'] ?? null) === 'Admin'; ?>
 <!DOCTYPE html>
 <html lang="fr" data-bs-theme="dark">
 <head><?php require __DIR__ . '/../../partials/catalogue-head.php'; ?></head>
@@ -60,9 +59,7 @@
                             <td>
                                 <div class="management-actions">
                                     <a class="btn btn-outline-secondary btn-sm" href="/gestion/jeux/<?= (int)$product['id_product'] ?>/modifier">Modifier</a>
-                                    <?php if ($isAdmin): ?>
                                         <button class="btn btn-outline-danger btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#deleteAction" data-delete-url="/gestion/jeux/<?= (int)$product['id_product'] ?>/supprimer" data-delete-name="<?= ProductPresentation::echapperHtml($product['nom_product']) ?>">Supprimer</button>
-                                    <?php endif; ?>
                                 </div>
                             </td>
                         </tr>
@@ -86,6 +83,6 @@
         <?php endif; ?>
     </section>
 </main>
-<?php if ($isAdmin) require __DIR__ . '/../../partials/delete-confirmation.php'; ?>
+<?php require __DIR__ . '/../../partials/delete-confirmation.php'; ?>
 </body>
 </html>

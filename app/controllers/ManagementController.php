@@ -5,7 +5,7 @@ class ManagementController {
             $counts = Flight::db()->query('SELECT
                 (SELECT COUNT(*) FROM product WHERE id_statut=1 AND deleted_at IS NULL) AS games,
                 (SELECT COUNT(*) FROM category WHERE id_statut=1 AND deleted_at IS NULL) AS categories,
-                (SELECT COUNT(*) FROM platforme) AS platforms,
+                (SELECT COUNT(*) FROM platforme WHERE id_statut=1 AND deleted_at IS NULL) AS platforms,
                 (SELECT COUNT(*) FROM customer WHERE id_statut=1 AND deleted_at IS NULL) AS customers')->fetch();
             Flight::render('management', [
                 'title' => 'Gestion des ressources',
@@ -369,10 +369,6 @@ class ManagementController {
     public static function deleteGame($id) {
         self::run(function ($repo) use ($id) {
             $user = $_SESSION['user'];
-            if (($user['role'] ?? null) !== 'Admin') {
-                self::error(403, 'Suppression refusée', 'Seul un administrateur peut supprimer un jeu.');
-                return;
-            }
             if (!OutilsCrud::verifierJetonCsrf('Formulaire expiré', 'Rechargez la page avant de réessayer.')) {
                 return;
             }
@@ -393,10 +389,6 @@ class ManagementController {
     public static function deleteCategory($id) {
         self::run(function ($repo) use ($id) {
             $user = $_SESSION['user'];
-            if (($user['role'] ?? null) !== 'Admin') {
-                self::error(403, 'Suppression refusée', 'Seul un administrateur peut supprimer une catégorie.');
-                return;
-            }
             if (!OutilsCrud::verifierJetonCsrf('Formulaire expiré', 'Rechargez la page avant de réessayer.')) {
                 return;
             }
@@ -411,6 +403,20 @@ class ManagementController {
             $repo->deleteCategory($id, (int)$user['id_user'], $comment);
             $_SESSION['management_notice'] = 'Catégorie supprimée.';
             Flight::redirect('/gestion/categories', 303);
+        });
+    }
+
+    public static function deletePlatform($id) {
+        self::run(function ($repo) use ($id) {
+            if (!OutilsCrud::verifierJetonCsrf('Formulaire expiré', 'Rechargez la page avant de réessayer.')) return;
+            $id = OutilsCrud::entierPositif($id);
+            if (!$id) { self::error(404, 'Plateforme introuvable', 'Cette plateforme n’existe pas.'); return; }
+            $input = Flight::request()->data->getData();
+            if (($input['confirm'] ?? null) !== '1') { self::error(400, 'Suppression refusée', 'Confirmez la suppression de la plateforme.'); return; }
+            $comment = AuditLog::validerCommentaire($input['commentaire'] ?? null);
+            $repo->deletePlatform($id, (int)$_SESSION['user']['id_user'], $comment);
+            $_SESSION['management_notice'] = 'Plateforme supprimée.';
+            Flight::redirect('/gestion/platformes', 303);
         });
     }
 }

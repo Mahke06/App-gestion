@@ -78,3 +78,7 @@ Role :
 Email :
 MotDePasse :
 Role :
+
+Les gestionnaires et admins peuvent supprimer les jeux, catégories et plateformes.
+Ces suppressions demandent confirmation et gardent les lignes et images en base.
+Une catégorie ou plateforme contenant des jeux actifs reste protégée.

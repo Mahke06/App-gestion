@@ -193,7 +193,7 @@ class OrderRepository {
         $order = $query->fetch();
         if (!$order) return false;
         $lines = $this->pdo->prepare('SELECT p.id_product, p.nom_product, p.img, pl.nom_platforme, ol.qte, ol.prix_unitaire,
-                (p.id_statut=1 AND p.deleted_at IS NULL AND cat.id_statut=1 AND cat.deleted_at IS NULL) AS disponible
+                (p.id_statut=1 AND p.deleted_at IS NULL AND cat.id_statut=1 AND cat.deleted_at IS NULL AND pl.id_statut=1 AND pl.deleted_at IS NULL) AS disponible
             FROM orderline ol
             JOIN product p ON p.id_product = ol.id_product
             JOIN category cat ON cat.id_category=p.id_category
