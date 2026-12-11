@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/css/bootstrap.min.css">
     <link rel="stylesheet" href="/css/auth.css">
     <script src="/js/bootstrap.min.js" defer></script>
-    <script src="/js/register-confirmation.js" defer></script>
+    <script src="/js/temporary-link-toast.js" defer></script>
 </head>
 <body class="auth-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
@@ -52,16 +52,15 @@
         </div>
 </main>
 <?php if (!empty($confirmationLink)): ?>
-    <div class="registration-notification">
-        <div class="toast registration-toast" id="registrationLink" role="status" aria-live="polite" aria-atomic="true" aria-labelledby="registrationLinkTitle" data-expires-at="<?= (int)$confirmationLink['expires_at'] ?>">
-            <div class="toast-header"><strong id="registrationLinkTitle">Inscription</strong><button class="btn-close" type="button" data-bs-dismiss="toast" aria-label="Fermer"></button></div>
-            <div class="toast-body">
-                <a href="<?= $escape($confirmationLink['url']) ?>">Confirmer mon inscription</a>
-                <p class="small text-muted mt-2 mb-0" role="timer" aria-live="off">Fermeture dans <span data-registration-countdown><?= max(0, (int)$confirmationLink['expires_at'] - time()) ?></span> s</p>
-            </div>
-        </div>
-    </div>
-    <noscript><p><a href="<?= $escape($confirmationLink['url']) ?>">Ouvrir le lien de confirmation</a></p></noscript>
+    <?php
+    $temporaryLinkToast = [
+        'title' => 'Inscription',
+        'url' => $confirmationLink['url'],
+        'action' => 'Confirmer mon inscription',
+        'expires_at' => (int)$confirmationLink['expires_at'],
+    ];
+    require __DIR__ . '/partials/temporary-link-toast.php';
+    ?>
 <?php endif; ?>
 </body>
 </html>
