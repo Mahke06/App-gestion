@@ -11,6 +11,7 @@ $formatDate = static function ($value, $format) {
 <body class="auth-page catalogue-page dashboard-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
 <main class="catalogue-container dashboard-container">
+    <?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
     <header class="dashboard-heading">
         <h1 class="catalogue-title">Tableau de bord</h1>
 

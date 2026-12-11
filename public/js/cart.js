@@ -40,6 +40,16 @@
                 bootstrap.Offcanvas.getInstance(drawerElement).hide();
             });
         }
+        const detailModal = document.getElementById('orderDetails');
+        if (detailModal?.classList.contains('show')) {
+            if (detailModal.dataset.ready !== '1') {
+                await new Promise(resolve => detailModal.addEventListener('shown.bs.modal', resolve, { once: true }));
+            }
+            await new Promise(resolve => {
+                detailModal.addEventListener('hidden.bs.modal', resolve, { once: true });
+                bootstrap.Modal.getInstance(detailModal).hide();
+            });
+        }
         modal.show();
         try {
             const [response] = await Promise.all([
@@ -58,7 +68,7 @@
             orders.href = `/orders?order=${Number(result.order_id)}`;
             orders.hidden = false;
             pay.textContent = 'Commande enregistrée';
-            document.dispatchEvent(new CustomEvent('cart:changed', { detail: { count: 0 } }));
+
         } catch (problem) {
             title.textContent = 'Paiement non confirmé';
             message.textContent = problem instanceof TypeError ? 'Connexion interrompue. Réessayez pour vérifier la commande.' : problem.message;

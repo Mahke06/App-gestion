@@ -4,6 +4,7 @@
 <body class="auth-page catalogue-page platform-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
 <main class="catalogue-container">
+    <?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
     <header class="category-heading">
         <h1 class="catalogue-title">Plateformes</h1>
         <p>Découvrez les jeux selon votre plateforme</p>

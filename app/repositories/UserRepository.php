@@ -46,22 +46,33 @@ class UserRepository {
     }
 
     public function updateProfile($id, $name, $email) {
-        $query = $this->pdo->prepare('UPDATE user SET nom_user = ?, email = ? WHERE id_user = ?');
-        $query->execute([$name, $email, $id]);
+        (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $name, $email) {
+            $before = $this->findById($id);
+            if (!$before) throw new DomainException('Ce compte n’existe plus.');
+            $query = $this->pdo->prepare('UPDATE user SET nom_user = ?, email = ? WHERE id_user = ?');
+            $query->execute([$name, $email, $id]);
+            $audit->enregistrer(AuditLog::modification((int)$id, 'son profil', 'Nom : ' . $before['nom_user'] . ' → ' . $name . ' ; e-mail : ' . $before['email'] . ' → ' . $email));
+        });
     }
 
     public function updatePassword($id, $hash) {
-        $query = $this->pdo->prepare('UPDATE user SET mdp = ? WHERE id_user = ?');
-        $query->execute([$hash, $id]);
+        (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $hash) {
+            $query = $this->pdo->prepare('UPDATE user SET mdp = ? WHERE id_user = ?');
+            $query->execute([$hash, $id]);
+            // Aucun mot de passe ni hash n'est écrit dans le journal.
+            $audit->enregistrer(new AuditLog((int)$id, 'A changé son mot de passe'));
+        });
     }
 
     public function create($name, $email, $hash) {
-        $role = $this->pdo->query("SELECT id_role FROM roles WHERE libelle = 'Utilisateur' LIMIT 1")->fetchColumn();
-        if ($role === false) {
-            throw new RuntimeException('Le rôle Utilisateur est absent de la base.');
-        }
-        $query = $this->pdo->prepare('INSERT INTO user (id_role, nom_user, email, mdp) VALUES (?, ?, ?, ?)');
-        $query->execute([$role, $name, $email, $hash]);
-        return $this->pdo->lastInsertId();
+        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($name, $email, $hash) {
+            $role = $this->pdo->query("SELECT id_role FROM roles WHERE libelle = 'Utilisateur' LIMIT 1")->fetchColumn();
+            if ($role === false) throw new RuntimeException('Le rôle Utilisateur est absent de la base.');
+            $query = $this->pdo->prepare('INSERT INTO user (id_role, nom_user, email, mdp) VALUES (?, ?, ?, ?)');
+            $query->execute([$role, $name, $email, $hash]);
+            $id = (int)$this->pdo->lastInsertId();
+            $audit->enregistrer(AuditLog::creation($id, 'son compte « ' . $name . ' » (#' . $id . ')'));
+            return $id;
+        });
     }
 }

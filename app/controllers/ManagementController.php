@@ -161,7 +161,7 @@ class ManagementController {
             $storedImage = $extension === null ? null : self::storeUploadedImage($file, $extension);
             $image = $storedImage ?? ($existing ? $existing['img'] : null);
             try {
-                $repo->saveProduct($id, $name, $categoryId, $image, $description, (float)$price, $platformId);
+                $repo->saveProduct($id, $name, $categoryId, $image, $description, (float)$price, $platformId, (int)$_SESSION['user']['id_user']);
             } catch (DomainException | PDOException $e) {
                 if ($storedImage !== null) {
                     self::removeStoredImage($storedImage);
@@ -279,7 +279,7 @@ class ManagementController {
                 self::afficherCategories($repo, $category, $name, $errors, 422);
                 return;
             }
-            $repo->saveCategory($id, $name);
+            $repo->saveCategory($id, $name, (int)$_SESSION['user']['id_user']);
             $_SESSION['management_notice'] = $isUpdate ? 'Catégorie modifiée.' : 'Catégorie ajoutée.';
             Flight::redirect('/gestion/categories', 303);
         });
@@ -338,7 +338,7 @@ class ManagementController {
                 self::afficherPlatforms($repo, $platform, $name, $errors, 422);
                 return;
             }
-            $repo->savePlatform($id, $name);
+            $repo->savePlatform($id, $name, (int)$_SESSION['user']['id_user']);
             $_SESSION['management_notice'] = 'Plateforme modifiée.';
             Flight::redirect('/gestion/platformes', 303);
         });
@@ -359,7 +359,10 @@ class ManagementController {
                 self::error(404, 'Jeu introuvable', 'Ce jeu ne figure pas dans le catalogue.');
                 return;
             }
-            $image = $repo->deleteProduct($id);
+            $input = Flight::request()->data->getData();
+            if (($input['confirm'] ?? null) !== '1') { self::error(400, 'Suppression refusée', 'Confirmez la suppression du jeu.'); return; }
+            $comment = AuditLog::validerCommentaire($input['commentaire'] ?? null);
+            $image = $repo->deleteProduct($id, (int)$user['id_user'], $comment);
             if (is_string($image) && str_starts_with($image, '/images/products/')) {
                 $path = __DIR__ . '/../../public' . $image;
                 if (is_file($path) && !unlink($path)) {
@@ -386,7 +389,10 @@ class ManagementController {
                 self::error(404, 'Catégorie introuvable', 'Cette catégorie n’existe pas.');
                 return;
             }
-            $repo->deleteCategory($id);
+            $input = Flight::request()->data->getData();
+            if (($input['confirm'] ?? null) !== '1') { self::error(400, 'Suppression refusée', 'Confirmez la suppression de la catégorie.'); return; }
+            $comment = AuditLog::validerCommentaire($input['commentaire'] ?? null);
+            $repo->deleteCategory($id, (int)$user['id_user'], $comment);
             $_SESSION['management_notice'] = 'Catégorie supprimée définitivement.';
             Flight::redirect('/gestion/categories', 303);
         });

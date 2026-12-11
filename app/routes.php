@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/entities/AuditLog.php';
+require_once __DIR__ . '/repositories/AuditLogRepository.php';
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/OrderController.php';
@@ -69,7 +71,12 @@ Flight::route('GET /bibliotheque', ['AuthController', 'bibliotheque'])->addMiddl
 Flight::route('POST /logout', ['AuthController', 'logout'])->addMiddleware($member);
 Flight::route('GET /orders', ['OrderController', 'index'])->addMiddleware($member);
 Flight::route('GET /orders/@id/details', ['OrderController', 'details'])->addMiddleware($orderDetails);
-Flight::route('POST /cart/checkout', ['CartController', 'finaliserCommande'])->addMiddleware($checkout);
+Flight::route('GET /cart/confirmation', ['CartController', 'confirmation'])->addMiddleware($buyer);
+Flight::route('GET /orders/@id/edit', ['OrderController', 'edit'])->addMiddleware($member);
+Flight::route('POST /orders/@id/edit', ['OrderController', 'update'])->addMiddleware($member);
+Flight::route('POST /orders/@id/cancel', ['OrderController', 'cancel'])->addMiddleware($member);
+Flight::route('POST /orders/@id/pay', ['OrderController', 'pay'])->addMiddleware($checkout);
+Flight::route('POST /cart/checkout', ['CartController', 'finaliserCommande'])->addMiddleware($buyer);
 
 // Gestion des clients : gestionnaire et administrateur, sur chaque route GET et POST.
 Flight::route('GET /customers', ['CustomerController', 'index'])->addMiddleware($staff);

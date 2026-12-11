@@ -21,7 +21,7 @@ La connexion SQLite est configurée dans `app/config.php` et utilise
 `database/database.db`. La variable d'environnement `DB_PATH` permet de choisir
 un autre fichier. La base est à importer manuellement depuis
 `database/schema.sql`, puis `database/seed.sql`, si elle n'est pas encore présente.
-Le seed contient 115 jeux et des prix de démonstration en ariary. Les sauvegardes locales dans `database/backups/` sont ignorées par Git.
+Le seed contient 115 jeux et des prix en ariary. Les sauvegardes locales dans `database/backups/` sont ignorées par Git.
 
 L'inscription enregistre `nom_user`, `email` et le mot de passe haché (`mdp`)
 dans la table `user`, avec le rôle `Utilisateur`. La connexion utilise l'email
@@ -37,20 +37,32 @@ Le titre « Présentation » est défini dans la vue produit.
 Les images restent facultatives ; aucune commande ni paiement n’est créé depuis ces pages.
 
 Le panier `/cart` est conservé en session et reste disponible après la connexion.
-Le paiement simulé crée la commande et ses lignes en une transaction, conserve
-les prix unitaires et vide le panier après réussite. Sa confirmation ouvre
-la commande dans `/orders`. Les tentatives répétées avec le même jeton
-renvoient la même commande.
+La page `/cart/confirmation` permet de confirmer le panier. Cette confirmation
+crée une commande en attente et ses lignes en une transaction, conserve les prix
+unitaires et vide le panier après réussite. Elle ouvre la commande dans `/orders`.
+Les tentatives répétées avec le même jeton renvoient la même commande.
+Une commande en attente peut être modifiée, annulée ou payée. L’annulation et
+le paiement demandent confirmation. Le paiement affiche une animation, puis
+passe la commande au statut Payée, sans débit bancaire. Seuls les jeux des
+commandes payées apparaissent dans la bibliothèque.
 
 Les routes privées utilisent `app/middlewares/AuthMiddleware.php` : profil,
-bibliothèque, commandes et paiement pour les comptes connectés ; gestion des clients
-pour les gestionnaires et admins. Le middleware relit le compte et son rôle
+bibliothèque et commandes pour les comptes connectés ; panier, confirmation et
+paiement pour le rôle Utilisateur ; gestion des clients et tableau de bord pour
+les gestionnaires et admins. Ceux-ci peuvent aussi modifier et annuler les
+commandes en attente. Le middleware relit le compte et son rôle
 en base, redirige les visiteurs vers la connexion et renvoie 401/403 en JSON
 pour les requêtes API. Les contrôles CSRF et de propriété restent dans les contrôleurs.
 
 Les commandes ont un `id_statut` lié à `statut_commande` (En attente, Payée,
-Annulée) et une date `created_at` enregistrée automatiquement en UTC. Le paiement
-actuel crée directement une commande payée. Pour une ancienne base, le fichier
-`database/migrations/20261211_add_order_status.sql` s’exécute une seule fois,
-après sauvegarde. Il reprend les dates du journal ; en l’absence de trace,
-il utilise la date de migration et le statut En attente.
+Annulée) et une date `created_at` enregistrée automatiquement en UTC. La structure
+complète est définie directement dans `database/schema.sql`, sans `ALTER` ni
+`UPDATE`. Les rôles, statuts et jeux sont ajoutés par `database/seed.sql`.
+
+Le journal des actions utilise l’entité `app/entities/AuditLog.php` et
+`AuditLogRepository`. Il garde l’auteur (`id_user`), l’action et l’élément concerné
+(`activite`), un commentaire facultatif et la date. Les suppressions de clients,
+jeux et catégories proposent un champ commentaire avant confirmation. Les
+créations et modifications de gestion, les changements de compte et les actions
+sur les commandes y sont aussi enregistrés. Les paiements sont exclus du journal.
+L’action et son entrée dans le journal sont enregistrées dans la même transaction.

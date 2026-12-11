@@ -8,16 +8,16 @@ $isAdmin = ($_SESSION['user']['role'] ?? null) === 'Admin';
 <body class="auth-page catalogue-page management-page">
 <?php require __DIR__ . '/../../partials/navigation.php'; ?>
 <main class="catalogue-container">
+    <?php require __DIR__ . '/../../partials/breadcrumbs.php'; ?>
     <header class="management-heading"><div><h1 class="catalogue-title">Gestion des catégories</h1></div></header>
     <?php if ($notice): ?><div class="alert alert-success" role="status"><?= ProductPresentation::echapperHtml($notice) ?></div><?php endif; ?>
 
     <?php if ($editingCategory): ?>
         <section class="management-panel management-add-panel" aria-labelledby="editCategoryTitle">
-            <h2 id="editCategoryTitle">Modifier la catégorie</h2>
+            <h2 id="editCategoryTitle">Nom de catégorie</h2>
             <form class="management-inline-form" method="post" action="/gestion/categories/<?= (int)$editingCategory['id_category'] ?>/modifier">
                 <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
                 <div class="management-field">
-                    <label class="visually-hidden" for="editCategoryName">Nom de catégorie</label>
                     <input class="form-control<?= isset($errors['nom_category']) ? ' is-invalid' : '' ?>" id="editCategoryName" name="nom_category" required minlength="2" maxlength="100" value="<?= ProductPresentation::echapperHtml($categoryName) ?>">
                     <div class="invalid-feedback"><?= ProductPresentation::echapperHtml($errors['nom_category'] ?? '') ?></div>
                 </div>
@@ -43,10 +43,7 @@ $isAdmin = ($_SESSION['user']['role'] ?? null) === 'Admin';
                                 <div class="management-actions">
                                     <a class="btn btn-outline-secondary btn-sm" href="/gestion/categories/<?= (int)$category['id_category'] ?>/modifier">Modifier</a>
                                     <?php if ($isAdmin): ?>
-                                        <form method="post" action="/gestion/categories/<?= (int)$category['id_category'] ?>/supprimer" onsubmit="return confirm('Supprimer définitivement cette catégorie ? Cette action est irréversible.')">
-                                            <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
-                                            <button class="btn btn-outline-danger btn-sm" type="submit"<?= (int)$category['games_count'] > 0 ? ' disabled title="Cette catégorie contient des jeux."' : '' ?>>Supprimer</button>
-                                        </form>
+                                        <button class="btn btn-outline-danger btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#deleteAction" data-delete-url="/gestion/categories/<?= (int)$category['id_category'] ?>/supprimer" data-delete-name="<?= ProductPresentation::echapperHtml($category['nom_category']) ?>"<?= (int)$category['games_count'] > 0 ? ' disabled title="Cette catégorie contient des jeux."' : '' ?>>Supprimer</button>
                                     <?php endif; ?>
                                 </div>
                             </td>
@@ -60,5 +57,6 @@ $isAdmin = ($_SESSION['user']['role'] ?? null) === 'Admin';
         <?php endif; ?>
     </section>
 </main>
+<?php if ($isAdmin) require __DIR__ . '/../../partials/delete-confirmation.php'; ?>
 </body>
 </html>

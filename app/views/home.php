@@ -5,6 +5,7 @@
 <body class="auth-page catalogue-page">
 <?php require __DIR__ . '/partials/navigation.php'; ?>
 <main class="catalogue-container">
+    <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
     <?php if (!$catalogue): ?>
         <h1 class="catalogue-title">À découvrir</h1>
         <?php if ($selection): ?>

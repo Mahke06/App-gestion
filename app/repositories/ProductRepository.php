@@ -123,89 +123,85 @@ class ProductRepository {
         return (bool)$query->fetchColumn();
     }
 
-    public function saveCategory($id, $name) {
-        if ($this->categoryNameExists($name, $id)) {
-            throw new DomainException('Une catégorie porte déjà ce nom.');
-        }
-        if ($id === null) {
-            $query = $this->pdo->prepare('INSERT INTO category (nom_category) VALUES (?)');
-            $query->execute([$name]);
-            return (int)$this->pdo->lastInsertId();
-        }
-        if (!$this->findCategory($id)) {
-            throw new DomainException('Cette catégorie n’existe plus.');
-        }
-        $query = $this->pdo->prepare('UPDATE category SET nom_category = ? WHERE id_category = ?');
-        $query->execute([$name, $id]);
-        return $id;
+    public function saveCategory($id, $name, int $actorId) {
+        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $name, $actorId) {
+            if ($this->categoryNameExists($name, $id)) throw new DomainException('Une catégorie porte déjà ce nom.');
+            if ($id === null) {
+                $query = $this->pdo->prepare('INSERT INTO category (nom_category) VALUES (?)');
+                $query->execute([$name]);
+                $id = (int)$this->pdo->lastInsertId();
+                $audit->enregistrer(AuditLog::creation($actorId, 'la catégorie « ' . $name . ' » (#' . $id . ')'));
+            } else {
+                $before = $this->findCategory($id);
+                if (!$before) throw new DomainException('Cette catégorie n’existe plus.');
+                $query = $this->pdo->prepare('UPDATE category SET nom_category = ? WHERE id_category = ?');
+                $query->execute([$name, $id]);
+                $audit->enregistrer(AuditLog::modification($actorId, 'la catégorie #' . $id, $before['nom_category'] . ' → ' . $name));
+            }
+            return $id;
+        });
     }
 
-    public function savePlatform($id, $name) {
-        if ($this->platformNameExists($name, $id)) {
-            throw new DomainException('Une plateforme porte déjà ce nom.');
-        }
-        if (!$this->findPlatform($id)) {
-            throw new DomainException('Cette plateforme n’existe plus.');
-        }
-        $query = $this->pdo->prepare('UPDATE platforme SET nom_platforme = ? WHERE id_platforme = ?');
-        $query->execute([$name, $id]);
+    public function savePlatform($id, $name, int $actorId) {
+        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $name, $actorId) {
+            if ($this->platformNameExists($name, $id)) throw new DomainException('Une plateforme porte déjà ce nom.');
+            $before = $this->findPlatform($id);
+            if (!$before) throw new DomainException('Cette plateforme n’existe plus.');
+            $query = $this->pdo->prepare('UPDATE platforme SET nom_platforme = ? WHERE id_platforme = ?');
+            $query->execute([$name, $id]);
+            $audit->enregistrer(AuditLog::modification($actorId, 'la plateforme #' . $id, $before['nom_platforme'] . ' → ' . $name));
+        });
     }
 
-    public function saveProduct($id, $name, $categoryId, $image, $description, $price, $platformId) {
-        if ($id !== null && !$this->find($id)) {
-            throw new DomainException('Ce jeu n’existe plus.');
-        }
-        if ($id === null) {
-            $query = $this->pdo->prepare('INSERT INTO product (nom_product, id_category, img, description_product, prix, id_platforme)
-                VALUES (?, ?, ?, ?, ?, ?)');
-            $query->execute([$name, $categoryId, $image, $description, $price, $platformId]);
-            return (int)$this->pdo->lastInsertId();
-        }
-        $query = $this->pdo->prepare('UPDATE product
-            SET nom_product = ?, id_category = ?, img = ?, description_product = ?, prix = ?, id_platforme = ?
-            WHERE id_product = ?');
-        $query->execute([$name, $categoryId, $image, $description, $price, $platformId, $id]);
-        return $id;
+    public function saveProduct($id, $name, $categoryId, $image, $description, $price, $platformId, int $actorId) {
+        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $name, $categoryId, $image, $description, $price, $platformId, $actorId) {
+            $before = $id !== null ? $this->find($id) : null;
+            if ($id !== null && !$before) throw new DomainException('Ce jeu n’existe plus.');
+            if ($id === null) {
+                $query = $this->pdo->prepare('INSERT INTO product (nom_product, id_category, img, description_product, prix, id_platforme) VALUES (?, ?, ?, ?, ?, ?)');
+                $query->execute([$name, $categoryId, $image, $description, $price, $platformId]);
+                $id = (int)$this->pdo->lastInsertId();
+                $audit->enregistrer(AuditLog::creation($actorId, 'le jeu « ' . $name . ' » (#' . $id . ')', 'Prix : ' . $price . ' Ar ; catégorie #' . $categoryId . ' ; plateforme #' . $platformId));
+            } else {
+                $query = $this->pdo->prepare('UPDATE product SET nom_product=?, id_category=?, img=?, description_product=?, prix=?, id_platforme=? WHERE id_product=?');
+                $query->execute([$name, $categoryId, $image, $description, $price, $platformId, $id]);
+                $details = 'Nom : ' . $before['nom_product'] . ' → ' . $name
+                    . ' ; prix : ' . $before['prix'] . ' → ' . $price . ' Ar'
+                    . ' ; catégorie : #' . $before['id_category'] . ' → #' . $categoryId
+                    . ' ; plateforme : #' . $before['id_platforme'] . ' → #' . $platformId;
+                if ($before['description_product'] !== $description) $details .= ' ; description modifiée';
+                if ($before['img'] !== $image) $details .= ' ; image modifiée';
+                $audit->enregistrer(AuditLog::modification($actorId, 'le jeu #' . $id, $details));
+            }
+            return $id;
+        });
     }
 
-    public function deleteProduct($id) {
-        $product = $this->find($id);
-        if (!$product) {
-            throw new DomainException('Ce jeu n’existe plus.');
-        }
-        $query = $this->pdo->prepare('SELECT 1 FROM orderline WHERE id_product = ? LIMIT 1');
-        $query->execute([$id]);
-        if ($query->fetchColumn()) {
-            throw new DomainException('Ce jeu ne peut pas être supprimé définitivement : il figure dans une ou plusieurs commandes.');
-        }
-
-        $this->pdo->beginTransaction();
-        try {
+    public function deleteProduct($id, int $actorId, ?string $comment = null) {
+        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $actorId, $comment) {
+            $product = $this->find($id);
+            if (!$product) throw new DomainException('Ce jeu n’existe plus.');
+            $query = $this->pdo->prepare('SELECT 1 FROM orderline WHERE id_product = ? LIMIT 1');
+            $query->execute([$id]);
+            if ($query->fetchColumn()) throw new DomainException('Ce jeu ne peut pas être supprimé définitivement : il figure dans une ou plusieurs commandes.');
             $delete = $this->pdo->prepare('DELETE FROM product WHERE id_product = ?');
             $delete->execute([$id]);
-            $this->pdo->commit();
-        } catch (Throwable $e) {
-            if ($this->pdo->inTransaction()) $this->pdo->rollBack();
-            throw $e;
-        }
-        return $product['img'] ?? null;
+            $audit->enregistrer(AuditLog::suppression($actorId, 'le jeu « ' . $product['nom_product'] . ' » (#' . $id . ')', $comment));
+            return $product['img'] ?? null;
+        });
     }
 
-    public function deleteCategory($id) {
-        $category = $this->findCategory($id);
-        if (!$category) {
-            throw new DomainException('Cette catégorie n’existe plus.');
-        }
-        $query = $this->pdo->prepare('SELECT 1 FROM product WHERE id_category = ? LIMIT 1');
-        $query->execute([$id]);
-        if ($query->fetchColumn()) {
-            throw new DomainException('Cette catégorie ne peut pas être supprimée définitivement : des jeux lui sont associés.');
-        }
-
-        $delete = $this->pdo->prepare('DELETE FROM category WHERE id_category = ?');
-        $delete->execute([$id]);
-        if (!$delete->rowCount()) {
-            throw new DomainException('Cette catégorie n’a pas pu être supprimée.');
-        }
+    public function deleteCategory($id, int $actorId, ?string $comment = null) {
+        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $actorId, $comment) {
+            $category = $this->findCategory($id);
+            if (!$category) throw new DomainException('Cette catégorie n’existe plus.');
+            $query = $this->pdo->prepare('SELECT 1 FROM product WHERE id_category = ? LIMIT 1');
+            $query->execute([$id]);
+            if ($query->fetchColumn()) throw new DomainException('Cette catégorie ne peut pas être supprimée définitivement : des jeux lui sont associés.');
+            $delete = $this->pdo->prepare('DELETE FROM category WHERE id_category = ?');
+            $delete->execute([$id]);
+            if (!$delete->rowCount()) throw new DomainException('Cette catégorie n’a pas pu être supprimée.');
+            $audit->enregistrer(AuditLog::suppression($actorId, 'la catégorie « ' . $category['nom_category'] . ' » (#' . $id . ')', $comment));
+        });
     }
 }

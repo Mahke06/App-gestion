@@ -14,6 +14,64 @@ class OrderController {
         }
     }
 
+    private static function ownerScope() {
+        $user = Flight::get('auth.user');
+        return in_array($user['role'], ['Gestionnaire', 'Admin'], true) ? null : (int)$user['id_user'];
+    }
+
+    public static function edit($id) {
+        try {
+            $order = (new OrderRepository(Flight::db()))->find((int)$id, self::ownerScope());
+            if (!$order) { OutilsCrud::afficherErreur(404, 'Commande introuvable', 'Cette commande est indisponible.'); return; }
+            if ($order['statut'] !== 'En attente') { OutilsCrud::afficherErreur(409, 'Modification impossible', 'Cette commande ne peut plus être modifiée.'); return; }
+            Flight::render('order-edit', ['order' => $order]);
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            OutilsCrud::afficherErreur(503, 'Commande indisponible', 'Réessayez dans quelques instants.');
+        }
+    }
+
+    public static function update($id) { self::action($id, 'modifier'); }
+    public static function cancel($id) { self::action($id, 'annuler'); }
+    public static function pay($id) { self::action($id, 'payer'); }
+
+    private static function action($id, $action) {
+        $json = str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
+        $fail = function ($message, $status) use ($json) {
+            if ($json) Flight::json(['success' => false, 'error' => $message], $status);
+            else OutilsCrud::afficherErreur($status, 'Action impossible', $message);
+        };
+        $input = Flight::request()->data->getData();
+        $token = $input['csrf_token'] ?? null;
+        if (!is_string($token) || !hash_equals($_SESSION['csrf_token'], $token)) {
+            $fail('Formulaire expiré. Rechargez la page.', 403); return;
+        }
+        if ($action !== 'modifier' && ($input['confirmation'] ?? '') !== '1') {
+            $fail('Confirmez cette action.', 422); return;
+        }
+        $quantities = $input['quantities'] ?? [];
+        if (!is_array($quantities)) { $fail('Quantités invalides.', 422); return; }
+        try {
+            $user = Flight::get('auth.user');
+            $repo = new OrderRepository(Flight::db());
+            $scope = self::ownerScope();
+            if (!$repo->find((int)$id, $scope)) { $fail('Commande introuvable.', 404); return; }
+            $result = $repo->modifier((int)$id, $scope, $quantities, $action, (int)$user['id_user']);
+            if ($json) {
+                Flight::json(['success' => true, 'payment' => $action === 'payer', 'order_id' => (int)$id,
+                    'reference' => 'CMD-' . str_pad((string)$id, 5, '0', STR_PAD_LEFT),
+                    'total' => ProductPresentation::formaterPrix($result['total'])]);
+            } else {
+                $_SESSION['order_notice'] = $action === 'annuler' ? 'Commande annulée.' : 'Commande modifiée.';
+                Flight::redirect('/orders?order=' . (int)$id, 303);
+            }
+        } catch (DomainException $e) { $fail($e->getMessage(), 409);
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            $fail('Action non enregistrée. Réessayez.', 503);
+        }
+    }
+
     public static function details($id) {
         Flight::response()->header('Cache-Control', 'no-store');
         try {
@@ -44,6 +102,9 @@ class OrderController {
                 'id_statut' => (int)$order['id_statut'],
                 'statut' => $order['statut'],
                 'created_at' => $order['created_at'],
+                'pending' => $order['statut'] === 'En attente',
+                'can_pay' => !$manager,
+                'csrf_token' => $_SESSION['csrf_token'],
                 'lines' => $lines,
                 'total' => ProductPresentation::formaterPrix($total),
             ];

@@ -6,6 +6,7 @@
 <body class="auth-page catalogue-page management-page">
 <?php require __DIR__ . '/../../partials/navigation.php'; ?>
 <main class="catalogue-container">
+    <?php require __DIR__ . '/../../partials/breadcrumbs.php'; ?>
     <header class="management-heading">
         <div><h1 class="catalogue-title">Gestion des jeux</h1><p>Ajoutez, modifiez et gérez le catalogue.</p></div>
         <a class="btn btn-primary" href="/gestion/jeux/nouveau">+ Ajouter un jeu</a>
@@ -53,10 +54,7 @@
                                 <div class="management-actions">
                                     <a class="btn btn-outline-secondary btn-sm" href="/gestion/jeux/<?= (int)$product['id_product'] ?>/modifier">Modifier</a>
                                     <?php if ($isAdmin): ?>
-                                        <form method="post" action="/gestion/jeux/<?= (int)$product['id_product'] ?>/supprimer" onsubmit="return confirm('Supprimer définitivement ce jeu ? Cette action est irréversible.')">
-                                            <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
-                                            <button class="btn btn-outline-danger btn-sm" type="submit">Supprimer</button>
-                                        </form>
+                                        <button class="btn btn-outline-danger btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#deleteAction" data-delete-url="/gestion/jeux/<?= (int)$product['id_product'] ?>/supprimer" data-delete-name="<?= ProductPresentation::echapperHtml($product['nom_product']) ?>">Supprimer</button>
                                     <?php endif; ?>
                                 </div>
                             </td>
@@ -81,5 +79,6 @@
         <?php endif; ?>
     </section>
 </main>
+<?php if ($isAdmin) require __DIR__ . '/../../partials/delete-confirmation.php'; ?>
 </body>
 </html>

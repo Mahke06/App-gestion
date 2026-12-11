@@ -42,28 +42,33 @@ class CustomerRepository {
         $row['orders'] = $orders->fetchAll();
         return $row;
     }
-    public function save($id, $name, $userId) {
-        $this->pdo->beginTransaction();
-        try {
+    public function save($id, $name, $userId, int $actorId) {
+        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $name, $userId, $actorId) {
             if ($id) {
                 $customer = $this->find($id);
                 if (!$customer) throw new DomainException('Ce client n’existe plus.');
                 if ($customer['orders_count'] > 0 && (int)$customer['id_user'] !== $userId) throw new DomainException('Le compte lié ne peut plus changer : ce client possède des commandes.');
                 $query = $this->pdo->prepare('UPDATE customer SET nom_customer=?, id_user=? WHERE id_customer=?');
                 $query->execute([$name, $userId, $id]);
+                $details = 'Nom : ' . $customer['nom_customer'] . ' → ' . $name . ' ; compte : #' . $customer['id_user'] . ' → #' . $userId;
+                $audit->enregistrer(AuditLog::modification($actorId, 'le client #' . $id, $details));
             } else {
                 $query = $this->pdo->prepare('INSERT INTO customer(nom_customer,id_user) VALUES (?,?)');
                 $query->execute([$name, $userId]);
+                $id = (int)$this->pdo->lastInsertId();
+                $audit->enregistrer(AuditLog::creation($actorId, 'le client « ' . $name . ' » (#' . $id . ')', 'Compte lié : #' . $userId));
             }
-            $this->pdo->commit();
-        } catch (Throwable $e) {
-            if ($this->pdo->inTransaction()) $this->pdo->rollBack();
-            throw $e;
-        }
+            return $id;
+        });
     }
-    public function delete($id) {
-        $query = $this->pdo->prepare('DELETE FROM customer WHERE id_customer=? AND NOT EXISTS(SELECT 1 FROM orders WHERE id_customer=?)');
-        $query->execute([$id, $id]);
-        if (!$query->rowCount()) throw new DomainException('Ce client ne peut pas être supprimé : il possède des commandes ou n’existe plus.');
+    public function delete($id, int $actorId, ?string $comment = null) {
+        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $actorId, $comment) {
+            $customer = $this->find($id);
+            if (!$customer) throw new DomainException('Ce client n’existe plus.');
+            $query = $this->pdo->prepare('DELETE FROM customer WHERE id_customer=? AND NOT EXISTS(SELECT 1 FROM orders WHERE id_customer=?)');
+            $query->execute([$id, $id]);
+            if (!$query->rowCount()) throw new DomainException('Ce client ne peut pas être supprimé : il possède des commandes ou n’existe plus.');
+            $audit->enregistrer(AuditLog::suppression($actorId, 'le client « ' . $customer['nom_customer'] . ' » (#' . $id . ')', $comment));
+        });
     }
 }

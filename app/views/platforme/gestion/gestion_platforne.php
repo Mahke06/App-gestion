@@ -5,16 +5,16 @@
 <body class="auth-page catalogue-page management-page">
 <?php require __DIR__ . '/../../partials/navigation.php'; ?>
 <main class="catalogue-container">
-    <header class="management-heading"><div><h1 class="catalogue-title">Gestion des plateformes</h1><p>Consultez et modifiez les plateformes du catalogue.</p></div></header>
+    <?php require __DIR__ . '/../../partials/breadcrumbs.php'; ?>
+    <header class="management-heading"><div><h1 class="catalogue-title">Gestion des plateformes</h1></div></header>
     <?php if ($notice): ?><div class="alert alert-success" role="status"><?= ProductPresentation::echapperHtml($notice) ?></div><?php endif; ?>
 
     <?php if ($editingPlatform): ?>
         <section class="management-panel management-add-panel" aria-labelledby="editPlatformTitle">
-            <h2 id="editPlatformTitle">Modifier la plateforme</h2>
+            <h2 id="editPlatformTitle">Modifier le nom</h2>
             <form class="management-inline-form" method="post" action="/gestion/platformes/<?= (int)$editingPlatform['id_platforme'] ?>/modifier">
                 <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
                 <div class="management-field">
-                    <label class="visually-hidden" for="editPlatformName">Nom de plateforme</label>
                     <input class="form-control<?= isset($errors['nom_platforme']) ? ' is-invalid' : '' ?>" id="editPlatformName" name="nom_platforme" required minlength="2" maxlength="100" value="<?= ProductPresentation::echapperHtml($platformName) ?>">
                     <div class="invalid-feedback"><?= ProductPresentation::echapperHtml($errors['nom_platforme'] ?? '') ?></div>
                 </div>

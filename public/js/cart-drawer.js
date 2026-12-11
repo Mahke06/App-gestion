@@ -12,7 +12,15 @@
         document.querySelectorAll('[data-cart-count]').forEach(node => { node.textContent = value; });
         document.querySelector('.cart-floating')?.setAttribute('aria-label', `Ouvrir le panier : ${value} article(s)`);
     };
-    const lockCheckout = locked => document.querySelectorAll('[data-checkout-button]').forEach(button => { button.disabled = locked; });
+    const lockCheckout = locked => {
+        document.querySelectorAll('[data-cart-confirm]').forEach(link => {
+            link.classList.toggle('disabled', locked);
+            link.setAttribute('aria-disabled', String(locked));
+        });
+    };
+    document.addEventListener('click', event => {
+        if (event.target.closest('[data-cart-confirm][aria-disabled="true"]')) event.preventDefault();
+    });
     const lockQuantities = locked => document.querySelectorAll('.cart-quantity input[name=quantity]').forEach(input => { input.readOnly = locked; });
 
     function quantityChanged(event) {

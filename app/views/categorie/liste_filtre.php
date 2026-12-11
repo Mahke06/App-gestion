@@ -4,6 +4,7 @@
 <body class="auth-page catalogue-page category-filter-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
 <main class="catalogue-container">
+    <?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
     <a class="catalogue-back" href="/categories">‹ Toutes les catégories</a>
     <div class="catalogue-section-heading">
         <h1 class="catalogue-title"><?= ProductPresentation::echapperHtml($category['nom_category']) ?></h1>
