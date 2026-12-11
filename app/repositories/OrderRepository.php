@@ -38,7 +38,6 @@ class OrderRepository {
                 $line->execute([$id, $productId, $quantity, $price]);
                 $total += $quantity * $price;
             }
-            (new AuditLogRepository($this->pdo))->enregistrer(AuditLog::creation((int)$user['id_user'], 'la commande #' . $id, array_sum($cart) . ' article(s)'));
             $this->pdo->commit();
             return compact('id', 'total');
         } catch (Throwable $e) {
@@ -48,7 +47,7 @@ class OrderRepository {
     }
 
     // Une commande ne peut changer que tant qu'elle est en attente.
-    public function modifier($id, $userId, array $quantities, $action, $actorId) {
+    public function modifier($id, $userId, array $quantities, $action) {
         $this->pdo->beginTransaction();
         try {
             $order = $this->find($id, $userId);
@@ -87,17 +86,6 @@ class OrderRepository {
                 $query = $this->pdo->prepare('UPDATE orders SET id_statut=(SELECT id_statut FROM statut_commande WHERE libelle=?) WHERE id_order=? AND id_statut=?');
                 $query->execute([$status, $id, $order['id_statut']]);
                 if ($query->rowCount() !== 1) throw new DomainException('Le statut de la commande a changé.');
-            }
-            if ($action === 'modifier') {
-                $details = [];
-                foreach ($order['lines'] as $line) {
-                    $details[] = $line['nom_product'] . ' : ' . $line['qte'] . ' → ' . (int)$quantities[$line['id_product']];
-                }
-                // Le détail reste court même pour une commande contenant beaucoup de jeux.
-                $comment = mb_substr(implode(' ; ', $details), 0, 1000);
-                (new AuditLogRepository($this->pdo))->enregistrer(AuditLog::modification($actorId, 'la commande #' . $id, $comment));
-            } elseif ($action === 'annuler') {
-                (new AuditLogRepository($this->pdo))->enregistrer(new AuditLog($actorId, 'A annulé la commande #' . $id));
             }
             $updated = $this->find($id, $userId);
             $total = $updated['total'];

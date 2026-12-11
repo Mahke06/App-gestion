@@ -7,7 +7,7 @@ $formatDate = static function ($value, $format) {
 ?>
 <!DOCTYPE html>
 <html lang="fr" data-bs-theme="dark">
-<head><?php require __DIR__ . '/../partials/catalogue-head.php'; ?></head>
+<head><?php require __DIR__ . '/../partials/catalogue-head.php'; ?><script src="/js/orders.js" defer></script></head>
 <body class="auth-page catalogue-page dashboard-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
 <main class="catalogue-container dashboard-container">
@@ -72,7 +72,7 @@ $formatDate = static function ($value, $format) {
         </section>
 
         <section class="dashboard-panel dashboard-orders-panel" aria-labelledby="recentOrdersHeading">
-            <h2 id="recentOrdersHeading">Commandes récentes</h2>
+            <h2 id="recentOrdersHeading"><a class="dashboard-section-link" href="/orders">Commandes récentes</a></h2>
             <?php if ($recentOrders): ?>
                 <div class="table-responsive">
                     <table class="table orders-table dashboard-table">
@@ -80,8 +80,8 @@ $formatDate = static function ($value, $format) {
                         <tbody>
                         <?php foreach ($recentOrders as $order): ?>
                             <?php $orderDate = $order['date_creation'] !== '' ? $formatDate($order['date_creation'], 'd/m/Y') : '—'; ?>
-                            <tr>
-                                <td>#<?= (int)$order['id_order'] ?></td>
+                            <tr class="order-row">
+                                <td><a class="order-trigger" href="/orders/<?= (int)$order['id_order'] ?>" aria-label="Voir la commande <?= (int)$order['id_order'] ?>">#<?= (int)$order['id_order'] ?></a></td>
                                 <td><?= ProductPresentation::echapperHtml($order['nom_customer']) ?></td>
                                 <td><?= ProductPresentation::echapperHtml($orderDate) ?></td>
                                 <td><?= ProductPresentation::echapperHtml($order['statut']) ?></td>
