@@ -13,25 +13,32 @@
     </header>
     <?php if ($notice): ?><div class="alert alert-success" role="status"><?= ProductPresentation::echapperHtml($notice) ?></div><?php endif; ?>
 
-    <form class="management-panel management-filters" method="get" action="/gestion/jeux">
-        <label class="visually-hidden" for="gameSearch">Nom du jeu</label>
-        <input class="form-control" id="gameSearch" type="search" name="q" maxlength="100" placeholder="Nom du jeu" value="<?= ProductPresentation::echapperHtml($search) ?>">
-        <label class="visually-hidden" for="gameCategory">Catégorie</label>
-        <select class="form-select" id="gameCategory" name="category">
-            <option value="">Toutes les catégories</option>
-            <?php foreach ($categories as $category): ?>
-                <option value="<?= (int)$category['id_category'] ?>"<?= (int)$categoryId === (int)$category['id_category'] ? ' selected' : '' ?>><?= ProductPresentation::echapperHtml($category['nom_category']) ?></option>
-            <?php endforeach; ?>
-        </select>
-        <label class="visually-hidden" for="gamePlatform">Plateforme</label>
-        <select class="form-select" id="gamePlatform" name="platform">
-            <option value="">Toutes les plateformes</option>
-            <?php foreach ($platforms as $platform): ?>
-                <option value="<?= (int)$platform['id_platforme'] ?>"<?= (int)$platformId === (int)$platform['id_platforme'] ? ' selected' : '' ?>><?= ProductPresentation::echapperHtml($platform['nom_platforme']) ?></option>
-            <?php endforeach; ?>
-        </select>
-        <button class="btn btn-outline-secondary" type="submit">Rechercher</button>
-        <?php if ($search !== '' || $categoryId || $platformId): ?><a class="btn btn-outline-secondary" href="/gestion/jeux">Effacer</a><?php endif; ?>
+    <form class="management-panel management-filters" method="get" data-auto-filters action="/gestion/jeux">
+        <div class="management-field">
+            <label class="form-label" for="gameSearch">Nom du jeu</label>
+            <?php $searchId = 'gameSearch'; require __DIR__ . '/../../partials/search-input.php'; ?>
+        </div>
+        <div class="management-field">
+            <label class="form-label" for="gameCategory">Catégorie</label>
+            <select class="form-select" id="gameCategory" name="category">
+                <option value="">Toutes les catégories</option>
+                <?php foreach ($categories as $category): ?>
+                    <option value="<?= (int)$category['id_category'] ?>"<?= (int)$categoryId === (int)$category['id_category'] ? ' selected' : '' ?>><?= ProductPresentation::echapperHtml($category['nom_category']) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="management-field">
+            <label class="form-label" for="gamePlatform">Plateforme</label>
+            <select class="form-select" id="gamePlatform" name="platform">
+                <option value="">Toutes les plateformes</option>
+                <?php foreach ($platforms as $platform): ?>
+                    <option value="<?= (int)$platform['id_platforme'] ?>"<?= (int)$platformId === (int)$platform['id_platforme'] ? ' selected' : '' ?>><?= ProductPresentation::echapperHtml($platform['nom_platforme']) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="management-filter-actions">
+            <?php if ($search !== '' || $categoryId || $platformId): ?><a class="btn btn-outline-secondary" href="/gestion/jeux">Effacer</a><?php endif; ?>
+        </div>
     </form>
 
     <section class="management-panel" aria-label="Liste des jeux">

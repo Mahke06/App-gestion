@@ -70,11 +70,13 @@ class ProductRepository {
         $pages = max(1, (int)ceil($total / 21));
         $page = min(max(1, $page), $pages);
         $sortColumns = [
+            'name_asc' => 'p.nom_product COLLATE NOCASE ASC',
+            'name_desc' => 'p.nom_product COLLATE NOCASE DESC',
             'price_asc' => 'p.prix ASC, p.nom_product COLLATE NOCASE ASC',
             'price_desc' => 'p.prix DESC, p.nom_product COLLATE NOCASE ASC',
         ];
         $orderBy = $sortColumns[$sort] ?? 'p.nom_product COLLATE NOCASE';
-        $query = $this->pdo->prepare(self::SELECT . $sql . ' ORDER BY ' . $orderBy . ' LIMIT 21 OFFSET ?');
+        $query = $this->pdo->prepare(self::SELECT . $sql . ' ORDER BY ' . $orderBy . ', p.id_product ASC LIMIT 21 OFFSET ?');
         foreach ($params as $index => $value) {
             $query->bindValue($index + 1, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
         }

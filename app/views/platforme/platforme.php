@@ -22,7 +22,7 @@
                     </div>
                     <h2><?= ProductPresentation::echapperHtml($item['nom_platforme']) ?></h2>
                     <a class="btn btn-primary platform-action" href="/platformes/<?= (int)$item['id_platforme'] ?>">
-                        <span>Voir les jeux</span><span aria-hidden="true">→</span>
+                        <span>Voir les jeux</span> 
                     </a>
                 </article>
             <?php endforeach; ?>

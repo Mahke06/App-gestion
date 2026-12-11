@@ -9,10 +9,14 @@
         '/cart' => 'Panier', '/cart/confirmation' => 'Confirmer la commande',
         '/orders' => 'Commandes', '/profil' => 'Profil', '/bibliotheque' => 'Bibliothèque',
         '/dashboard' => 'Tableau de bord', '/customers' => 'Clients',
+        '/gestion' => 'Gestion des ressources',
         '/gestion/jeux' => 'Gestion des jeux', '/gestion/categories' => 'Gestion des catégories',
         '/gestion/platformes' => 'Gestion des plateformes',
     ];
     $parents = [];
+    if (str_starts_with($path, '/gestion/') || $path === '/customers' || str_starts_with($path, '/customers/')) {
+        $parents['/gestion'] = $labels['/gestion'];
+    }
     if (str_starts_with($path, '/product/')) $parents['/games'] = 'Jeux';
     foreach (['/categories', '/platformes', '/cart', '/orders', '/customers', '/gestion/jeux', '/gestion/categories', '/gestion/platformes'] as $parent) {
         if (str_starts_with($path, $parent . '/')) $parents[$parent] = $labels[$parent];

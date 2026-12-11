@@ -1,5 +1,27 @@
 <?php
 class ManagementController {
+    public static function index() {
+        try {
+            $counts = Flight::db()->query('SELECT
+                (SELECT COUNT(*) FROM product) AS games,
+                (SELECT COUNT(*) FROM category) AS categories,
+                (SELECT COUNT(*) FROM platforme) AS platforms,
+                (SELECT COUNT(*) FROM customer) AS customers')->fetch();
+            Flight::render('management', [
+                'title' => 'Gestion des ressources',
+                'resources' => [
+                    ['label' => 'Jeux', 'url' => '/gestion/jeux', 'count' => $counts['games']],
+                    ['label' => 'Catégories', 'url' => '/gestion/categories', 'count' => $counts['categories']],
+                    ['label' => 'Plateformes', 'url' => '/gestion/platformes', 'count' => $counts['platforms']],
+                    ['label' => 'Clients', 'url' => '/customers', 'count' => $counts['customers']],
+                ],
+            ]);
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            self::error(503, 'Gestion indisponible', 'Réessayez dans quelques instants.');
+        }
+    }
+
     private static function error($status, $title, $message) {
         OutilsCrud::afficherErreur($status, $title, $message);
     }

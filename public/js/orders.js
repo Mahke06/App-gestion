@@ -24,6 +24,7 @@
 
     modal.addEventListener('show.bs.modal', async event => {
         modal.dataset.ready = '';
+        modal.classList.remove('order-confirming');
         const id = event.relatedTarget?.dataset.orderId;
         if (!id) return;
         actions.replaceChildren();
@@ -54,10 +55,42 @@
                     });
                     const button = element('button', label, `btn ${className}`); button.type = 'submit'; form.append(button);
                     if (action === 'pay') { form.dataset.checkout = ''; button.dataset.checkoutButton = ''; }
+                    let confirmed = false;
                     form.addEventListener('submit', event => {
-                        if (!window.confirm(action === 'pay' ? `Payer cette commande de ${order.total} ?` : 'Annuler cette commande ?')) {
-                            event.preventDefault(); event.stopImmediatePropagation();
-                        } else if (action !== 'pay') { button.disabled = true; }
+                        if (confirmed) {
+                            if (action !== 'pay') button.disabled = true;
+                            return;
+                        }
+                        event.preventDefault();
+                        event.stopImmediatePropagation();
+                        const previousTitle = title.textContent;
+                        const previousBody = [...body.childNodes];
+                        const previousActions = [...actions.childNodes];
+                        const restore = () => {
+                            modal.classList.remove('order-confirming');
+                            title.textContent = previousTitle;
+                            body.replaceChildren(...previousBody);
+                            actions.replaceChildren(...previousActions);
+                        };
+                        modal.classList.add('order-confirming');
+                        title.textContent = action === 'pay' ? 'Confirmer le paiement' : 'Annuler la commande';
+                        body.replaceChildren(element('p', action === 'pay'
+                            ? `Payer ${order.reference} : ${order.total} ?`
+                            : `Annuler ${order.reference} ?`, 'mb-0'));
+                        const back = element('button', 'Retour', 'btn btn-outline-secondary');
+                        back.type = 'button';
+                        back.addEventListener('click', () => { restore(); button.focus(); });
+                        const accept = element('button', 'Confirmer', `btn ${action === 'pay' ? 'btn-primary' : 'btn-danger'}`);
+                        accept.type = 'button';
+                        accept.addEventListener('click', () => {
+                            accept.disabled = true;
+                            restore();
+                            confirmed = true;
+                            form.requestSubmit(button);
+                            confirmed = false;
+                        });
+                        actions.replaceChildren(back, accept);
+                        back.focus();
                     });
                     actions.append(form);
                 };

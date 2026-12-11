@@ -37,6 +37,7 @@ Flight::route('GET /platformes/@id', ['ProductController', 'platform']);
 Flight::route('GET /product/@id', ['ProductController', 'show']);
 Flight::route('GET /dashboard', ['DashboardController', 'index'])->addMiddleware($staff);
 require_once __DIR__ . '/controllers/ManagementController.php';
+Flight::route('GET /gestion', ['ManagementController', 'index'])->addMiddleware($staff);
 Flight::route('GET /gestion/jeux', ['ManagementController', 'games']);
 Flight::route('GET /gestion/jeux/nouveau', ['ManagementController', 'newGame']);
 Flight::route('POST /gestion/jeux', ['ManagementController', 'createGame']);

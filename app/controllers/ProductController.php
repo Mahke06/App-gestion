@@ -30,14 +30,17 @@ class ProductController {
         $category = filter_var($input['category'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
         $platform = filter_var($input['platform'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
         $page = filter_var($input['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+        $sort = is_string($input['sort'] ?? null) ? $input['sort'] : 'name_asc';
+        if (!in_array($sort, ['name_asc', 'name_desc', 'price_asc', 'price_desc'], true)) $sort = 'name_asc';
         try {
             $repo = self::repository();
-            $result = $repo->catalogue($search, $category, $platform, $page);
+            $result = $repo->catalogue($search, $category, $platform, $page, $sort);
             Flight::render('home', array_merge($result, [
                 'catalogue' => true,
                 'categories' => $repo->categories(),
                 'platforms' => $repo->platforms(),
                 'search' => $search,
+                'sort' => $sort,
                 'category' => $category,
                 'platform' => $platform,
             ]));

@@ -17,10 +17,9 @@ $formatDate = static function ($value, $format) {
 
     </header>
 
-    <form class="dashboard-period" method="get" action="/dashboard">
+    <form class="dashboard-period" method="get" data-auto-filters action="/dashboard">
         <div><label class="form-label" for="dashboardStart">Du</label><input class="form-control" id="dashboardStart" name="start" type="date" required value="<?= ProductPresentation::echapperHtml($startValue) ?>"></div>
         <div><label class="form-label" for="dashboardEnd">Au</label><input class="form-control" id="dashboardEnd" name="end" type="date" required value="<?= ProductPresentation::echapperHtml($endValue) ?>"></div>
-        <button class="btn btn-primary" type="submit">Afficher</button>
         <a href="/dashboard">7 derniers jours</a>
     </form>
     <?php if ($periodError): ?><p class="alert alert-danger" role="alert"><?= ProductPresentation::echapperHtml($periodError) ?></p><?php endif; ?>
