@@ -191,7 +191,7 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
+| Membre 1 (ETU 1) | Remplir les fichiers md et faire le point de ce qui n'est pas encore fait. |
 | Membre 2 (ETU 2) | … |
 
 ---
@@ -200,7 +200,7 @@ Une ligne par séance de travail.
 
 **Points réussis :** …
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** Probleme d'ordinateur du membre ETU 1.
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
 

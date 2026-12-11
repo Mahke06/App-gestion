@@ -25,7 +25,7 @@
 - [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
 - [x] Les rôles et la protection des routes fonctionnent
 - [x] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
 - [x] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** …
@@ -43,7 +43,7 @@
 | 5 | Suppression logique et suppression définitive | Terminé | 11/12/2026 |
 | 6 | Tableau de bord | Terminé | 10/12/2026 |
 | 7 | Profil et paramètres | Terminé | 09/12/2026 |
-| 8 | Navigation et retours à l'utilisateur | En cours | … |
+| 8 | Navigation et retours à l'utilisateur | Terminé | 11/12/2026 |
 | 9 | Design finalisé | Terminé | 09/12/2026 |
 | 10 | Jalon final et démonstration | En cours | … |
 
@@ -56,7 +56,7 @@
 | Tables `Category` et `Product` ajoutées au schéma | [x] | 08/12/2026 | ETU 1 |
 | Liste des produits avec leur catégorie | [x] | 08/12/2026 | ETU 2 |
 | Détail d'un produit | [x] | 08/12/2026 | ETU 2 |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 09/12/2026 | les deux |
 | Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 09/12/2026 | ETU 1 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
@@ -71,20 +71,22 @@
 |---|---|---|---|
 | Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 08/12/2026 | ETU 1 |
 | Création d'une commande avec plusieurs lignes | [x] | 08/12/2026 | ETU 2 |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 08/12/2026 | ETU 2 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 09/12/2026 | ETU 2 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 11/12/2026 | ETU 2 |
 | Liste et détail d'une commande avec le client et les lignes | [x] | 09/12/2026 | ETU 1 |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 11/12/2026 | ETU 2 |
 | Annulation d'une commande par le gestionnaire | [x] | 09/12/2026 | ETU 1 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
-
+-   On effectue les calculs ligne par ligne, on prend le prix unitaire multiplie par la quantite pour obtenir le subtotal
+-   chaque subtotal est alors additionne au total initial =0 pour avoir le total final
+-   le prix unitaire est copie pour garder le prix unitaire du produit a l achat et empecher que le total des anciennes commandes soient fausses grace au prix stocke dans `orderline`
+  
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+On modifie l'id directement sur /orders/id/edit -> Modification impossible si cette id n'appartient pas a l'user connecte et si le statut n'est pas `en attente`.
 
 ---
 
@@ -93,14 +95,14 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 09/12/2026 | ETU 2 |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
+| Recherche textuelle avec délai de déclenchement | [x] | 11/12/2026 | ETU 2 |
+| Filtres (statut, date, catégorie) | [x] | 11/12/2026  | les deux |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 11/12/2026 | ETU 2 |
 | Message clair quand aucun résultat ne correspond | [x] | 08/12/2026 | ETU 2 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+
 
 **Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
 
@@ -110,7 +112,7 @@
 
 - [x] Message d'erreur affiché près du champ concerné
 - [x] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
 - [ ] Validation côté serveur au moins aussi stricte que côté client
 - [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
@@ -122,8 +124,8 @@
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
 - [x] Les listes et les recherches ignorent les lignes supprimées
 - [x] Suppression définitive réservée à l'administrateur
 - [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
@@ -138,10 +140,10 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
+| Commandes du jour | [x] | 11/12/2026 | les deux |
+| Chiffre d'affaires | [x] | 09/12/2026 | ETU 1 |
+| Commandes en attente | [x] | 11/12/2026 | ETU 2 |
+| Choix de la période | [x] | 11/12/2026 | les deux |
 | Graphique d'évolution adapté à la donnée | [x] | 09/12/2026 | ETU 1 |
 | Totaux identiques à ceux des listes | [x] | 09/12/2026 | ETU 1 |
 
@@ -159,7 +161,7 @@
 
 - [x] Modification du nom et de l'e-mail
 - [x] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Aucun champ « rôle » accepté dans une requête de profil
 - [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
 **Résultat du test :** …
@@ -185,8 +187,8 @@
 - [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
 - [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
 - [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
-- [ ] Affichage correct sur téléphone
-- [] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
+- [x] Affichage correct sur téléphone
+- [x] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
@@ -198,7 +200,7 @@
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
 - [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
+- [x] `schema.sql` et `seed.sql` à jour
 - [x] Maquettes et charte ajoutées au dépôt
 - [ ] Note de recherche complète, sources incluses
 

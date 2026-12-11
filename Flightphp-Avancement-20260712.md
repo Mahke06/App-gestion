@@ -239,6 +239,6 @@ Une ligne par séance de travail.
 
 **Difficultés principales du projet :** L'organisation entre binome pour les taches qui se suivent et trouver des taches independantes a cela.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** middleware 
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** middleware, cart. 
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Syntaxe du Flight, quelques ecritures javascript (action), les recherches textuelles qui se declenche directement.  
