@@ -160,13 +160,23 @@ class ProductRepository {
     }
 
     public function savePlatform($id, $name, int $actorId) {
+        $name = trim($name);
+        if (mb_strlen($name) < 2 || mb_strlen($name) > 100) throw new DomainException('Le nom doit contenir entre 2 et 100 caractères.');
         return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $name, $actorId) {
             if ($this->platformNameExists($name, $id)) throw new DomainException('Une plateforme porte déjà ce nom.');
+            if ($id === null) {
+                $query = $this->pdo->prepare('INSERT INTO platforme(nom_platforme) VALUES (?)');
+                $query->execute([$name]);
+                $id = (int)$this->pdo->lastInsertId();
+                $audit->enregistrer(AuditLog::creation($actorId, 'la plateforme « ' . $name . ' » (#' . $id . ')'));
+                return $id;
+            }
             $before = $this->findPlatform($id);
             if (!$before) throw new DomainException('Cette plateforme n’existe plus.');
             $query = $this->pdo->prepare('UPDATE platforme SET nom_platforme = ? WHERE id_platforme = ?');
             $query->execute([$name, $id]);
             $audit->enregistrer(AuditLog::modification($actorId, 'la plateforme #' . $id, $before['nom_platforme'] . ' → ' . $name));
+            return $id;
         });
     }
 

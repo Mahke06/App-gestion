@@ -346,14 +346,19 @@ class ManagementController {
         });
     }
 
-    public static function updatePlatform($id) {
+    public static function createPlatform() { self::savePlatform(null); }
+
+    public static function updatePlatform($id) { self::savePlatform($id); }
+
+    private static function savePlatform($id) {
         self::run(function ($repo) use ($id) {
             if (!OutilsCrud::verifierJetonCsrf('Formulaire expiré', 'Rechargez la page avant de réessayer.')) {
                 return;
             }
-            $id = OutilsCrud::entierPositif($id);
-            $platform = $id ? $repo->findPlatform($id) : false;
-            if (!$platform) {
+            $isUpdate = $id !== null;
+            $id = $isUpdate ? OutilsCrud::entierPositif($id) : null;
+            $platform = $id ? $repo->findPlatform($id) : null;
+            if ($isUpdate && !$platform) {
                 self::error(404, 'Plateforme introuvable', 'Cette plateforme n’existe pas.');
                 return;
             }
@@ -370,7 +375,7 @@ class ManagementController {
                 return;
             }
             $repo->savePlatform($id, $name, (int)$_SESSION['user']['id_user']);
-            $_SESSION['management_notice'] = 'Plateforme modifiée.';
+            $_SESSION['management_notice'] = $isUpdate ? 'Plateforme modifiée.' : 'Plateforme ajoutée.';
             Flight::redirect('/gestion/platformes', 303);
         });
     }

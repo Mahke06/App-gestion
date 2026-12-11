@@ -50,6 +50,7 @@ Flight::route('GET /gestion/categories/@id/modifier', ['ManagementController', '
 Flight::route('POST /gestion/categories/@id/modifier', ['ManagementController', 'updateCategory']);
 Flight::route('POST /gestion/categories/@id/supprimer', ['ManagementController', 'deleteCategory'])->addMiddleware($staff);
 Flight::route('GET /gestion/platformes', ['ManagementController', 'platforms']);
+Flight::route('POST /gestion/platformes', ['ManagementController', 'createPlatform'])->addMiddleware($staff);
 Flight::route('GET /gestion/platformes/@id/modifier', ['ManagementController', 'editPlatform']);
 Flight::route('POST /gestion/platformes/@id/modifier', ['ManagementController', 'updatePlatform']);
 Flight::route('POST /gestion/platformes/@id/supprimer', ['ManagementController', 'deletePlatform'])->addMiddleware($staff);
