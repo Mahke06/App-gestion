@@ -1,12 +1,65 @@
 <?php
 class OrderController {
+    private static function filterDate($value, DateTimeZone $timezone) {
+        if (!is_string($value) || !preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/D', $value)) return false;
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value, $timezone);
+        return $date && $date->format('Y-m-d') === $value ? $date : false;
+    }
+
     public static function index() {
         try {
             $viewer = Flight::get('auth.user');
             $manager = in_array($viewer['role'], ['Gestionnaire', 'Admin'], true);
-            $page = filter_var(Flight::request()->query->page ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
-            $result = (new OrderRepository(Flight::db()))->listing($manager ? null : (int)$viewer['id_user'], $page);
-            Flight::render('orders', array_merge($result, ['manager' => $manager]));
+            $input = Flight::request()->query->getData();
+            $repo = new OrderRepository(Flight::db());
+            $statuses = $repo->statuses();
+            $clients = $manager ? $repo->filterCustomers() : [];
+            $errors = [];
+            $timezone = new DateTimeZone('Indian/Antananarivo');
+            $utc = new DateTimeZone('UTC');
+            $start = $end = false;
+            foreach (['start', 'end'] as $key) {
+                if (($input[$key] ?? '') === '') continue;
+                $date = self::filterDate($input[$key], $timezone);
+                if (!$date) $errors[] = 'Choisissez des dates valides.';
+                if ($key === 'start') $start = $date;
+                else $end = $date;
+            }
+            if ($start && $end && $start > $end) $errors[] = 'La date de début doit être avant la date de fin.';
+            $status = null;
+            if (($input['status'] ?? '') !== '') {
+                $status = OutilsCrud::entierPositif($input['status']);
+                if (!$status || !in_array($status, array_map('intval', array_column($statuses, 'id_statut')), true)) $errors[] = 'Choisissez un statut de la liste.';
+            }
+            $client = null;
+            if ($manager && ($input['client'] ?? '') !== '') {
+                $client = OutilsCrud::entierPositif($input['client']);
+                if (!$client || !in_array($client, array_map('intval', array_column($clients, 'id_customer')), true)) $errors[] = 'Choisissez un client de la liste.';
+            }
+            $sort = is_string($input['sort'] ?? null) ? $input['sort'] : 'date_desc';
+            if (!in_array($sort, ['date_desc', 'date_asc', 'amount_asc', 'amount_desc'], true)) $sort = 'date_desc';
+            $filters = [
+                'start' => $start ? $start->format('Y-m-d') : '',
+                'end' => $end ? $end->format('Y-m-d') : '',
+                'status' => $status, 'client' => $client, 'sort' => $sort,
+            ];
+            $page = OutilsCrud::entierPositif($input['page'] ?? 1) ?: 1;
+            if ($errors) {
+                Flight::response()->status(422);
+                $result = ['orders' => [], 'total' => 0, 'page' => 1, 'pages' => 1];
+            } else {
+                $result = $repo->listing($manager ? null : (int)$viewer['id_user'], $page, [
+                    'from' => $start ? $start->setTimezone($utc)->format('Y-m-d H:i:s') : null,
+                    // La date de fin est incluse, jusqu'à minuit le lendemain en heure locale.
+                    'until' => $end ? $end->modify('+1 day')->setTimezone($utc)->format('Y-m-d H:i:s') : null,
+                    'status' => $status, 'client' => $client, 'sort' => $sort,
+                ]);
+            }
+            Flight::render('orders', array_merge($result, [
+                'manager' => $manager, 'filters' => $filters, 'statuses' => $statuses, 'clients' => $clients,
+                'filterError' => implode(' ', array_unique($errors)),
+                'hasFilters' => (bool)($start || $end || $status || $client || $sort !== 'date_desc'),
+            ]));
         } catch (PDOException $e) {
             error_log($e->getMessage());
             Flight::response()->status(503);

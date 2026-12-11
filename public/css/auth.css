@@ -709,3 +709,11 @@ html { scroll-padding-top: calc(var(--app-topbar-height) + 16px); }
 .profile-activity-table th, .profile-activity-table td { padding: .8rem .6rem; font-size: .8rem; }
 .profile-activity-table td:first-child { white-space: nowrap; }
 .profile-activity-table td:last-child { max-width: 400px; overflow-wrap: anywhere; }
+
+.orders-filters { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.1fr) minmax(0, 1.35fr) auto; padding: 1rem; border: 1px solid var(--app-border); border-radius: 16px; background: #111727; }
+.orders-filters-staff { grid-template-columns: repeat(2, minmax(0, 1fr)) repeat(2, minmax(0, 1.15fr)) minmax(0, 1.3fr) auto; }
+.orders-filters .form-control, .orders-filters .form-select { min-width: 0; max-width: 100%; }
+.orders-filters .filter-reset { padding: .65rem 0; }
+@media (max-width: 1399px) { .orders-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 991px) { .orders-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 575px) { .orders-filters { grid-template-columns: 1fr; } }

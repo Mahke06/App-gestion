@@ -109,24 +109,50 @@ class OrderRepository {
         }
     }
 
-    public function listing($userId, $page) {
-        $where = $userId === null ? '' : ' WHERE c.id_user = ?';
-        $params = $userId === null ? [] : [$userId];
-        $count = $this->pdo->prepare('SELECT COUNT(*) FROM orders o JOIN customer c ON c.id_customer = o.id_customer' . $where);
+    public function statuses() {
+        return $this->pdo->query('SELECT id_statut, libelle FROM statut_commande ORDER BY id_statut')->fetchAll();
+    }
+
+    public function filterCustomers() {
+        // Les clients supprimés restent disponibles pour filtrer leurs anciennes commandes.
+        return $this->pdo->query('SELECT c.id_customer, c.nom_customer, c.deleted_at
+            FROM customer c WHERE EXISTS(SELECT 1 FROM orders o WHERE o.id_customer=c.id_customer)
+            ORDER BY c.nom_customer COLLATE NOCASE, c.id_customer')->fetchAll();
+    }
+
+    public function listing($userId, $page, array $filters = []) {
+        $conditions = [];
+        $params = [];
+        if ($userId !== null) { $conditions[] = 'c.id_user = ?'; $params[] = (int)$userId; }
+        if (!empty($filters['from'])) { $conditions[] = 'o.created_at >= ?'; $params[] = $filters['from']; }
+        if (!empty($filters['until'])) { $conditions[] = 'o.created_at < ?'; $params[] = $filters['until']; }
+        if (!empty($filters['status'])) { $conditions[] = 'o.id_statut = ?'; $params[] = (int)$filters['status']; }
+        // Le filtre client ne remplace jamais le contrôle du propriétaire.
+        if ($userId === null && !empty($filters['client'])) { $conditions[] = 'o.id_customer = ?'; $params[] = (int)$filters['client']; }
+        $where = $conditions ? ' WHERE ' . implode(' AND ', $conditions) : '';
+        $count = $this->pdo->prepare('SELECT COUNT(*) FROM orders o JOIN customer c ON c.id_customer=o.id_customer' . $where);
         $count->execute($params);
         $total = (int)$count->fetchColumn();
         $pages = max(1, (int)ceil($total / 25));
         $page = min(max(1, $page), $pages);
+        $sorts = [
+            'date_desc' => 'o.created_at DESC, o.id_order DESC',
+            'date_asc' => 'o.created_at ASC, o.id_order ASC',
+            'amount_asc' => 'total ASC, o.created_at DESC, o.id_order DESC',
+            'amount_desc' => 'total DESC, o.created_at DESC, o.id_order DESC',
+        ];
+        $sort = is_string($filters['sort'] ?? null) ? $filters['sort'] : 'date_desc';
+        $orderBy = $sorts[$sort] ?? $sorts['date_desc'];
         $query = $this->pdo->prepare('SELECT o.id_order, o.id_statut, o.created_at, s.libelle AS statut, c.nom_customer,
                 COALESCE(SUM(ol.qte), 0) AS articles,
                 CASE WHEN s.libelle=\'Annulée\' THEN 0 ELSE COALESCE(SUM(ol.qte * ol.prix_unitaire), 0) END AS total
             FROM orders o
             JOIN statut_commande s ON s.id_statut=o.id_statut
-            JOIN customer c ON c.id_customer = o.id_customer
-            LEFT JOIN orderline ol ON ol.id_order = o.id_order' . $where . '
+            JOIN customer c ON c.id_customer=o.id_customer
+            LEFT JOIN orderline ol ON ol.id_order=o.id_order' . $where . '
             GROUP BY o.id_order, o.id_statut, o.created_at, s.libelle, c.nom_customer
-            ORDER BY o.id_order DESC LIMIT 25 OFFSET ?');
-        foreach ($params as $index => $value) $query->bindValue($index + 1, $value, PDO::PARAM_INT);
+            ORDER BY ' . $orderBy . ' LIMIT 25 OFFSET ?');
+        foreach ($params as $index => $value) $query->bindValue($index + 1, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
         $query->bindValue(count($params) + 1, ($page - 1) * 25, PDO::PARAM_INT);
         $query->execute();
         return ['orders' => $query->fetchAll(), 'total' => $total, 'page' => $page, 'pages' => $pages];
