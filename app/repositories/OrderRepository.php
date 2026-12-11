@@ -26,8 +26,10 @@ class OrderRepository {
                 $query->execute([$user['id_user'], $user['nom_user']]);
                 $customer = $this->pdo->lastInsertId();
             }
-            $query = $this->pdo->prepare('INSERT INTO orders(id_customer) VALUES (?)');
-            $query->execute([$customer]);
+            $paidStatus = $this->pdo->query("SELECT id_statut FROM statut_commande WHERE libelle='Payée'")->fetchColumn();
+            if ($paidStatus === false) throw new DomainException('Le statut de paiement est absent de la base.');
+            $query = $this->pdo->prepare('INSERT INTO orders(id_customer, id_statut) VALUES (?, ?)');
+            $query->execute([$customer, $paidStatus]);
             $id = (int)$this->pdo->lastInsertId();
             $line = $this->pdo->prepare('INSERT INTO orderline(id_order, id_product, qte, prix_unitaire) VALUES (?, ?, ?, ?)');
             $total = 0;
@@ -54,13 +56,14 @@ class OrderRepository {
         $total = (int)$count->fetchColumn();
         $pages = max(1, (int)ceil($total / 25));
         $page = min(max(1, $page), $pages);
-        $query = $this->pdo->prepare('SELECT o.id_order, c.nom_customer,
+        $query = $this->pdo->prepare('SELECT o.id_order, o.id_statut, o.created_at, s.libelle AS statut, c.nom_customer,
                 COALESCE(SUM(ol.qte), 0) AS articles,
                 COALESCE(SUM(ol.qte * ol.prix_unitaire), 0) AS total
             FROM orders o
+            JOIN statut_commande s ON s.id_statut=o.id_statut
             JOIN customer c ON c.id_customer = o.id_customer
             LEFT JOIN orderline ol ON ol.id_order = o.id_order' . $where . '
-            GROUP BY o.id_order, c.nom_customer
+            GROUP BY o.id_order, o.id_statut, o.created_at, s.libelle, c.nom_customer
             ORDER BY o.id_order DESC LIMIT 25 OFFSET ?');
         foreach ($params as $index => $value) $query->bindValue($index + 1, $value, PDO::PARAM_INT);
         $query->bindValue(count($params) + 1, ($page - 1) * 25, PDO::PARAM_INT);
@@ -105,8 +108,9 @@ class OrderRepository {
     }
 
     public function find($id, $userId) {
-        $query = $this->pdo->prepare('SELECT o.id_order, c.nom_customer, u.email
+        $query = $this->pdo->prepare('SELECT o.id_order, o.id_statut, o.created_at, s.libelle AS statut, c.nom_customer, u.email
             FROM orders o
+            JOIN statut_commande s ON s.id_statut=o.id_statut
             JOIN customer c ON c.id_customer = o.id_customer
             JOIN user u ON u.id_user = c.id_user
             WHERE o.id_order = ?' . ($userId === null ? '' : ' AND c.id_user = ?'));

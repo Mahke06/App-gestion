@@ -41,6 +41,9 @@ class OrderController {
             }
             $data = [
                 'reference' => 'CMD-' . str_pad((string)$id, 5, '0', STR_PAD_LEFT),
+                'id_statut' => (int)$order['id_statut'],
+                'statut' => $order['statut'],
+                'created_at' => $order['created_at'],
                 'lines' => $lines,
                 'total' => ProductPresentation::formaterPrix($total),
             ];

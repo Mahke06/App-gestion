@@ -606,3 +606,9 @@ html { scroll-padding-top: calc(var(--app-topbar-height) + 16px); }
     .dashboard-stat, .dashboard-stat:nth-child(3) { padding: .4rem .2rem; border-right: 0; border-bottom: 1px solid var(--app-border); }
     .dashboard-stat:last-child { border-bottom: 0; }
 }
+
+.dashboard-period { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-bottom: 1.25rem; }
+.dashboard-period .form-label { display: block; margin-bottom: .35rem; font-size: .85rem; color: var(--app-muted); }
+.dashboard-period .form-control { background: var(--app-panel); color: #e3e7f0; border-color: var(--app-border); }
+.dashboard-period > a { padding: .5rem 0; color: var(--app-accent); font-size: .85rem; }
+@media (max-width: 479px) { .dashboard-period > div { flex: 1 1 140px; } .dashboard-period input { width: 100%; min-width: 0; } }

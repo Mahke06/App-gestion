@@ -47,3 +47,10 @@ bibliothèque, commandes et paiement pour les comptes connectés ; gestion des c
 pour les gestionnaires et admins. Le middleware relit le compte et son rôle
 en base, redirige les visiteurs vers la connexion et renvoie 401/403 en JSON
 pour les requêtes API. Les contrôles CSRF et de propriété restent dans les contrôleurs.
+
+Les commandes ont un `id_statut` lié à `statut_commande` (En attente, Payée,
+Annulée) et une date `created_at` enregistrée automatiquement en UTC. Le paiement
+actuel crée directement une commande payée. Pour une ancienne base, le fichier
+`database/migrations/20261211_add_order_status.sql` s’exécute une seule fois,
+après sauvegarde. Il reprend les dates du journal ; en l’absence de trace,
+il utilise la date de migration et le statut En attente.

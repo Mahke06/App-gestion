@@ -44,11 +44,21 @@ CREATE TABLE product(
   FOREIGN KEY (id_platforme) REFERENCES platforme(id_platforme)
 );
 
+CREATE TABLE statut_commande(
+  id_statut INTEGER PRIMARY KEY AUTOINCREMENT,
+  libelle TEXT NOT NULL UNIQUE
+);
+
 CREATE TABLE orders(
   id_order INTEGER PRIMARY KEY AUTOINCREMENT,
   id_customer INTEGER NOT NULL,
-  FOREIGN KEY (id_customer) REFERENCES customer(id_customer)
+  id_statut INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (id_customer) REFERENCES customer(id_customer),
+  FOREIGN KEY (id_statut) REFERENCES statut_commande(id_statut)
 );
+
+CREATE INDEX idx_orders_statut_created_at ON orders(id_statut, created_at);
 
 CREATE TABLE orderline(
   id_order INTEGER NOT NULL,
