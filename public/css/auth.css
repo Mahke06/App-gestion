@@ -719,3 +719,10 @@ html { scroll-padding-top: calc(var(--app-topbar-height) + 16px); }
 .dashboard-section-link { color: inherit; text-decoration: none; }
 .dashboard-section-link:hover { color: var(--app-accent); }
 .dashboard-section-link:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 4px; border-radius: 3px; }
+
+.registration-notification { position: fixed; top: calc(var(--app-topbar-height) + 1rem); right: 1rem; z-index: 1090; width: min(320px, calc(100vw - 2rem)); }
+.registration-toast { width: 100%; border: 1px solid var(--app-border); border-radius: 12px; background: var(--app-panel); color: #e3e7f0; box-shadow: 0 8px 24px #0003; }
+.registration-toast .toast-header { justify-content: space-between; padding: .7rem 1rem; border-bottom-color: var(--app-border); border-radius: 12px 12px 0 0; background: transparent; color: inherit; }
+.registration-toast .toast-body { padding: .8rem 1rem; }
+.registration-toast a { color: var(--app-accent); font-weight: 600; text-decoration: none; }
+.registration-toast a:hover { text-decoration: underline; }

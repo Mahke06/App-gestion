@@ -14,15 +14,29 @@ class AuthController {
     }
 
     public static function showRegister() {
-        Flight::render('auth/register', ['values' => [], 'errors' => []]);
+        Flight::response()->header('Cache-Control', 'no-store');
+        if (!empty($_SESSION['user'])) { Flight::redirect('/'); return; }
+        $link = $_SESSION['registration_link'] ?? null;
+        if ($link && $link['expires_at'] <= time()) {
+            unset($_SESSION['registration_link']);
+            $link = null;
+        }
+        $pending = $_SESSION['pending_registration'] ?? null;
+        if ($pending && $pending['expires_at'] <= time()) {
+            unset($_SESSION['pending_registration'], $_SESSION['registration_link']);
+            $pending = $link = null;
+        }
+        Flight::render('auth/register', ['values' => $pending['values'] ?? [], 'errors' => [], 'confirmationLink' => $link]);
     }
 
     public static function postRegister() {
+        Flight::response()->header('Cache-Control', 'no-store');
+        if (!empty($_SESSION['user'])) { Flight::redirect('/'); return; }
         if (!self::validToken()) return;
         $input = Flight::request()->data->getData();
         $values = [
-            'nom_user' => trim((string)($input['nom_user'] ?? '')),
-            'email' => strtolower(trim((string)($input['email'] ?? ''))),
+            'nom_user' => OutilsCrud::texte($input['nom_user'] ?? ''),
+            'email' => strtolower(OutilsCrud::texte($input['email'] ?? '')),
         ];
         try {
             $repo = new UserRepository(Flight::db());
@@ -30,9 +44,8 @@ class AuthController {
             $values = $result['values'];
             $errors = $result['errors'];
             if ($result['ok']) {
-                (new UserService($repo))->register($values, (string)$input['password']);
-                $_SESSION['registered'] = true;
-                Flight::redirect('/login');
+                RegistrationConfirmation::prepare($values, $input['password']);
+                Flight::redirect('/register', 303);
                 return;
             }
         } catch (PDOException $e) {
@@ -45,6 +58,55 @@ class AuthController {
             $errors = ['_global' => 'Impossible de créer le compte. Vérifiez la configuration de la base.'];
         }
         Flight::render('auth/register', ['values' => $values, 'errors' => $errors]);
+    }
+
+    public static function showRegistrationConfirmation() {
+        Flight::response()->header('Cache-Control', 'no-store');
+        Flight::response()->header('Referrer-Policy', 'no-referrer');
+        $token = Flight::request()->query->token;
+        $valid = RegistrationConfirmation::find($token) !== null;
+        Flight::response()->status($valid ? 200 : 410);
+        Flight::render('auth/register-confirmation', [
+            'title' => 'Confirmer l’inscription', 'valid' => $valid, 'token' => $valid ? $token : '',
+            'error' => $valid ? '' : 'Ce lien est invalide ou expiré. Recommencez l’inscription.',
+        ]);
+    }
+
+    public static function confirmRegistration() {
+        Flight::response()->header('Cache-Control', 'no-store');
+        Flight::response()->header('Referrer-Policy', 'no-referrer');
+        if (!self::validToken()) return;
+        $token = Flight::request()->data->token;
+        $valid = RegistrationConfirmation::find($token) !== null;
+        if (!$valid) {
+            Flight::response()->status(410);
+            $error = 'Ce lien est invalide ou expiré. Recommencez l’inscription.';
+        } else {
+            try {
+                RegistrationConfirmation::confirm(new UserRepository(Flight::db()), $token);
+                $_SESSION['registered'] = true;
+                Flight::redirect('/login', 303);
+                return;
+            } catch (PDOException $e) {
+                error_log($e->getMessage());
+                if ($e->getCode() === '23000') {
+                    unset($_SESSION['pending_registration'], $_SESSION['registration_link']);
+                    $valid = false;
+                    $error = 'Ce nom ou cet e-mail est déjà utilisé. Recommencez l’inscription.';
+                    Flight::response()->status(409);
+                } else {
+                    $error = 'Création indisponible. Réessayez.';
+                    Flight::response()->status(503);
+                }
+            } catch (RuntimeException $e) {
+                error_log($e->getMessage());
+                $error = 'Création indisponible. Réessayez.';
+                Flight::response()->status(503);
+            }
+        }
+        Flight::render('auth/register-confirmation', [
+            'title' => 'Confirmer l’inscription', 'valid' => $valid, 'token' => $valid ? $token : '', 'error' => $error,
+        ]);
     }
 
     public static function showLogin() {

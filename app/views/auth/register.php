@@ -1,6 +1,6 @@
 <?php $escape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8'); ?>
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="fr" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/css/bootstrap.min.css">
     <link rel="stylesheet" href="/css/auth.css">
     <script src="/js/bootstrap.min.js" defer></script>
+    <script src="/js/register-confirmation.js" defer></script>
 </head>
 <body class="auth-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
@@ -39,7 +40,7 @@
                     </div>
                     <div class="mb-3">
                         <label for="password" class="form-label">Mot de passe</label>
-                        <input id="password" name="password" type="password" autocomplete="new-password" placeholder="Choisissez un mot de passe" required minlength="8"
+                        <input id="password" name="password" type="password" autocomplete="new-password" placeholder="Choisissez un mot de passe" required minlength="8" maxlength="72"
                                class="form-control <?= isset($errors['password']) ? 'is-invalid' : '' ?>">
                         <div class="invalid-feedback"><?= $escape($errors['password'] ?? '') ?></div>
                     </div>
@@ -50,5 +51,17 @@
             </div>
         </div>
 </main>
+<?php if (!empty($confirmationLink)): ?>
+    <div class="registration-notification">
+        <div class="toast registration-toast" id="registrationLink" role="status" aria-live="polite" aria-atomic="true" aria-labelledby="registrationLinkTitle" data-expires-at="<?= (int)$confirmationLink['expires_at'] ?>">
+            <div class="toast-header"><strong id="registrationLinkTitle">Inscription</strong><button class="btn-close" type="button" data-bs-dismiss="toast" aria-label="Fermer"></button></div>
+            <div class="toast-body">
+                <a href="<?= $escape($confirmationLink['url']) ?>">Confirmer mon inscription</a>
+                <p class="small text-muted mt-2 mb-0" role="timer" aria-live="off">Fermeture dans <span data-registration-countdown><?= max(0, (int)$confirmationLink['expires_at'] - time()) ?></span> s</p>
+            </div>
+        </div>
+    </div>
+    <noscript><p><a href="<?= $escape($confirmationLink['url']) ?>">Ouvrir le lien de confirmation</a></p></noscript>
+<?php endif; ?>
 </body>
 </html>
