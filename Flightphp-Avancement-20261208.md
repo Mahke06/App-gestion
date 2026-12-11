@@ -22,11 +22,11 @@
 
 ## Prérequis : niveau 1 validé
 
-- [ ] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
-- [ ] Les rôles et la protection des routes fonctionnent
-- [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [ ] Le `README` permet de lancer le projet
+- [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
+- [x] Les rôles et la protection des routes fonctionnent
+- [x] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [x] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** …
 
@@ -36,16 +36,16 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
-| 2 | Commandes et lignes de commande | À faire | … |
-| 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
-| 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
-| 9 | Design finalisé | À faire | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| 1 | Produits et catégories | Terminé | 08/12/2026 |
+| 2 | Commandes et lignes de commande | Terminé | 09/12/2026 |
+| 3 | Tri, recherche et filtres | Terminé | 08/12/2026 |
+| 4 | Formulaires complets | Terminé | 09/12/2026 |
+| 5 | Suppression logique et suppression définitive | Terminé | 11/12/2026 |
+| 6 | Tableau de bord | Terminé | 10/12/2026 |
+| 7 | Profil et paramètres | Terminé | 09/12/2026 |
+| 8 | Navigation et retours à l'utilisateur | Terminé | 11/12/2026 |
+| 9 | Design finalisé | Terminé | 09/12/2026 |
+| 10 | Jalon final et démonstration | En cours | … |
 
 ---
 
@@ -53,11 +53,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 08/12/2026 | ETU 1 |
+| Liste des produits avec leur catégorie | [x] | 08/12/2026 | ETU 2 |
+| Détail d'un produit | [x] | 08/12/2026 | ETU 2 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 09/12/2026 | les deux |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 09/12/2026 | ETU 1 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -69,22 +69,24 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 08/12/2026 | ETU 1 |
+| Création d'une commande avec plusieurs lignes | [x] | 08/12/2026 | ETU 2 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 08/12/2026 | ETU 2 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 09/12/2026 | ETU 2 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 11/12/2026 | ETU 2 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 09/12/2026 | ETU 1 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 11/12/2026 | ETU 2 |
+| Annulation d'une commande par le gestionnaire | [x] | 09/12/2026 | ETU 1 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
-
+-   On effectue les calculs ligne par ligne, on prend le prix unitaire multiplie par la quantite pour obtenir le subtotal
+-   chaque subtotal est alors additionne au total initial =0 pour avoir le total final
+-   le prix unitaire est copie pour garder le prix unitaire du produit a l achat et empecher que le total des anciennes commandes soient fausses grace au prix stocke dans `orderline`
+  
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+On modifie l'id directement sur /orders/id/edit -> Modification impossible si cette id n'appartient pas a l'user connecte et si le statut n'est pas `en attente`.
 
 ---
 
@@ -92,15 +94,15 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 09/12/2026 | ETU 2 |
+| Recherche textuelle avec délai de déclenchement | [x] | 11/12/2026 | ETU 2 |
+| Filtres (statut, date, catégorie) | [x] | 11/12/2026  | les deux |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 11/12/2026 | ETU 2 |
+| Message clair quand aucun résultat ne correspond | [x] | 08/12/2026 | ETU 2 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+
 
 **Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
 
@@ -108,9 +110,9 @@
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
 - [ ] Validation côté serveur au moins aussi stricte que côté client
 - [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
@@ -122,11 +124,11 @@
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
@@ -138,12 +140,12 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [x] | 11/12/2026 | les deux |
+| Chiffre d'affaires | [x] | 09/12/2026 | ETU 1 |
+| Commandes en attente | [x] | 11/12/2026 | ETU 2 |
+| Choix de la période | [x] | 11/12/2026 | les deux |
+| Graphique d'évolution adapté à la donnée | [x] | 09/12/2026 | ETU 1 |
+| Totaux identiques à ceux des listes | [x] | 09/12/2026 | ETU 1 |
 
 **Type de graphique choisi et justification :** …
 
@@ -157,9 +159,9 @@
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Modification du nom et de l'e-mail
+- [x] Changement de mot de passe avec saisie de l'ancien
+- [x] Aucun champ « rôle » accepté dans une requête de profil
 - [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
 **Résultat du test :** …
@@ -168,13 +170,13 @@
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
+- [x] Fil d'Ariane sur les écrans de détail et de formulaire
+- [x] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Message de succès et d'erreur après chaque action
 - [ ] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [x] État « liste vide » avec consigne
+- [x] Aucune trace technique affichée à l'utilisateur
+- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
 **Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
 
@@ -182,11 +184,11 @@
 
 ## Étape 9 : Design finalisé
 
-- [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
-- [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
+- [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
+- [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
 - [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
-- [ ] Affichage correct sur téléphone
-- [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
+- [x] Affichage correct sur téléphone
+- [x] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
@@ -198,8 +200,8 @@
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
 - [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Maquettes et charte ajoutées au dépôt
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Maquettes et charte ajoutées au dépôt
 - [ ] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
@@ -241,7 +243,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 09/12/2026 | 3 heures | les fonctionnalites et la page de l'admin et gestionnaire et la suite des maquettes | les fonctionnalites pas encore fait, information sur profil | Pas vrament le temps de tout faire par rapport aux autres matieres. |
+| 10/12/2026 | 3 heures | Ajouter les precisions des pages profil et du gestion du produit et categorie | Les fonctionnalites niveaux 3 | Trouver les choses a ajoute. | 
 
 ---
 
@@ -249,8 +252,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | La realisation du schema,Les fonctionnalites du gestionnaire, suite des maquettes, ajout information profil.  |
+| Membre 2 (ETU 2) | les fonctionnalites de l' utilisateur et de base.   |
 
 ---
 

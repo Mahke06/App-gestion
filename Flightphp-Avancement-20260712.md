@@ -228,7 +228,9 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 07/12/2026 | 2 heures | Organisation du binome, creation du depot Git, installation de l'environnement, premier test avec FlightPHP, choix du contexte et debut des recherches et conception | commencer les fonctionnalites. | Probleme de connexion Wi-Fi lors des installations et des push et pull. |
+| 08/12/2026 | 5 heures | realisation du CRUD des clients, mise en place de l'inscription, de la connexion et des premieres maquettes,les pages listes, Les fonctionnalites de base. | la suite des fonctionnalites et ajout des autres pages | Les maquettes et toujours les problemes Wi-Fi pour les push et pull. |
+
 
 ---
 
@@ -236,17 +238,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| Membre 1 | Organisation du depot Git, configuration de l'environnement, realisation de la liste et de la pagination des clients |
+| Membre 2 | Recherche du contexte du projet,gestion des erreurs 404, authentification, deconnexion et protection des routes selon les roles |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Une bonne structuration en flight, gestion des pages.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** L'organisation entre binome pour les taches qui se suivent et trouver des taches independantes a cela.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** middleware, cart. 
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Syntaxe du Flight, quelques ecritures javascript (action), les recherches textuelles qui se declenche directement.  

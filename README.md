@@ -66,32 +66,15 @@ commandes en attente. Le middleware relit le compte et son rôle
 en base, redirige les visiteurs vers la connexion et renvoie 401/403 en JSON
 pour les requêtes API. Les contrôles CSRF et de propriété restent dans les contrôleurs.
 
-Les commandes ont un `id_statut` lié à `statut_commande` (En attente, Payée,
-Annulée) et une date `created_at` enregistrée automatiquement en UTC. La structure
-complète est définie directement dans `database/schema.sql`, sans `ALTER` ni
-`UPDATE`. Les rôles, statuts et jeux sont ajoutés par `database/seed.sql`.
+## Comptes de démonstration
+Email :
+MotDePasse :
+Role :
 
-Le journal des actions utilise l’entité `app/entities/AuditLog.php` et
-`AuditLogRepository`. Il garde l’auteur (`id_user`), l’action et l’élément concerné
-(`activite`), un commentaire facultatif et la date. Les suppressions de clients,
-jeux et catégories proposent un champ commentaire avant confirmation. Les
-créations et modifications de gestion, les changements de compte et les actions
-sur les commandes y sont aussi enregistrés. Les paiements sont exclus du journal.
-L’action et son entrée dans le journal sont enregistrées dans la même transaction.
+Email :
+MotDePasse :
+Role :
 
-Les suppressions de `product`, `category` et `customer` sont logiques : la ligne
-reste en base avec `deleted_at` en UTC et `id_statut=2` (Supprimé), lié à la table
-`statut`. Les lignes actives ont `id_statut=1` (Actif) et `deleted_at` vide. Le
-schéma impose la cohérence des deux colonnes. Ces statuts sont distincts de
-`statut_commande`, qui décrit le paiement et l’annulation des commandes.
-Les éléments supprimés disparaissent des listes actives et du panier. Les
-commandes, les prix enregistrés et les images sont conservés. Les propriétaires
-peuvent encore consulter les jeux déjà achetés. Les jeux actifs d’une catégorie
-doivent être réaffectés avant sa suppression. La corbeille sera gérée plus tard.
-
-Vérification des commandes, filtres et suppressions, sans toucher à la base de travail :
-
-```bash
-php tests/orders-and-deletion.php
-php tests/order-filters.php
-```
+Email :
+MotDePasse :
+Role :
