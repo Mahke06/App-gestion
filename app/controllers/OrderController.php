@@ -11,6 +11,8 @@ class OrderController {
             $viewer = Flight::get('auth.user');
             $manager = in_array($viewer['role'], ['Gestionnaire', 'Admin'], true);
             $input = Flight::request()->query->getData();
+            $requestedOrder = OutilsCrud::entierPositif($input['order'] ?? null);
+            if ($requestedOrder) { Flight::redirect('/orders/' . $requestedOrder, 302); return; }
             $repo = new OrderRepository(Flight::db());
             $statuses = $repo->statuses();
             $clients = $manager ? $repo->filterCustomers() : [];

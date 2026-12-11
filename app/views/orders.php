@@ -72,9 +72,9 @@
                     <?php foreach ($orders as $order): ?>
                         <tr class="order-row">
                             <td>
-                                <button class="order-trigger" type="button" data-bs-toggle="modal" data-bs-target="#orderDetails" data-order-id="<?= (int)$order['id_order'] ?>" aria-label="Détails de la commande <?= (int)$order['id_order'] ?>">
+                                <a class="order-trigger" href="/orders/<?= (int)$order['id_order'] ?>" data-order-id="<?= (int)$order['id_order'] ?>" aria-label="Détails de la commande <?= (int)$order['id_order'] ?>">
                                     CMD-<?= str_pad((string)$order['id_order'], 5, '0', STR_PAD_LEFT) ?>
-                                </button>
+                                </a>
                             </td>
                             <?php if ($manager): ?><td class="order-customer"><?= ProductPresentation::echapperHtml($order['nom_customer']) ?></td><?php endif; ?>
                             <td><?= ProductPresentation::echapperHtml((new DateTimeImmutable($order['created_at'], new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Indian/Antananarivo'))->format('d/m/Y H:i')) ?></td>
@@ -99,19 +99,5 @@
         <p class="catalogue-empty"><?= $hasFilters || $filterError ? 'Aucune commande ne correspond à ces filtres.' : 'Aucune commande pour le moment.' ?></p>
     <?php endif; ?>
 </main>
-<div class="modal fade order-modal" id="orderDetails" tabindex="-1" aria-labelledby="orderDetailsTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title" id="orderDetailsTitle">Détails de la commande</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
-            </div>
-            <div class="modal-body" id="orderDetailsBody" aria-live="polite"></div>
-            <div class="modal-footer" id="orderDetailsActions">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Fermer</button>
-            </div>
-        </div>
-    </div>
-</div>
 </body>
 </html>

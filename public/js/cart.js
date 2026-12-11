@@ -40,16 +40,6 @@
                 bootstrap.Offcanvas.getInstance(drawerElement).hide();
             });
         }
-        const detailModal = document.getElementById('orderDetails');
-        if (detailModal?.classList.contains('show')) {
-            if (detailModal.dataset.ready !== '1') {
-                await new Promise(resolve => detailModal.addEventListener('shown.bs.modal', resolve, { once: true }));
-            }
-            await new Promise(resolve => {
-                detailModal.addEventListener('hidden.bs.modal', resolve, { once: true });
-                bootstrap.Modal.getInstance(detailModal).hide();
-            });
-        }
         modal.show();
         try {
             const [response] = await Promise.all([

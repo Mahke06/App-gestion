@@ -1,5 +1,6 @@
 <?php
 class ProductController {
+    private const HOME_REFRESH_INTERVAL = 10;
     private static function repository() {
         return new ProductRepository(Flight::db());
     }
@@ -10,13 +11,36 @@ class ProductController {
     }
 
     public static function home() {
+        Flight::response()->header('Cache-Control', 'no-store');
         try {
             $repo = self::repository();
+            $cached = $_SESSION['home_games'] ?? null;
+            if ($cached && $cached['views'] < self::HOME_REFRESH_INTERVAL && $cached['selection'] && $cached['products']) {
+                $ids = array_unique(array_merge($cached['selection'], $cached['products']));
+                $available = $repo->findMany($ids);
+                if (count($available) === count($ids)) {
+                    // Seuls les identifiants sont gardés : les prix et informations restent à jour.
+                    $selection = array_map(fn($id) => $available[$id], $cached['selection']);
+                    $products = array_map(fn($id) => $available[$id], $cached['products']);
+                } else $cached = null;
+            } else $cached = null;
+            if (!$cached) {
+                $selection = $repo->random(7);
+                $products = $repo->random(14);
+                $cached = [
+                    'selection' => array_column($selection, 'id_product'),
+                    'products' => array_column($products, 'id_product'),
+                    'views' => 0,
+                ];
+            }
+            $categories = $repo->categories();
+            $cached['views']++;
+            $_SESSION['home_games'] = $cached;
             Flight::render('home', [
                 'catalogue' => false,
-                'selection' => $repo->random(7),
-                'products' => $repo->random(14),
-                'categories' => $repo->categories(),
+                'selection' => $selection,
+                'products' => $products,
+                'categories' => $categories,
             ]);
         } catch (PDOException $e) {
             error_log($e->getMessage());
