@@ -12,6 +12,7 @@ require_once __DIR__ . '/services/ProductPresentation.php';
 require_once __DIR__ . '/services/OutilsCrud.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
 require_once __DIR__ . '/repositories/ProductRepository.php';
+require_once __DIR__ . '/repositories/StockRepository.php';
 require_once __DIR__ . '/repositories/OrderRepository.php';
 require_once __DIR__ . '/repositories/CustomerRepository.php';
 require_once __DIR__ . '/repositories/DashboardRepository.php';

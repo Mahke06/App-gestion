@@ -61,6 +61,12 @@ CREATE TABLE product(
   FOREIGN KEY (id_platforme) REFERENCES platforme(id_platforme)
 );
 
+CREATE TABLE stock(
+  id_product INTEGER PRIMARY KEY REFERENCES product(id_product),
+  quantite INTEGER NOT NULL DEFAULT 0
+    CHECK (typeof(quantite) = 'integer' AND quantite BETWEEN 0 AND 2147483647)
+);
+
 CREATE TABLE statut_commande(
   id_statut INTEGER PRIMARY KEY AUTOINCREMENT,
   libelle TEXT NOT NULL UNIQUE

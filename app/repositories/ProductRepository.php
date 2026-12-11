@@ -1,10 +1,11 @@
 <?php
 class ProductRepository {
     private $pdo;
-    private const SELECT = 'SELECT p.*, c.nom_category, pl.nom_platforme
+    private const SELECT = 'SELECT p.*, c.nom_category, pl.nom_platforme, COALESCE(st.quantite, 0) AS stock
         FROM product p
         JOIN category c ON c.id_category = p.id_category
-        JOIN platforme pl ON pl.id_platforme = p.id_platforme';
+        JOIN platforme pl ON pl.id_platforme = p.id_platforme
+        LEFT JOIN stock st ON st.id_product=p.id_product';
 
     private const ACTIVE = 'p.id_statut = 1 AND p.deleted_at IS NULL AND c.id_statut = 1 AND c.deleted_at IS NULL AND pl.id_statut=1 AND pl.deleted_at IS NULL';
 
@@ -169,16 +170,21 @@ class ProductRepository {
         });
     }
 
-    public function saveProduct($id, $name, $categoryId, $image, $description, $price, $platformId, int $actorId) {
-        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $name, $categoryId, $image, $description, $price, $platformId, $actorId) {
+    public function saveProduct($id, $name, $categoryId, $image, $description, $price, $platformId, int $actorId, $stock, $expectedStock = null) {
+        $stock = StockRepository::validerQuantite($stock);
+        if ($expectedStock !== null) $expectedStock = StockRepository::validerQuantite($expectedStock);
+        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $name, $categoryId, $image, $description, $price, $platformId, $actorId, $stock, $expectedStock) {
             if (!$this->findCategory($categoryId) || !$this->findPlatform($platformId)) throw new DomainException('Choisissez une catégorie et une plateforme disponibles.');
             $before = $id !== null ? $this->find($id) : null;
             if ($id !== null && !$before) throw new DomainException('Ce jeu n’existe plus.');
+            if ($before && $expectedStock !== null && (int)$before['stock'] !== $expectedStock) {
+                throw new DomainException('Le stock a changé. Rechargez le formulaire avant de modifier ce jeu.');
+            }
             if ($id === null) {
                 $query = $this->pdo->prepare('INSERT INTO product (nom_product, id_category, img, description_product, prix, id_platforme) VALUES (?, ?, ?, ?, ?, ?)');
                 $query->execute([$name, $categoryId, $image, $description, $price, $platformId]);
                 $id = (int)$this->pdo->lastInsertId();
-                $audit->enregistrer(AuditLog::creation($actorId, 'le jeu « ' . $name . ' » (#' . $id . ')', 'Prix : ' . $price . ' Ar ; catégorie #' . $categoryId . ' ; plateforme #' . $platformId));
+                $audit->enregistrer(AuditLog::creation($actorId, 'le jeu « ' . $name . ' » (#' . $id . ')', 'Prix : ' . $price . ' Ar ; stock : ' . $stock . ' ; catégorie #' . $categoryId . ' ; plateforme #' . $platformId));
             } else {
                 $query = $this->pdo->prepare('UPDATE product SET nom_product=?, id_category=?, img=?, description_product=?, prix=?, id_platforme=? WHERE id_product=?');
                 $query->execute([$name, $categoryId, $image, $description, $price, $platformId, $id]);
@@ -188,8 +194,11 @@ class ProductRepository {
                     . ' ; plateforme : #' . $before['id_platforme'] . ' → #' . $platformId;
                 if ($before['description_product'] !== $description) $details .= ' ; description modifiée';
                 if ($before['img'] !== $image) $details .= ' ; image modifiée';
+                if ((int)$before['stock'] !== $stock) $details .= ' ; stock : ' . $before['stock'] . ' → ' . $stock;
                 $audit->enregistrer(AuditLog::modification($actorId, 'le jeu #' . $id, $details));
             }
+            $query = $this->pdo->prepare('INSERT INTO stock(id_product, quantite) VALUES (?, ?) ON CONFLICT(id_product) DO UPDATE SET quantite=excluded.quantite');
+            $query->execute([$id, $stock]);
             return $id;
         });
     }

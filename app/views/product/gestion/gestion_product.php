@@ -44,7 +44,7 @@
         <?php if ($products): ?>
             <div class="table-responsive">
                 <table class="table orders-table management-table">
-                    <thead><tr><th scope="col">Jeu</th><th scope="col">Catégorie</th><th scope="col">Plateforme</th><th scope="col">Prix</th><th scope="col">Actions</th></tr></thead>
+                    <thead><tr><th scope="col">Jeu</th><th scope="col">Catégorie</th><th scope="col">Plateforme</th><th scope="col">Prix</th><th scope="col">Stock</th><th scope="col">Actions</th></tr></thead>
                     <tbody>
                     <?php foreach ($products as $product): ?>
                         <?php $image = ProductPresentation::image($product['img'] ?? null); ?>
@@ -56,6 +56,7 @@
                             <td><?= ProductPresentation::echapperHtml($product['nom_category']) ?></td>
                             <td><?= ProductPresentation::echapperHtml($product['nom_platforme']) ?></td>
                             <td class="management-price"><?= ProductPresentation::formaterPrix($product['prix']) ?></td>
+                            <td><?= (int)$product['stock'] ?></td>
                             <td>
                                 <div class="management-actions">
                                     <a class="btn btn-outline-secondary btn-sm" href="/gestion/jeux/<?= (int)$product['id_product'] ?>/modifier">Modifier</a>

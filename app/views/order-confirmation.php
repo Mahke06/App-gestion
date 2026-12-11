@@ -28,6 +28,7 @@ $articleCount = array_sum(array_column($lines, 'quantity'));
                             <a class="confirmation-name" href="/product/<?= (int)$line['id_product'] ?>"><?= ProductPresentation::echapperHtml($line['nom_product']) ?></a>
                             <span class="badge confirmation-platform"><?= ProductPresentation::echapperHtml($line['nom_platforme']) ?></span>
                             <?php if (!$line['disponible']): ?><span class="text-muted">Indisponible à la vente</span><?php endif; ?>
+                            <?php if ($order['statut'] === 'En attente' && $line['disponible'] && (int)$line['quantity'] > (int)$line['stock']): ?><span class="text-danger">Stock disponible : <?= (int)$line['stock'] ?>. Modifiez la commande.</span><?php endif; ?>
                             <span class="confirmation-unit"><?= (int)$line['quantity'] ?> × <?= ProductPresentation::formaterPrix($line['prix']) ?></span>
                         </div>
                         <strong class="confirmation-amount"><?= ProductPresentation::formaterPrix($line['subtotal']) ?></strong>

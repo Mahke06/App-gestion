@@ -17,6 +17,8 @@ $isVisitor = empty($_SESSION['user']);
         <?php if (empty($compact)): ?>
             <?php if (!empty($libraryMode)): ?>
                 <a class="btn btn-primary" href="<?= $url ?>">Voir le jeu</a>
+            <?php elseif ((int)($game['stock'] ?? 0) === 0): ?>
+                <button class="btn btn-outline-secondary" type="button" disabled>Rupture de stock</button>
             <?php elseif ($canPurchase): ?>
             <form method="post" action="/cart/add">
                 <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
