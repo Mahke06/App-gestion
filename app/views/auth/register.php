@@ -12,6 +12,7 @@
 <body class="auth-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
 <main class="auth-container">
+    <?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
         <div class="auth-column">
             <div class="card auth-card">
                 <div class="card-body">

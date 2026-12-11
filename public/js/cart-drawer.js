@@ -12,7 +12,16 @@
         document.querySelectorAll('[data-cart-count]').forEach(node => { node.textContent = value; });
         document.querySelector('.cart-floating')?.setAttribute('aria-label', `Ouvrir le panier : ${value} article(s)`);
     };
-    const lockCheckout = locked => document.querySelectorAll('[data-checkout-button]').forEach(button => { button.disabled = locked; });
+    const lockCheckout = locked => {
+        document.querySelectorAll('[data-cart-confirm]').forEach(link => {
+            link.disabled = locked;
+            link.classList.toggle('disabled', locked);
+            link.setAttribute('aria-disabled', String(locked));
+        });
+    };
+    document.addEventListener('click', event => {
+        if (event.target.closest('[data-cart-confirm][aria-disabled="true"]')) event.preventDefault();
+    });
     const lockQuantities = locked => document.querySelectorAll('.cart-quantity input[name=quantity]').forEach(input => { input.readOnly = locked; });
 
     function quantityChanged(event) {
@@ -39,10 +48,6 @@
         if (!response.ok) throw new Error('Le panier est indisponible. Réessayez.');
         return response.text();
     }
-    async function refreshPage() {
-        const page = document.querySelector('[data-cart-page]');
-        if (page) page.innerHTML = await content('page');
-    }
     async function refreshDrawer() {
         const activeProduct = body.contains(document.activeElement) ? document.activeElement.closest('.cart-line')?.dataset.productId : null;
         pending?.abort();
@@ -67,6 +72,13 @@
         }
     }
     panel.addEventListener('show.bs.offcanvas', refreshDrawer);
+    if (location.hash === '#cartDrawer') {
+        drawer.show();
+        history.replaceState(history.state, '', location.pathname + location.search);
+    }
+    window.addEventListener('pageshow', event => {
+        if (event.persisted && panel.classList.contains('show')) refreshDrawer();
+    });
     panel.addEventListener('hidden.bs.offcanvas', () => {
         pending?.abort();
         pending = null;
@@ -75,6 +87,13 @@
     document.addEventListener('submit', async event => {
         const form = event.target;
         if (!(form instanceof HTMLFormElement)) return;
+        if (form.matches('[data-cart-validation]')) {
+            const validate = form.querySelector('[data-cart-confirm]');
+            if (quantitySaving || quantityDraft?.isConnected || validate.disabled) { event.preventDefault(); return; }
+            validate.disabled = true;
+            validate.textContent = 'Enregistrement…';
+            return;
+        }
         const action = new URL(form.action, location.href);
         if (action.origin !== location.origin || !['/cart/add', '/cart/update', '/cart/remove'].includes(action.pathname)) return;
         event.preventDefault();
@@ -96,7 +115,6 @@
             const result = await response.json();
             if (!response.ok || result.success !== true) throw new Error(result.error || 'Impossible de modifier le panier.');
             count(result.count);
-            await refreshPage();
             if (panel.matches('.show, .showing')) await refreshDrawer();
             else drawer.show(button);
         } catch (problem) {
@@ -116,6 +134,6 @@
     });
     document.addEventListener('cart:changed', event => {
         count(event.detail.count);
-        refreshPage().catch(problem => failure(problem.message));
+        if (panel.matches('.show, .showing')) refreshDrawer();
     });
 })();

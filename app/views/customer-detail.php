@@ -5,6 +5,7 @@
 <body class="auth-page catalogue-page">
 <?php require __DIR__ . '/partials/navigation.php'; ?>
 <main class="catalogue-container">
+    <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
     <a class="catalogue-back" href="/customers">‹ Retour aux clients</a>
     <section class="customer-detail-panel">
         <header class="customer-detail-heading">
@@ -29,7 +30,7 @@
                     <tbody>
                     <?php foreach ($customer['orders'] as $order): ?>
                         <tr>
-                            <td><a class="order-trigger" href="/orders?order=<?= (int)$order['id_order'] ?>">CMD-<?= str_pad((string)$order['id_order'], 5, '0', STR_PAD_LEFT) ?></a></td>
+                            <td><a class="order-trigger" href="/orders/<?= (int)$order['id_order'] ?>">CMD-<?= str_pad((string)$order['id_order'], 5, '0', STR_PAD_LEFT) ?></a></td>
                             <td><?= (int)$order['articles'] ?></td>
                             <td><?= ProductPresentation::formaterPrix($order['total']) ?></td>
                         </tr>

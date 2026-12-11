@@ -38,13 +38,13 @@
                 <h2>Récapitulatif</h2>
                 <p class="cart-total"><span>Total</span><strong><?= ProductPresentation::formaterPrix($total) ?></strong></p>
                 <?php if (($_SESSION['user']['role'] ?? null) === 'Utilisateur'): ?>
-                    <form class="cart-checkout" data-checkout method="post" action="/cart/checkout">
+                    <form class="cart-checkout" method="post" action="/orders" data-cart-validation>
                         <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
                         <input type="hidden" name="checkout_token" value="<?= ProductPresentation::echapperHtml($checkoutToken) ?>">
-                        <button class="btn btn-primary" data-checkout-button type="submit">Payer</button>
+                        <button class="btn btn-primary" type="submit" data-cart-confirm>Valider mon panier</button>
                     </form>
                 <?php elseif (empty($_SESSION['user'])): ?>
-                    <a class="btn btn-primary" href="/login?next=cart">Se connecter pour payer</a>
+                    <a class="btn btn-primary" href="/login">Se connecter pour payer</a>
                 <?php endif; ?>
             </aside>
         </div>

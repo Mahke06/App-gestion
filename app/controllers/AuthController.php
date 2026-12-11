@@ -84,15 +84,26 @@ class AuthController {
         $user = Flight::get('auth.user');
         $id = (int)$user['id_user'];
         try {
-            $summary = (new OrderRepository(Flight::db()))->resumeAchatsUtilisateur($id);
+            $isStaff = in_array($user['role'], ['Gestionnaire', 'Admin'], true);
+            if ($isStaff) {
+                $dashboard = new DashboardRepository(Flight::db());
+                $summary = [
+                    'recentOrders' => $dashboard->recentOrders(null, null, 3),
+                    'recentActivity' => $dashboard->recentActivity(null, null, 4),
+                ];
+            } else {
+                $summary = (new OrderRepository(Flight::db()))->resumeAchatsUtilisateur($id);
+            }
             Flight::render('profil/profil', array_merge([
                 'title' => 'Mon profil',
+                'isStaff' => $isStaff,
                 'user' => $user,
                 'notice' => OutilsCrud::recupererNotification('profile_notice'),
                 'profileErrors' => $_SESSION['profile_errors'] ?? [],
+                'profileValues' => $_SESSION['profile_values'] ?? ['nom_user' => $user['nom_user'], 'email' => $user['email']],
                 'passwordErrors' => $_SESSION['password_errors'] ?? [],
             ], $summary));
-            unset($_SESSION['profile_errors'], $_SESSION['password_errors']);
+            unset($_SESSION['profile_errors'], $_SESSION['password_errors'], $_SESSION['profile_values']);
         } catch (PDOException $e) {
             error_log($e->getMessage());
             Flight::response()->status(503);
@@ -128,6 +139,7 @@ class AuthController {
                 $repo->updateProfile((int)$user['id_user'], $name, $email);
                 $_SESSION['profile_notice'] = 'Informations personnelles enregistrées.';
             } else {
+                $_SESSION['profile_values'] = ['nom_user' => $name, 'email' => $email];
                 $_SESSION['profile_errors'] = $errors;
             }
         } catch (PDOException $e) {
@@ -187,6 +199,10 @@ class AuthController {
 
     public static function logout() {
         if (!self::validToken()) return;
+        if ((Flight::request()->data->confirm ?? null) !== '1') {
+            OutilsCrud::afficherErreur(422, 'Déconnexion', 'Confirmez la déconnexion depuis votre profil.');
+            return;
+        }
         $_SESSION = [];
         session_regenerate_id(true);
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));

@@ -9,15 +9,10 @@ $isVisitor = empty($_SESSION['user']);
         <?php if ($image): ?>
             <img src="<?= ProductPresentation::echapperHtml($image) ?>" alt="" loading="lazy" width="240" height="300">
         <?php endif; ?>
-        <?php if (!empty($compact)): ?>
-            <span class="badge platform-badge"><?= ProductPresentation::echapperHtml($game['nom_platforme']) ?></span>
-        <?php endif; ?>
+        <span class="badge platform-badge"><?= ProductPresentation::echapperHtml($game['nom_platforme']) ?></span>
     </a>
     <div class="card-body">
         <h3 class="game-name"><a href="<?= $url ?>"><?= ProductPresentation::echapperHtml($game['nom_product']) ?></a></h3>
-        <?php if (empty($compact)): ?>
-            <p class="game-platform"><?= ProductPresentation::echapperHtml($game['nom_platforme']) ?></p>
-        <?php endif; ?>
         <?php if (empty($libraryMode)): ?><p class="game-price"><?= ProductPresentation::formaterPrix($game['prix']) ?></p><?php endif; ?>
         <?php if (empty($compact)): ?>
             <?php if (!empty($libraryMode)): ?>

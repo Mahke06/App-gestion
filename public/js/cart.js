@@ -55,10 +55,10 @@
             check.hidden = false;
             title.textContent = 'Paiement validé';
             message.textContent = `${result.reference} · ${result.total}`;
-            orders.href = `/orders?order=${Number(result.order_id)}`;
+            orders.href = `/orders/${Number(result.order_id)}`;
             orders.hidden = false;
             pay.textContent = 'Commande enregistrée';
-            document.dispatchEvent(new CustomEvent('cart:changed', { detail: { count: 0 } }));
+
         } catch (problem) {
             title.textContent = 'Paiement non confirmé';
             message.textContent = problem instanceof TypeError ? 'Connexion interrompue. Réessayez pour vérifier la commande.' : problem.message;

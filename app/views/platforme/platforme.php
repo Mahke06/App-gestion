@@ -4,6 +4,7 @@
 <body class="auth-page catalogue-page platform-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
 <main class="catalogue-container">
+    <?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
     <header class="category-heading">
         <h1 class="catalogue-title">Plateformes</h1>
         <p>Découvrez les jeux selon votre plateforme</p>
@@ -21,7 +22,7 @@
                     </div>
                     <h2><?= ProductPresentation::echapperHtml($item['nom_platforme']) ?></h2>
                     <a class="btn btn-primary platform-action" href="/platformes/<?= (int)$item['id_platforme'] ?>">
-                        <span>Voir les jeux</span><span aria-hidden="true">→</span>
+                        <span>Voir les jeux</span> 
                     </a>
                 </article>
             <?php endforeach; ?>

@@ -5,6 +5,7 @@
 <body class="auth-page catalogue-page">
 <?php require __DIR__ . '/partials/navigation.php'; ?>
 <main class="catalogue-container">
+    <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
     <a class="catalogue-back" href="/customers">‹ Retour aux clients</a>
     <section class="customer-form-panel"><h1 class="catalogue-title"><?= $title ?></h1>
         <form method="post" action="<?= $editing ? '/customers/' . (int)$customer['id_customer'] . '/edit' : '/customers/new' ?>">

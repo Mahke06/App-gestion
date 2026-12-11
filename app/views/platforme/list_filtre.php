@@ -4,19 +4,18 @@
 <body class="auth-page catalogue-page platform-filter-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
 <main class="catalogue-container">
+    <?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
     <a class="catalogue-back" href="/platformes">‹ Toutes les plateformes</a>
     <div class="catalogue-section-heading">
         <h1 class="catalogue-title"><?= ProductPresentation::echapperHtml($platform['nom_platforme']) ?></h1>
         <span class="catalogue-count"><?= (int)$total ?> jeu<?= $total > 1 ? 'x' : '' ?></span>
     </div>
 
-    <form class="catalogue-filters category-filters" method="get"
+    <form class="catalogue-filters category-filters" method="get" data-auto-filters
           action="/platformes/<?= (int)$platform['id_platforme'] ?>" aria-label="Rechercher et trier les jeux">
         <div>
             <label class="form-label" for="platform-search">Rechercher un jeu</label>
-            <input class="form-control" id="platform-search" name="q" type="search"
-                   maxlength="100" placeholder="Nom du jeu"
-                   value="<?= ProductPresentation::echapperHtml($search) ?>">
+            <?php $searchId = 'platform-search'; require __DIR__ . '/../partials/search-input.php'; ?>
         </div>
         <div>
             <label class="form-label" for="platform-sort">Trier par prix</label>
@@ -25,7 +24,6 @@
                 <option value="price_desc"<?= $sort === 'price_desc' ? ' selected' : '' ?>>Prix décroissant</option>
             </select>
         </div>
-        <button class="btn btn-primary" type="submit">Appliquer</button>
         <a class="filter-reset" href="/platformes/<?= (int)$platform['id_platforme'] ?>">Réinitialiser</a>
     </form>
 

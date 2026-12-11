@@ -7,7 +7,7 @@
                 <h2 id="paymentTitle">Paiement en cours…</h2>
                 <p id="paymentMessage">Validation de la commande</p>
                 <a class="btn btn-primary" id="paymentOrders" href="/orders" hidden>Voir la commande</a>
-                <a class="btn btn-primary" id="paymentLogin" href="/login?next=cart" hidden>Se connecter</a>
+                <a class="btn btn-primary" id="paymentLogin" href="/login" hidden>Se connecter</a>
                 <button class="btn btn-outline-secondary" id="paymentClose" type="button" data-bs-dismiss="modal" hidden>Fermer</button>
             </div>
         </div>

@@ -1,15 +1,8 @@
--- Catalogue de démonstration : 115 jeux réels (15 fiches initiales + 100 ajouts).
--- Import manuel après schema.sql, sur une base vide ; ce seed ne doit être exécuté qu’une fois.
--- Les descriptions sont des textes originaux rédigés pour la démonstration.
--- Prix fictifs en ariary (MGA), strictement positifs et arrondis au millier.
--- Les titres peuvent inclure des jeux anciens, retirés de la vente ou dont les services en ligne ont fermé.
--- Le catalogue ne représente pas un état actuel de commercialisation ni une offre de licences.
--- Couvertures locales : public/images/cover/ ; chemins enregistrés dans img.
--- Provenance des images : public/images/cover/sources.json (Wikipédia, Steam et éditeurs).
--- Descriptions en texte brut : uniquement les paragraphes de présentation.
--- Le titre Présentation et les balises de mise en page sont définis dans la vue produit.
+INSERT INTO statut(id_statut, libelle) VALUES (1, 'Actif'), (2, 'Supprimé');
 
 INSERT INTO roles(libelle) VALUES ('Utilisateur'),('Gestionnaire'),('Admin');
+
+INSERT INTO statut_commande(id_statut, libelle) VALUES (1, 'En attente'), (2, 'Payée'), (3, 'Annulée');
 
 INSERT INTO category(nom_category,img) VALUES 
   ('Action', '/images/categories/action.jpg'),

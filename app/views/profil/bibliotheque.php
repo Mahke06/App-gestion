@@ -4,6 +4,7 @@
 <body class="auth-page catalogue-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
 <main class="catalogue-container">
+    <?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
     <a class="catalogue-back" href="/profil">‹ Mon profil</a>
     <div class="catalogue-section-heading"><h1 class="catalogue-title">Ma bibliothèque</h1><span class="catalogue-count"><?= (int)$total ?> jeu<?= $total === 1 ? '' : 'x' ?></span></div>
     <?php if ($products): ?>

@@ -18,7 +18,7 @@ class OrderRepository {
             foreach ($cart as $quantity) {
                 if (!is_int($quantity) || $quantity < 1 || $quantity > 99) throw new DomainException('Quantité invalide. Actualisez votre panier.');
             }
-            $query = $this->pdo->prepare('SELECT id_customer FROM customer WHERE id_user = ? ORDER BY id_customer LIMIT 1');
+            $query = $this->pdo->prepare('SELECT id_customer FROM customer WHERE id_user = ? AND id_statut=1 AND deleted_at IS NULL ORDER BY id_customer LIMIT 1');
             $query->execute([$user['id_user']]);
             $customer = $query->fetchColumn();
             if ($customer === false) {
@@ -26,8 +26,10 @@ class OrderRepository {
                 $query->execute([$user['id_user'], $user['nom_user']]);
                 $customer = $this->pdo->lastInsertId();
             }
-            $query = $this->pdo->prepare('INSERT INTO orders(id_customer) VALUES (?)');
-            $query->execute([$customer]);
+            $pendingStatus = $this->pdo->query("SELECT id_statut FROM statut_commande WHERE libelle='En attente'")->fetchColumn();
+            if ($pendingStatus === false) throw new DomainException('Le statut de commande est absent de la base.');
+            $query = $this->pdo->prepare('INSERT INTO orders(id_customer, id_statut) VALUES (?, ?)');
+            $query->execute([$customer, $pendingStatus]);
             $id = (int)$this->pdo->lastInsertId();
             $line = $this->pdo->prepare('INSERT INTO orderline(id_order, id_product, qte, prix_unitaire) VALUES (?, ?, ?, ?)');
             $total = 0;
@@ -36,8 +38,7 @@ class OrderRepository {
                 $line->execute([$id, $productId, $quantity, $price]);
                 $total += $quantity * $price;
             }
-            $audit = $this->pdo->prepare('INSERT INTO auditlog(id_user, activite, commentaire) VALUES (?, ?, ?)');
-            $audit->execute([$user['id_user'], 'Paiement simulé', 'Commande #' . $id]);
+            (new AuditLogRepository($this->pdo))->enregistrer(AuditLog::creation((int)$user['id_user'], 'la commande #' . $id, array_sum($cart) . ' article(s)'));
             $this->pdo->commit();
             return compact('id', 'total');
         } catch (Throwable $e) {
@@ -46,30 +47,119 @@ class OrderRepository {
         }
     }
 
-    public function listing($userId, $page) {
-        $where = $userId === null ? '' : ' WHERE c.id_user = ?';
-        $params = $userId === null ? [] : [$userId];
-        $count = $this->pdo->prepare('SELECT COUNT(*) FROM orders o JOIN customer c ON c.id_customer = o.id_customer' . $where);
+    // Une commande ne peut changer que tant qu'elle est en attente.
+    public function modifier($id, $userId, array $quantities, $action, $actorId) {
+        $this->pdo->beginTransaction();
+        try {
+            $order = $this->find($id, $userId);
+            if (!$order) throw new DomainException('Commande introuvable.');
+            if ($order['statut'] !== 'En attente') throw new DomainException('Cette commande ne peut plus être modifiée.');
+            if ($action === 'modifier') {
+                $known = array_map('strval', array_column($order['lines'], 'id_product'));
+                if (count($quantities) !== count($known) || array_diff(array_map('strval', array_keys($quantities)), $known)) {
+                    throw new DomainException('Les articles ont changé. Rechargez la commande.');
+                }
+                $kept = 0;
+                foreach ($quantities as $quantity) {
+                    $q = filter_var($quantity, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 99]]);
+                    if ($q === false) throw new DomainException('Choisissez une quantité entre 0 et 99.');
+                    $kept += $q;
+                }
+                if (!$kept) throw new DomainException('Gardez au moins un article ou annulez la commande.');
+                foreach ($order['lines'] as $line) {
+                    if (!$line['disponible'] && (int)$quantities[$line['id_product']] > 0) {
+                        throw new DomainException('Retirez le jeu indisponible « ' . $line['nom_product'] . ' » ou annulez la commande.');
+                    }
+                }
+                foreach ($quantities as $productId => $quantity) {
+                    // Le prix enregistré reste inchangé, même si le catalogue évolue.
+                    $sql = (int)$quantity === 0 ? 'DELETE FROM orderline WHERE id_order=? AND id_product=?'
+                        : 'UPDATE orderline SET qte=? WHERE id_order=? AND id_product=?';
+                    $query = $this->pdo->prepare($sql);
+                    $query->execute((int)$quantity === 0 ? [$id, $productId] : [(int)$quantity, $id, $productId]);
+                }
+            } else {
+                if (!in_array($action, ['payer', 'annuler'], true)) throw new DomainException('Action inconnue.');
+                if ($action === 'payer' && (!$order['lines'] || array_filter($order['lines'], fn($line) => !$line['disponible']))) {
+                    throw new DomainException('Un jeu de cette commande est indisponible. Modifiez ou annulez la commande.');
+                }
+                $status = $action === 'payer' ? 'Payée' : 'Annulée';
+                $query = $this->pdo->prepare('UPDATE orders SET id_statut=(SELECT id_statut FROM statut_commande WHERE libelle=?) WHERE id_order=? AND id_statut=?');
+                $query->execute([$status, $id, $order['id_statut']]);
+                if ($query->rowCount() !== 1) throw new DomainException('Le statut de la commande a changé.');
+            }
+            if ($action === 'modifier') {
+                $details = [];
+                foreach ($order['lines'] as $line) {
+                    $details[] = $line['nom_product'] . ' : ' . $line['qte'] . ' → ' . (int)$quantities[$line['id_product']];
+                }
+                // Le détail reste court même pour une commande contenant beaucoup de jeux.
+                $comment = mb_substr(implode(' ; ', $details), 0, 1000);
+                (new AuditLogRepository($this->pdo))->enregistrer(AuditLog::modification($actorId, 'la commande #' . $id, $comment));
+            } elseif ($action === 'annuler') {
+                (new AuditLogRepository($this->pdo))->enregistrer(new AuditLog($actorId, 'A annulé la commande #' . $id));
+            }
+            $updated = $this->find($id, $userId);
+            $total = $updated['total'];
+            $this->pdo->commit();
+            return ['id' => (int)$id, 'total' => $total];
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+            throw $e;
+        }
+    }
+
+    public function statuses() {
+        return $this->pdo->query('SELECT id_statut, libelle FROM statut_commande ORDER BY id_statut')->fetchAll();
+    }
+
+    public function filterCustomers() {
+        // Les clients supprimés restent disponibles pour filtrer leurs anciennes commandes.
+        return $this->pdo->query('SELECT c.id_customer, c.nom_customer, c.deleted_at
+            FROM customer c WHERE EXISTS(SELECT 1 FROM orders o WHERE o.id_customer=c.id_customer)
+            ORDER BY c.nom_customer COLLATE NOCASE, c.id_customer')->fetchAll();
+    }
+
+    public function listing($userId, $page, array $filters = []) {
+        $conditions = [];
+        $params = [];
+        if ($userId !== null) { $conditions[] = 'c.id_user = ?'; $params[] = (int)$userId; }
+        if (!empty($filters['from'])) { $conditions[] = 'o.created_at >= ?'; $params[] = $filters['from']; }
+        if (!empty($filters['until'])) { $conditions[] = 'o.created_at < ?'; $params[] = $filters['until']; }
+        if (!empty($filters['status'])) { $conditions[] = 'o.id_statut = ?'; $params[] = (int)$filters['status']; }
+        // Le filtre client ne remplace jamais le contrôle du propriétaire.
+        if ($userId === null && !empty($filters['client'])) { $conditions[] = 'o.id_customer = ?'; $params[] = (int)$filters['client']; }
+        $where = $conditions ? ' WHERE ' . implode(' AND ', $conditions) : '';
+        $count = $this->pdo->prepare('SELECT COUNT(*) FROM orders o JOIN customer c ON c.id_customer=o.id_customer' . $where);
         $count->execute($params);
         $total = (int)$count->fetchColumn();
         $pages = max(1, (int)ceil($total / 25));
         $page = min(max(1, $page), $pages);
-        $query = $this->pdo->prepare('SELECT o.id_order, c.nom_customer,
+        $sorts = [
+            'date_desc' => 'o.created_at DESC, o.id_order DESC',
+            'date_asc' => 'o.created_at ASC, o.id_order ASC',
+            'amount_asc' => 'total ASC, o.created_at DESC, o.id_order DESC',
+            'amount_desc' => 'total DESC, o.created_at DESC, o.id_order DESC',
+        ];
+        $sort = is_string($filters['sort'] ?? null) ? $filters['sort'] : 'date_desc';
+        $orderBy = $sorts[$sort] ?? $sorts['date_desc'];
+        $query = $this->pdo->prepare('SELECT o.id_order, o.id_statut, o.created_at, s.libelle AS statut, c.nom_customer,
                 COALESCE(SUM(ol.qte), 0) AS articles,
-                COALESCE(SUM(ol.qte * ol.prix_unitaire), 0) AS total
+                CASE WHEN s.libelle=\'Annulée\' THEN 0 ELSE COALESCE(SUM(ol.qte * ol.prix_unitaire), 0) END AS total
             FROM orders o
-            JOIN customer c ON c.id_customer = o.id_customer
-            LEFT JOIN orderline ol ON ol.id_order = o.id_order' . $where . '
-            GROUP BY o.id_order, c.nom_customer
-            ORDER BY o.id_order DESC LIMIT 25 OFFSET ?');
-        foreach ($params as $index => $value) $query->bindValue($index + 1, $value, PDO::PARAM_INT);
+            JOIN statut_commande s ON s.id_statut=o.id_statut
+            JOIN customer c ON c.id_customer=o.id_customer
+            LEFT JOIN orderline ol ON ol.id_order=o.id_order' . $where . '
+            GROUP BY o.id_order, o.id_statut, o.created_at, s.libelle, c.nom_customer
+            ORDER BY ' . $orderBy . ' LIMIT 25 OFFSET ?');
+        foreach ($params as $index => $value) $query->bindValue($index + 1, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
         $query->bindValue(count($params) + 1, ($page - 1) * 25, PDO::PARAM_INT);
         $query->execute();
         return ['orders' => $query->fetchAll(), 'total' => $total, 'page' => $page, 'pages' => $pages];
     }
 
     public function bibliothequeUtilisateur($userId, $page = 1, $limit = 24) {
-        $count = $this->pdo->prepare('SELECT COUNT(DISTINCT ol.id_product) FROM orders o JOIN customer c ON c.id_customer=o.id_customer JOIN orderline ol ON ol.id_order=o.id_order WHERE c.id_user=?');
+        $count = $this->pdo->prepare('SELECT COUNT(DISTINCT ol.id_product) FROM orders o JOIN customer c ON c.id_customer=o.id_customer JOIN orderline ol ON ol.id_order=o.id_order WHERE o.id_statut=(SELECT id_statut FROM statut_commande WHERE libelle=\'Payée\') AND c.id_user=?');
         $count->execute([$userId]);
         $total = (int)$count->fetchColumn();
         $pages = max(1, (int)ceil($total / $limit));
@@ -80,7 +170,7 @@ class OrderRepository {
             JOIN category c ON c.id_category=p.id_category
             JOIN (SELECT ol.id_product, MAX(o.id_order) AS last_order FROM orders o
                 JOIN customer customer ON customer.id_customer=o.id_customer
-                JOIN orderline ol ON ol.id_order=o.id_order WHERE customer.id_user=? GROUP BY ol.id_product) owned
+                JOIN orderline ol ON ol.id_order=o.id_order WHERE o.id_statut=(SELECT id_statut FROM statut_commande WHERE libelle=\'Payée\') AND customer.id_user=? GROUP BY ol.id_product) owned
             ON owned.id_product=p.id_product
             ORDER BY owned.last_order DESC, p.id_product ASC LIMIT ? OFFSET ?');
         $query->bindValue(1, $userId, PDO::PARAM_INT);
@@ -99,27 +189,32 @@ class OrderRepository {
                 (SELECT p.img FROM orderline first_line JOIN product p ON p.id_product=first_line.id_product WHERE first_line.id_order=o.id_order ORDER BY first_line.id_product LIMIT 1) AS img
             FROM orders o JOIN customer c ON c.id_customer=o.id_customer
             LEFT JOIN orderline ol ON ol.id_order=o.id_order
-            WHERE c.id_user=? GROUP BY o.id_order ORDER BY o.id_order DESC LIMIT 3');
+            WHERE o.id_statut=(SELECT id_statut FROM statut_commande WHERE libelle=\'Payée\') AND c.id_user=? GROUP BY o.id_order ORDER BY o.id_order DESC LIMIT 3');
         $recent->execute([$userId]);
         return ['nombre_jeux_achetes' => $library['total'], 'jeux_recents' => $library['products'], 'achats_recents' => $recent->fetchAll()];
     }
 
     public function find($id, $userId) {
-        $query = $this->pdo->prepare('SELECT o.id_order, c.nom_customer, u.email
+        $query = $this->pdo->prepare('SELECT o.id_order, o.id_statut, o.created_at, s.libelle AS statut, c.nom_customer, u.email
             FROM orders o
+            JOIN statut_commande s ON s.id_statut=o.id_statut
             JOIN customer c ON c.id_customer = o.id_customer
             JOIN user u ON u.id_user = c.id_user
             WHERE o.id_order = ?' . ($userId === null ? '' : ' AND c.id_user = ?'));
         $query->execute($userId === null ? [$id] : [$id, $userId]);
         $order = $query->fetch();
         if (!$order) return false;
-        $lines = $this->pdo->prepare('SELECT p.id_product, p.nom_product, pl.nom_platforme, ol.qte, ol.prix_unitaire
+        $lines = $this->pdo->prepare('SELECT p.id_product, p.nom_product, p.img, pl.nom_platforme, ol.qte, ol.prix_unitaire,
+                (p.id_statut=1 AND p.deleted_at IS NULL AND cat.id_statut=1 AND cat.deleted_at IS NULL) AS disponible
             FROM orderline ol
             JOIN product p ON p.id_product = ol.id_product
+            JOIN category cat ON cat.id_category=p.id_category
             JOIN platforme pl ON pl.id_platforme = p.id_platforme
             WHERE ol.id_order = ? ORDER BY p.nom_product');
         $lines->execute([$id]);
         $order['lines'] = $lines->fetchAll();
+        $order['total'] = $order['statut'] === 'Annulée' ? 0.0
+            : (float)array_sum(array_map(fn($line) => $line['qte'] * $line['prix_unitaire'], $order['lines']));
         return $order;
     }
 }

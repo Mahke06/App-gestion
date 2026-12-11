@@ -6,31 +6,39 @@
 <body class="auth-page catalogue-page management-page">
 <?php require __DIR__ . '/../../partials/navigation.php'; ?>
 <main class="catalogue-container">
+    <?php require __DIR__ . '/../../partials/breadcrumbs.php'; ?>
     <header class="management-heading">
         <div><h1 class="catalogue-title">Gestion des jeux</h1><p>Ajoutez, modifiez et gérez le catalogue.</p></div>
         <a class="btn btn-primary" href="/gestion/jeux/nouveau">+ Ajouter un jeu</a>
     </header>
     <?php if ($notice): ?><div class="alert alert-success" role="status"><?= ProductPresentation::echapperHtml($notice) ?></div><?php endif; ?>
 
-    <form class="management-panel management-filters" method="get" action="/gestion/jeux">
-        <label class="visually-hidden" for="gameSearch">Nom du jeu</label>
-        <input class="form-control" id="gameSearch" type="search" name="q" maxlength="100" placeholder="Nom du jeu" value="<?= ProductPresentation::echapperHtml($search) ?>">
-        <label class="visually-hidden" for="gameCategory">Catégorie</label>
-        <select class="form-select" id="gameCategory" name="category">
-            <option value="">Toutes les catégories</option>
-            <?php foreach ($categories as $category): ?>
-                <option value="<?= (int)$category['id_category'] ?>"<?= (int)$categoryId === (int)$category['id_category'] ? ' selected' : '' ?>><?= ProductPresentation::echapperHtml($category['nom_category']) ?></option>
-            <?php endforeach; ?>
-        </select>
-        <label class="visually-hidden" for="gamePlatform">Plateforme</label>
-        <select class="form-select" id="gamePlatform" name="platform">
-            <option value="">Toutes les plateformes</option>
-            <?php foreach ($platforms as $platform): ?>
-                <option value="<?= (int)$platform['id_platforme'] ?>"<?= (int)$platformId === (int)$platform['id_platforme'] ? ' selected' : '' ?>><?= ProductPresentation::echapperHtml($platform['nom_platforme']) ?></option>
-            <?php endforeach; ?>
-        </select>
-        <button class="btn btn-outline-secondary" type="submit">Rechercher</button>
-        <?php if ($search !== '' || $categoryId || $platformId): ?><a class="btn btn-outline-secondary" href="/gestion/jeux">Effacer</a><?php endif; ?>
+    <form class="management-panel management-filters" method="get" data-auto-filters action="/gestion/jeux">
+        <div class="management-field">
+            <label class="form-label" for="gameSearch">Nom du jeu</label>
+            <?php $searchId = 'gameSearch'; require __DIR__ . '/../../partials/search-input.php'; ?>
+        </div>
+        <div class="management-field">
+            <label class="form-label" for="gameCategory">Catégorie</label>
+            <select class="form-select" id="gameCategory" name="category">
+                <option value="">Toutes les catégories</option>
+                <?php foreach ($categories as $category): ?>
+                    <option value="<?= (int)$category['id_category'] ?>"<?= (int)$categoryId === (int)$category['id_category'] ? ' selected' : '' ?>><?= ProductPresentation::echapperHtml($category['nom_category']) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="management-field">
+            <label class="form-label" for="gamePlatform">Plateforme</label>
+            <select class="form-select" id="gamePlatform" name="platform">
+                <option value="">Toutes les plateformes</option>
+                <?php foreach ($platforms as $platform): ?>
+                    <option value="<?= (int)$platform['id_platforme'] ?>"<?= (int)$platformId === (int)$platform['id_platforme'] ? ' selected' : '' ?>><?= ProductPresentation::echapperHtml($platform['nom_platforme']) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="management-filter-actions">
+            <?php if ($search !== '' || $categoryId || $platformId): ?><a class="btn btn-outline-secondary" href="/gestion/jeux">Effacer</a><?php endif; ?>
+        </div>
     </form>
 
     <section class="management-panel" aria-label="Liste des jeux">
@@ -53,10 +61,7 @@
                                 <div class="management-actions">
                                     <a class="btn btn-outline-secondary btn-sm" href="/gestion/jeux/<?= (int)$product['id_product'] ?>/modifier">Modifier</a>
                                     <?php if ($isAdmin): ?>
-                                        <form method="post" action="/gestion/jeux/<?= (int)$product['id_product'] ?>/supprimer" onsubmit="return confirm('Supprimer définitivement ce jeu ? Cette action est irréversible.')">
-                                            <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
-                                            <button class="btn btn-outline-danger btn-sm" type="submit">Supprimer</button>
-                                        </form>
+                                        <button class="btn btn-outline-danger btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#deleteAction" data-delete-url="/gestion/jeux/<?= (int)$product['id_product'] ?>/supprimer" data-delete-name="<?= ProductPresentation::echapperHtml($product['nom_product']) ?>">Supprimer</button>
                                     <?php endif; ?>
                                 </div>
                             </td>
@@ -81,5 +86,6 @@
         <?php endif; ?>
     </section>
 </main>
+<?php if ($isAdmin) require __DIR__ . '/../../partials/delete-confirmation.php'; ?>
 </body>
 </html>
