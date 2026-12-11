@@ -108,11 +108,12 @@ La vue est rendue dans le layout, puis la reponse HTML est donne au navigateur.
 | Ajouter ou modifier un client | Non | Non | Oui | Oui |
 | Supprimer logiquement un client avec confirmation | Non | Non | Oui | Oui |
 | Ajouter ou modifier un jeu | Non | Non | Oui | Oui |
-| Supprimer logiquement un jeu avec confirmation | Non | Non | Non | Oui |
+| Supprimer logiquement un jeu avec confirmation | Non | Non | Oui | Oui |
 | Ajouter ou modifier une catégorie | Non | Non | Oui | Oui |
-| Supprimer logiquement une catégorie sans jeux actifs | Non | Non | Non | Oui |
+| Supprimer logiquement une catégorie sans jeux actifs | Non | Non | Oui | Oui |
 | Modifier une plateforme | Non | Non | Oui | Oui |
-| Ajouter ou supprimer une plateforme (non développé) | Non | Non | Non | Non |
+| Supprimer logiquement une plateforme sans jeux actifs | Non | Non | Oui | Oui |
+| Ajouter une plateforme (non développé) | Non | Non | Non | Non |
 | Consulter le tableau de bord et le journal des actions | Non | Non | Oui | Oui |
 | Voir les 3 dernières commandes et les 4 dernières activités sur son profil | Non | Non | Oui | Oui |
 | Gérer les comptes d'autres utilisateurs (non développé) | Non | Non | Non | Non |

@@ -1,6 +1,5 @@
 <?php
 $title = $title ?? 'Gestion des catégories';
-$isAdmin = ($_SESSION['user']['role'] ?? null) === 'Admin';
 ?>
 <!DOCTYPE html>
 <html lang="fr" data-bs-theme="dark">
@@ -42,9 +41,7 @@ $isAdmin = ($_SESSION['user']['role'] ?? null) === 'Admin';
                             <td>
                                 <div class="management-actions">
                                     <a class="btn btn-outline-secondary btn-sm" href="/gestion/categories/<?= (int)$category['id_category'] ?>/modifier">Modifier</a>
-                                    <?php if ($isAdmin): ?>
                                         <button class="btn btn-outline-danger btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#deleteAction" data-delete-url="/gestion/categories/<?= (int)$category['id_category'] ?>/supprimer" data-delete-name="<?= ProductPresentation::echapperHtml($category['nom_category']) ?>"<?= (int)$category['games_count'] > 0 ? ' disabled title="Cette catégorie contient des jeux."' : '' ?>>Supprimer</button>
-                                    <?php endif; ?>
                                 </div>
                             </td>
                         </tr>
@@ -57,6 +54,6 @@ $isAdmin = ($_SESSION['user']['role'] ?? null) === 'Admin';
         <?php endif; ?>
     </section>
 </main>
-<?php if ($isAdmin) require __DIR__ . '/../../partials/delete-confirmation.php'; ?>
+<?php require __DIR__ . '/../../partials/delete-confirmation.php'; ?>
 </body>
 </html>

@@ -40,7 +40,10 @@ CREATE TABLE category(
 CREATE TABLE platforme(
   id_platforme INTEGER PRIMARY KEY AUTOINCREMENT,
   nom_platforme TEXT NOT NULL,
-  img TEXT
+  img TEXT,
+  deleted_at TEXT,
+  id_statut INTEGER NOT NULL DEFAULT 1 REFERENCES statut(id_statut)
+    CHECK ((id_statut = 1 AND deleted_at IS NULL) OR (id_statut = 2 AND deleted_at IS NOT NULL))
 );
 
 CREATE TABLE product(

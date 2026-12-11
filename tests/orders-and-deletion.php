@@ -32,8 +32,11 @@ try {
     $customers = new CustomerRepository($db);
     $orders = new OrderRepository($db);
     $category = $products->saveCategory(null, 'Catégorie temporaire', 2);
-    $game = $products->saveProduct(null, 'Jeu temporaire', $category, '/images/cover/test.jpg', 'Description', 100000, 1, 2);
+    $db->exec("INSERT INTO platforme(nom_platforme,img) VALUES('Plateforme temporaire','/images/platformes/test.jpg')");
+    $platform = (int)$db->lastInsertId();
+    $game = $products->saveProduct(null, 'Jeu temporaire', $category, '/images/cover/test.jpg', 'Description', 100000, $platform, 2);
     $auditBefore = (int)$db->query('SELECT COUNT(*) FROM auditlog')->fetchColumn();
+    refused(fn() => $products->deletePlatform($platform, 2), 'plateforme contenant des jeux actifs protégée');
     verify($auditBefore === 2, 'actions de gestion du magasin présentes dans le journal');
     $id = $orders->createFromCart($buyer, [$game => 2])['id'];
     verify((int)$db->query('SELECT COUNT(*) FROM auditlog')->fetchColumn() === $auditBefore, 'création de commande absente du journal d’audit');
@@ -64,6 +67,16 @@ try {
     $orders->modifier($pending, 1, [$game => 0, 1 => 1], 'modifier');
     $orders->modifier($pending, 1, [], 'payer');
     verify(count($orders->find($pending, 1)['lines']) === 1, 'jeu indisponible retiré avant paiement');
+    $platformCount = (int)$db->query('SELECT COUNT(*) FROM platforme')->fetchColumn();
+    $products->deletePlatform($platform, 2, 'Plateforme retirée');
+    $platformRow = $db->query('SELECT id_statut, deleted_at, img FROM platforme WHERE id_platforme=' . $platform)->fetch();
+    verify($platformRow && $platformRow['id_statut'] === 2 && $platformRow['deleted_at']
+        && $platformRow['img'] === '/images/platformes/test.jpg'
+        && (int)$db->query('SELECT COUNT(*) FROM platforme')->fetchColumn() === $platformCount, 'plateforme et image conservées avec date et statut Supprimé');
+    verify(!$products->findPlatform($platform)
+        && !in_array($platform, array_column($products->platforms(), 'id_platforme'))
+        && !in_array($platform, array_column($products->managementPlatforms(), 'id_platforme')), 'plateforme supprimée masquée dans les listes et choix');
+    refused(fn() => $products->deletePlatform($platform, 2), 'deuxième suppression de plateforme refusée');
     $categoryCount = (int)$db->query('SELECT COUNT(*) FROM category')->fetchColumn();
     $products->deleteCategory($category, 2, 'Catégorie retirée');
     $categoryRow = $db->query('SELECT id_statut, deleted_at FROM category WHERE id_category=' . $category)->fetch();
@@ -106,7 +119,7 @@ try {
     $db->exec('DROP TRIGGER reject_audit');
     try { $db->exec('UPDATE product SET id_statut=2 WHERE id_product=2'); throw new RuntimeException('Statut incohérent accepté'); } catch (PDOException $e) {}
     verify((bool)$products->find(2), 'statut supprimé impossible sans date de suppression');
-    foreach (['product', 'category', 'customer'] as $table) {
+    foreach (['product', 'category', 'platforme', 'customer'] as $table) {
         $foreignKeys = $db->query('PRAGMA foreign_key_list(' . $table . ')')->fetchAll();
         verify((bool)array_filter($foreignKeys, fn($key) => $key['from'] === 'id_statut' && $key['table'] === 'statut'), 'statut en clé étrangère pour ' . $table);
     }

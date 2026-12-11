@@ -5,7 +5,7 @@
     modal.addEventListener('show.bs.modal', event => {
         const source = event.relatedTarget;
         const path = source?.dataset.deleteUrl;
-        if (!path || !/^\/(?:customers\/\d+\/delete|gestion\/(?:jeux|categories)\/\d+\/supprimer)$/.test(path)) {
+        if (!path || !/^\/(?:customers\/\d+\/delete|gestion\/(?:jeux|categories|platformes)\/\d+\/supprimer)$/.test(path)) {
             event.preventDefault(); return;
         }
         form.reset();
