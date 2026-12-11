@@ -1,3 +1,5 @@
+INSERT INTO statut(id_statut, libelle) VALUES (1, 'Actif'), (2, 'Supprimé');
+
 INSERT INTO roles(libelle) VALUES ('Utilisateur'),('Gestionnaire'),('Admin');
 
 INSERT INTO statut_commande(id_statut, libelle) VALUES (1, 'En attente'), (2, 'Payée'), (3, 'Annulée');

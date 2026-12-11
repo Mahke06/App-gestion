@@ -154,11 +154,14 @@ class ProductController {
         }
         try {
             $product = self::repository()->find($id);
+            $unavailable = !$product;
+            $viewerId = filter_var($_SESSION['user']['id_user'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if (!$product && $viewerId) $product = self::repository()->findPurchased($id, $viewerId);
             if (!$product) {
                 self::error(404, 'Jeu introuvable', 'Ce jeu ne figure pas dans le catalogue.');
                 return;
             }
-            Flight::render('product', compact('product'));
+            Flight::render('product', compact('product', 'unavailable'));
         } catch (PDOException $e) {
             error_log($e->getMessage());
             self::error(503, 'Jeu indisponible', 'Réessayez dans quelques instants.');

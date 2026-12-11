@@ -6,16 +6,16 @@ class CustomerRepository {
         return $this->pdo->query('SELECT id_user, nom_user, email FROM user ORDER BY nom_user')->fetchAll();
     }
     public function listing($page) {
-        $total = (int)$this->pdo->query('SELECT COUNT(*) FROM customer')->fetchColumn();
+        $total = (int)$this->pdo->query('SELECT COUNT(*) FROM customer WHERE id_statut=1 AND deleted_at IS NULL')->fetchColumn();
         $pages = max(1, (int)ceil($total / 25));
         $page = min(max(1, $page), $pages);
-        $query = $this->pdo->prepare('SELECT c.*, u.email, (SELECT COUNT(*) FROM orders o WHERE o.id_customer=c.id_customer) AS orders_count FROM customer c JOIN user u ON u.id_user=c.id_user ORDER BY c.id_customer DESC LIMIT 25 OFFSET ?');
+        $query = $this->pdo->prepare('SELECT c.*, u.email, (SELECT COUNT(*) FROM orders o WHERE o.id_customer=c.id_customer) AS orders_count FROM customer c JOIN user u ON u.id_user=c.id_user WHERE c.id_statut=1 AND c.deleted_at IS NULL ORDER BY c.id_customer DESC LIMIT 25 OFFSET ?');
         $query->bindValue(1, ($page - 1) * 25, PDO::PARAM_INT);
         $query->execute();
         return ['customers' => $query->fetchAll(), 'total' => $total, 'page' => $page, 'pages' => $pages];
     }
     public function find($id) {
-        $query = $this->pdo->prepare('SELECT c.*, (SELECT COUNT(*) FROM orders o WHERE o.id_customer=c.id_customer) AS orders_count FROM customer c WHERE c.id_customer=?');
+        $query = $this->pdo->prepare('SELECT c.*, (SELECT COUNT(*) FROM orders o WHERE o.id_customer=c.id_customer) AS orders_count FROM customer c WHERE c.id_customer=? AND c.id_statut=1 AND c.deleted_at IS NULL');
         $query->execute([$id]);
         return $query->fetch();
     }
@@ -24,18 +24,19 @@ class CustomerRepository {
         $customer = $this->pdo->prepare('SELECT c.*, u.nom_user, u.email,
                 (SELECT COUNT(*) FROM orders o WHERE o.id_customer = c.id_customer) AS orders_count
             FROM customer c JOIN user u ON u.id_user = c.id_user
-            WHERE c.id_customer = ?');
+            WHERE c.id_customer = ? AND c.id_statut=1 AND c.deleted_at IS NULL');
         $customer->execute([$id]);
         $row = $customer->fetch();
         if (!$row) return null;
 
         $orders = $this->pdo->prepare('SELECT o.id_order,
                 COALESCE(SUM(ol.qte), 0) AS articles,
-                COALESCE(SUM(ol.qte * ol.prix_unitaire), 0) AS total
+                CASE WHEN s.libelle=\'Annulée\' THEN 0 ELSE COALESCE(SUM(ol.qte * ol.prix_unitaire), 0) END AS total
             FROM orders o
+            JOIN statut_commande s ON s.id_statut=o.id_statut
             LEFT JOIN orderline ol ON ol.id_order = o.id_order
             WHERE o.id_customer = ?
-            GROUP BY o.id_order
+            GROUP BY o.id_order, s.libelle
             ORDER BY o.id_order DESC
             LIMIT 10');
         $orders->execute([$id]);
@@ -65,9 +66,9 @@ class CustomerRepository {
         return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $actorId, $comment) {
             $customer = $this->find($id);
             if (!$customer) throw new DomainException('Ce client n’existe plus.');
-            $query = $this->pdo->prepare('DELETE FROM customer WHERE id_customer=? AND NOT EXISTS(SELECT 1 FROM orders WHERE id_customer=?)');
-            $query->execute([$id, $id]);
-            if (!$query->rowCount()) throw new DomainException('Ce client ne peut pas être supprimé : il possède des commandes ou n’existe plus.');
+            $query = $this->pdo->prepare('UPDATE customer SET deleted_at=CURRENT_TIMESTAMP, id_statut=2 WHERE id_customer=? AND id_statut=1 AND deleted_at IS NULL');
+            $query->execute([$id]);
+            if (!$query->rowCount()) throw new DomainException('Ce client est déjà supprimé ou n’existe plus.');
             $audit->enregistrer(AuditLog::suppression($actorId, 'le client « ' . $customer['nom_customer'] . ' » (#' . $id . ')', $comment));
         });
     }

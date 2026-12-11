@@ -113,6 +113,7 @@
                     const link = element('a', line.name, 'order-item-name');
                     link.href = `/product/${Number(line.product_id)}`;
                     info.append(link, element('span', line.platform, 'order-item-platform'));
+                    if (line.available === false) info.append(element('span', 'Indisponible à la vente', 'order-item-price'));
                     info.append(element('span', `${line.quantity} × ${line.unit_price}`, 'order-item-price'));
                     item.append(info, element('strong', line.total, 'order-item-total'));
                     list.append(item);

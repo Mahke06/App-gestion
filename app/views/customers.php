@@ -18,7 +18,7 @@
                 <td><div class="customer-actions">
                     <a class="btn btn-outline-secondary" href="/customers/<?= (int)$customer['id_customer'] ?>">Détail</a>
                     <a class="btn btn-outline-secondary" href="/customers/<?= (int)$customer['id_customer'] ?>/edit">Modifier</a>
-                    <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteAction" data-delete-url="/customers/<?= (int)$customer['id_customer'] ?>/delete" data-delete-name="<?= ProductPresentation::echapperHtml($customer['nom_customer']) ?>"<?= $customer['orders_count'] ? ' disabled title="Ce client possède des commandes."' : '' ?>>Supprimer</button>
+                    <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteAction" data-delete-url="/customers/<?= (int)$customer['id_customer'] ?>/delete" data-delete-name="<?= ProductPresentation::echapperHtml($customer['nom_customer']) ?>">Supprimer</button>
                 </div></td>
             </tr><?php endforeach; ?></tbody>
         </table></div>

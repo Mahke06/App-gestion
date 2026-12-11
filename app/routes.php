@@ -22,8 +22,8 @@ $member = new AuthMiddleware();
 $staff = new AuthMiddleware(['Gestionnaire', 'Admin']);
 $admin = new AuthMiddleware(['Admin']);
 $orderDetails = new AuthMiddleware(['Utilisateur', 'Gestionnaire', 'Admin'], true);
-$buyer = new AuthMiddleware(['Utilisateur'], false, '/login?next=cart');
-$checkout = new AuthMiddleware(['Utilisateur'], true, '/login?next=cart');
+$buyer = new AuthMiddleware(['Utilisateur']);
+$checkout = new AuthMiddleware(['Utilisateur'], true);
 
 // Routes publiques : catalogue et authentification.
 Flight::route('GET /', ['ProductController', 'home']);
@@ -58,7 +58,6 @@ Flight::route('GET /login', ['AuthController', 'showLogin']);
 Flight::route('POST /login', ['AuthController', 'postLogin']);
 
 // Le panier et ses actions sont réservés au rôle Utilisateur.
-Flight::route('GET /cart', ['CartController', 'index'])->addMiddleware($buyer);
 Flight::route('GET /cart/panel', ['CartController', 'panel'])->addMiddleware($buyer);
 Flight::route('POST /cart/add', ['CartController', 'add'])->addMiddleware($buyer);
 Flight::route('POST /cart/update', ['CartController', 'update'])->addMiddleware($buyer);
@@ -72,12 +71,12 @@ Flight::route('GET /bibliotheque', ['AuthController', 'bibliotheque'])->addMiddl
 Flight::route('POST /logout', ['AuthController', 'logout'])->addMiddleware($member);
 Flight::route('GET /orders', ['OrderController', 'index'])->addMiddleware($member);
 Flight::route('GET /orders/@id/details', ['OrderController', 'details'])->addMiddleware($orderDetails);
-Flight::route('GET /cart/confirmation', ['CartController', 'confirmation'])->addMiddleware($buyer);
 Flight::route('GET /orders/@id/edit', ['OrderController', 'edit'])->addMiddleware($member);
 Flight::route('POST /orders/@id/edit', ['OrderController', 'update'])->addMiddleware($member);
 Flight::route('POST /orders/@id/cancel', ['OrderController', 'cancel'])->addMiddleware($member);
 Flight::route('POST /orders/@id/pay', ['OrderController', 'pay'])->addMiddleware($checkout);
-Flight::route('POST /cart/checkout', ['CartController', 'finaliserCommande'])->addMiddleware($buyer);
+Flight::route('POST /orders', ['CartController', 'finaliserCommande'])->addMiddleware($buyer);
+Flight::route('GET /orders/@id', ['OrderController', 'show'])->addMiddleware($member);
 
 // Gestion des clients : gestionnaire et administrateur, sur chaque route GET et POST.
 Flight::route('GET /customers', ['CustomerController', 'index'])->addMiddleware($staff);

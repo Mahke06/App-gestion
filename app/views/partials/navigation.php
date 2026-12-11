@@ -50,10 +50,10 @@ $navEscape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, '
 </aside>
 
 <?php if ($canUseCart): ?>
-    <a class="btn cart-floating" href="/cart" data-bs-toggle="offcanvas" data-bs-target="#cartDrawer" aria-controls="cartDrawer" aria-label="Ouvrir le panier : <?= (int)array_sum($_SESSION['cart'] ?? []) ?> article(s)">
+    <button class="btn cart-floating" type="button" data-bs-toggle="offcanvas" data-bs-target="#cartDrawer" aria-controls="cartDrawer" aria-label="Ouvrir le panier : <?= (int)array_sum($_SESSION['cart'] ?? []) ?> article(s)">
         <img src="/images/icons/shopping-cart.png" width="28" height="28" alt="">
         <span class="cart-floating-count" data-cart-count><?= (int)array_sum($_SESSION['cart'] ?? []) ?></span>
-    </a>
+    </button>
     <div class="offcanvas offcanvas-end cart-drawer" tabindex="-1" id="cartDrawer" aria-labelledby="cartDrawerTitle">
         <div class="offcanvas-header">
             <h2 class="offcanvas-title" id="cartDrawerTitle">Mon panier</h2>

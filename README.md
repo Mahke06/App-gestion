@@ -36,15 +36,17 @@ Les descriptions sont stockées en texte brut et échappées à l’affichage.
 Le titre « Présentation » est défini dans la vue produit.
 Les images restent facultatives ; aucune commande ni paiement n’est créé depuis ces pages.
 
-Le panier `/cart` est conservé en session et reste disponible après la connexion.
-La page `/cart/confirmation` permet de confirmer le panier. Cette confirmation
-crée une commande en attente et ses lignes en une transaction, conserve les prix
-unitaires et vide le panier après réussite. Elle ouvre la commande dans `/orders`.
+Le panier est conservé en session dans une fenêtre flottante. « Valider mon
+panier » envoie `POST /orders`, enregistre immédiatement une commande En attente
+avec ses lignes et leurs prix unitaires, puis vide le panier. La page
+`/orders/{id}` affiche cette commande déjà enregistrée, avec Modifier, Annuler
+et Payer. Les anciennes pages `/cart` et `/cart/confirmation` ont été retirées.
 Les tentatives répétées avec le même jeton renvoient la même commande.
-Une commande en attente peut être modifiée, annulée ou payée. L’annulation et
-le paiement demandent confirmation. Le paiement affiche une animation, puis
-passe la commande au statut Payée, sans débit bancaire. Seuls les jeux des
-commandes payées apparaissent dans la bibliothèque.
+L’annulation et le paiement demandent confirmation dans une fenêtre du site.
+Le paiement affiche une animation, puis passe la commande au statut Payée, sans
+débit bancaire. Une commande annulée a un total de 0 Ar ; les quantités et prix
+d’origine restent conservés dans ses lignes. Seuls les jeux des commandes
+payées rejoignent la bibliothèque.
 
 Les routes privées utilisent `app/middlewares/AuthMiddleware.php` : profil,
 bibliothèque et commandes pour les comptes connectés ; panier, confirmation et
@@ -66,3 +68,19 @@ jeux et catégories proposent un champ commentaire avant confirmation. Les
 créations et modifications de gestion, les changements de compte et les actions
 sur les commandes y sont aussi enregistrés. Les paiements sont exclus du journal.
 L’action et son entrée dans le journal sont enregistrées dans la même transaction.
+
+Les suppressions de `product`, `category` et `customer` sont logiques : la ligne
+reste en base avec `deleted_at` en UTC et `id_statut=2` (Supprimé), lié à la table
+`statut`. Les lignes actives ont `id_statut=1` (Actif) et `deleted_at` vide. Le
+schéma impose la cohérence des deux colonnes. Ces statuts sont distincts de
+`statut_commande`, qui décrit le paiement et l’annulation des commandes.
+Les éléments supprimés disparaissent des listes actives et du panier. Les
+commandes, les prix enregistrés et les images sont conservés. Les propriétaires
+peuvent encore consulter les jeux déjà achetés. Les jeux actifs d’une catégorie
+doivent être réaffectés avant sa suppression. La corbeille sera gérée plus tard.
+
+Vérification des commandes et suppressions, sans toucher à la base de travail :
+
+```bash
+php tests/orders-and-deletion.php
+```

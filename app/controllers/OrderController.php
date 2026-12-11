@@ -14,6 +14,31 @@ class OrderController {
         }
     }
 
+    public static function show($id) {
+        try {
+            $id = OutilsCrud::entierPositif($id);
+            $order = $id ? (new OrderRepository(Flight::db()))->find($id, self::ownerScope()) : false;
+            if (!$order) { OutilsCrud::afficherErreur(404, 'Commande introuvable', 'Cette commande est indisponible.'); return; }
+            $total = $order['total'];
+            $lines = [];
+            foreach ($order['lines'] as $line) {
+                $line['quantity'] = (int)$line['qte'];
+                $line['prix'] = $line['prix_unitaire'];
+                $line['subtotal'] = $line['quantity'] * (float)$line['prix_unitaire'];
+                $lines[] = $line;
+            }
+            Flight::render('order-confirmation', [
+                'order' => $order, 'lines' => $lines, 'total' => $total,
+                'reference' => 'CMD-' . str_pad((string)$id, 5, '0', STR_PAD_LEFT),
+                'canPay' => Flight::get('auth.user')['role'] === 'Utilisateur',
+                'notice' => OutilsCrud::recupererNotification('order_notice'),
+            ]);
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            OutilsCrud::afficherErreur(503, 'Commande indisponible', 'Réessayez dans quelques instants.');
+        }
+    }
+
     private static function ownerScope() {
         $user = Flight::get('auth.user');
         return in_array($user['role'], ['Gestionnaire', 'Admin'], true) ? null : (int)$user['id_user'];
@@ -21,7 +46,8 @@ class OrderController {
 
     public static function edit($id) {
         try {
-            $order = (new OrderRepository(Flight::db()))->find((int)$id, self::ownerScope());
+            $id = OutilsCrud::entierPositif($id);
+            $order = $id ? (new OrderRepository(Flight::db()))->find($id, self::ownerScope()) : false;
             if (!$order) { OutilsCrud::afficherErreur(404, 'Commande introuvable', 'Cette commande est indisponible.'); return; }
             if ($order['statut'] !== 'En attente') { OutilsCrud::afficherErreur(409, 'Modification impossible', 'Cette commande ne peut plus être modifiée.'); return; }
             Flight::render('order-edit', ['order' => $order]);
@@ -41,6 +67,8 @@ class OrderController {
             if ($json) Flight::json(['success' => false, 'error' => $message], $status);
             else OutilsCrud::afficherErreur($status, 'Action impossible', $message);
         };
+        $id = OutilsCrud::entierPositif($id);
+        if (!$id) { $fail('Commande introuvable.', 404); return; }
         $input = Flight::request()->data->getData();
         $token = $input['csrf_token'] ?? null;
         if (!is_string($token) || !hash_equals($_SESSION['csrf_token'], $token)) {
@@ -63,7 +91,7 @@ class OrderController {
                     'total' => ProductPresentation::formaterPrix($result['total'])]);
             } else {
                 $_SESSION['order_notice'] = $action === 'annuler' ? 'Commande annulée.' : 'Commande modifiée.';
-                Flight::redirect('/orders?order=' . (int)$id, 303);
+                Flight::redirect('/orders/' . (int)$id, 303);
             }
         } catch (DomainException $e) { $fail($e->getMessage(), 409);
         } catch (PDOException $e) {
@@ -83,16 +111,16 @@ class OrderController {
                 Flight::json(['error' => 'Commande introuvable.'], 404);
                 return;
             }
-            $total = 0;
+            $total = $order['total'];
             $lines = [];
             foreach ($order['lines'] as $line) {
                 $amount = (int)$line['qte'] * (float)$line['prix_unitaire'];
-                $total += $amount;
                 $lines[] = [
                     'product_id' => (int)$line['id_product'],
                     'name' => $line['nom_product'],
                     'platform' => $line['nom_platforme'],
                     'quantity' => (int)$line['qte'],
+                    'available' => (bool)$line['disponible'],
                     'unit_price' => ProductPresentation::formaterPrix($line['prix_unitaire']),
                     'total' => ProductPresentation::formaterPrix($amount),
                 ];

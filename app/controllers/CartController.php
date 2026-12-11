@@ -6,7 +6,7 @@ class CartController {
 
     private static function changed() {
         if (self::ajax()) Flight::json(['success' => true, 'count' => array_sum($_SESSION['cart'] ?? [])]);
-        else Flight::redirect('/cart', 303);
+        else Flight::redirect('/games#cartDrawer', 303);
     }
 
     private static function token() {
@@ -39,19 +39,15 @@ class CartController {
         return compact('lines', 'total', 'missing');
     }
 
-    public static function index() { self::afficherCart(false); }
-
-    public static function panel() { self::afficherCart(true); }
-
-    private static function afficherCart($panel) {
+    public static function panel() {
         Flight::response()->header('Cache-Control', 'no-store');
         try {
             $snapshot = self::instantanePanier();
             foreach ($snapshot['missing'] as $id) unset($_SESSION['cart'][$id]);
             if ($snapshot['missing']) unset($_SESSION['checkout_token']);
             $_SESSION['checkout_token'] ??= bin2hex(random_bytes(32));
-            Flight::render($panel ? 'partials/cart-content' : 'cart', array_merge($snapshot, [
-                'cartContext' => (Flight::request()->query->context === 'page') ? 'page' : 'drawer',
+            Flight::render('partials/cart-content', array_merge($snapshot, [
+                'cartContext' => 'drawer',
                 'error' => $_SESSION['cart_error'] ?? '',
                 'checkoutToken' => $_SESSION['checkout_token'],
             ]));
@@ -84,7 +80,7 @@ class CartController {
             if (self::ajax()) Flight::json(['success' => false, 'error' => 'Le jeu ne peut pas être ajouté pour le moment.'], 503);
             else {
                 $_SESSION['cart_error'] = 'Le jeu ne peut pas être ajouté pour le moment.';
-                Flight::redirect('/cart', 303);
+                Flight::redirect('/games#cartDrawer', 303);
             }
         }
     }
@@ -112,19 +108,6 @@ class CartController {
         if ($id) unset($_SESSION['cart'][$id]);
         unset($_SESSION['checkout_token']);
         self::changed();
-    }
-
-    public static function confirmation() {
-        Flight::response()->header('Cache-Control', 'no-store');
-        try {
-            $snapshot = self::instantanePanier();
-            if (!$snapshot['lines'] || $snapshot['missing']) { Flight::redirect('/cart', 303); return; }
-            $_SESSION['checkout_token'] ??= bin2hex(random_bytes(32));
-            Flight::render('order-confirmation', array_merge($snapshot, ['checkoutToken' => $_SESSION['checkout_token']]));
-        } catch (PDOException $e) {
-            error_log($e->getMessage());
-            OutilsCrud::afficherErreur(503, 'Commande indisponible', 'Réessayez dans quelques instants.');
-        }
     }
 
     public static function finaliserCommande() {
@@ -158,13 +141,12 @@ class CartController {
                 'order_id' => $order['id'],
                 'reference' => 'CMD-' . str_pad((string)$order['id'], 5, '0', STR_PAD_LEFT),
                 'total' => ProductPresentation::formaterPrix($order['total']),
-                'url' => '/orders?order=' . $order['id'],
+                'url' => '/orders/' . $order['id'],
             ];
             $_SESSION['cart'] = [];
             unset($_SESSION['checkout_token']);
             $_SESSION['checkout_results'][$token] = ['user_id' => (int)$userId, 'response' => $response];
             $_SESSION['checkout_results'] = array_slice($_SESSION['checkout_results'], -5, null, true);
-            $_SESSION['order_notice'] = 'Commande enregistrée. En attente de paiement.';
             Flight::redirect($response['url'], 303);
         } catch (DomainException $e) {
             OutilsCrud::afficherErreur(409, 'Commande non confirmée', $e->getMessage());

@@ -18,7 +18,7 @@ class OrderRepository {
             foreach ($cart as $quantity) {
                 if (!is_int($quantity) || $quantity < 1 || $quantity > 99) throw new DomainException('Quantité invalide. Actualisez votre panier.');
             }
-            $query = $this->pdo->prepare('SELECT id_customer FROM customer WHERE id_user = ? ORDER BY id_customer LIMIT 1');
+            $query = $this->pdo->prepare('SELECT id_customer FROM customer WHERE id_user = ? AND id_statut=1 AND deleted_at IS NULL ORDER BY id_customer LIMIT 1');
             $query->execute([$user['id_user']]);
             $customer = $query->fetchColumn();
             if ($customer === false) {
@@ -66,6 +66,11 @@ class OrderRepository {
                     $kept += $q;
                 }
                 if (!$kept) throw new DomainException('Gardez au moins un article ou annulez la commande.');
+                foreach ($order['lines'] as $line) {
+                    if (!$line['disponible'] && (int)$quantities[$line['id_product']] > 0) {
+                        throw new DomainException('Retirez le jeu indisponible « ' . $line['nom_product'] . ' » ou annulez la commande.');
+                    }
+                }
                 foreach ($quantities as $productId => $quantity) {
                     // Le prix enregistré reste inchangé, même si le catalogue évolue.
                     $sql = (int)$quantity === 0 ? 'DELETE FROM orderline WHERE id_order=? AND id_product=?'
@@ -75,6 +80,9 @@ class OrderRepository {
                 }
             } else {
                 if (!in_array($action, ['payer', 'annuler'], true)) throw new DomainException('Action inconnue.');
+                if ($action === 'payer' && (!$order['lines'] || array_filter($order['lines'], fn($line) => !$line['disponible']))) {
+                    throw new DomainException('Un jeu de cette commande est indisponible. Modifiez ou annulez la commande.');
+                }
                 $status = $action === 'payer' ? 'Payée' : 'Annulée';
                 $query = $this->pdo->prepare('UPDATE orders SET id_statut=(SELECT id_statut FROM statut_commande WHERE libelle=?) WHERE id_order=? AND id_statut=?');
                 $query->execute([$status, $id, $order['id_statut']]);
@@ -91,7 +99,8 @@ class OrderRepository {
             } elseif ($action === 'annuler') {
                 (new AuditLogRepository($this->pdo))->enregistrer(new AuditLog($actorId, 'A annulé la commande #' . $id));
             }
-            $total = array_sum(array_map(fn($line) => $line['qte'] * $line['prix_unitaire'], $order['lines']));
+            $updated = $this->find($id, $userId);
+            $total = $updated['total'];
             $this->pdo->commit();
             return ['id' => (int)$id, 'total' => $total];
         } catch (Throwable $e) {
@@ -110,7 +119,7 @@ class OrderRepository {
         $page = min(max(1, $page), $pages);
         $query = $this->pdo->prepare('SELECT o.id_order, o.id_statut, o.created_at, s.libelle AS statut, c.nom_customer,
                 COALESCE(SUM(ol.qte), 0) AS articles,
-                COALESCE(SUM(ol.qte * ol.prix_unitaire), 0) AS total
+                CASE WHEN s.libelle=\'Annulée\' THEN 0 ELSE COALESCE(SUM(ol.qte * ol.prix_unitaire), 0) END AS total
             FROM orders o
             JOIN statut_commande s ON s.id_statut=o.id_statut
             JOIN customer c ON c.id_customer = o.id_customer
@@ -169,13 +178,17 @@ class OrderRepository {
         $query->execute($userId === null ? [$id] : [$id, $userId]);
         $order = $query->fetch();
         if (!$order) return false;
-        $lines = $this->pdo->prepare('SELECT p.id_product, p.nom_product, pl.nom_platforme, ol.qte, ol.prix_unitaire
+        $lines = $this->pdo->prepare('SELECT p.id_product, p.nom_product, p.img, pl.nom_platforme, ol.qte, ol.prix_unitaire,
+                (p.id_statut=1 AND p.deleted_at IS NULL AND cat.id_statut=1 AND cat.deleted_at IS NULL) AS disponible
             FROM orderline ol
             JOIN product p ON p.id_product = ol.id_product
+            JOIN category cat ON cat.id_category=p.id_category
             JOIN platforme pl ON pl.id_platforme = p.id_platforme
             WHERE ol.id_order = ? ORDER BY p.nom_product');
         $lines->execute([$id]);
         $order['lines'] = $lines->fetchAll();
+        $order['total'] = $order['statut'] === 'Annulée' ? 0.0
+            : (float)array_sum(array_map(fn($line) => $line['qte'] * $line['prix_unitaire'], $order['lines']));
         return $order;
     }
 }

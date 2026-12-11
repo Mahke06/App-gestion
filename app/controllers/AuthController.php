@@ -84,9 +84,19 @@ class AuthController {
         $user = Flight::get('auth.user');
         $id = (int)$user['id_user'];
         try {
-            $summary = (new OrderRepository(Flight::db()))->resumeAchatsUtilisateur($id);
+            $isStaff = in_array($user['role'], ['Gestionnaire', 'Admin'], true);
+            if ($isStaff) {
+                $dashboard = new DashboardRepository(Flight::db());
+                $summary = [
+                    'recentOrders' => $dashboard->recentOrders(null, null, 3),
+                    'recentActivity' => $dashboard->recentActivity(null, null, 4),
+                ];
+            } else {
+                $summary = (new OrderRepository(Flight::db()))->resumeAchatsUtilisateur($id);
+            }
             Flight::render('profil/profil', array_merge([
                 'title' => 'Mon profil',
+                'isStaff' => $isStaff,
                 'user' => $user,
                 'notice' => OutilsCrud::recupererNotification('profile_notice'),
                 'profileErrors' => $_SESSION['profile_errors'] ?? [],

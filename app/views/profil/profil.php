@@ -8,7 +8,7 @@
     <h1 class="catalogue-title profile-title">Mon profil</h1>
     <?php if (!empty($notice)): ?><div class="alert alert-success" role="status"><?= ProductPresentation::echapperHtml($notice) ?></div><?php endif; ?>
 
-    <section class="profile-summary" aria-label="Résumé du profil">
+    <section class="profile-summary<?= $isStaff ? ' profile-summary-staff' : '' ?>" aria-label="Résumé du profil">
         <div class="profile-avatar" aria-hidden="true">
             <svg viewBox="0 0 100 100" focusable="false">
                 <circle cx="50" cy="34" r="16"></circle>
@@ -20,11 +20,13 @@
             <p><?= ProductPresentation::echapperHtml($user['email']) ?></p>
             <span class="profile-role"><?= ProductPresentation::echapperHtml($user['role']) ?></span>
         </div>
+        <?php if (!$isStaff): ?>
         <div class="profile-game-count">
             <span class="profile-game-icon" aria-hidden="true">♧</span>
             <strong><?= (int)$nombre_jeux_achetes ?></strong>
             <span>Jeu<?= $nombre_jeux_achetes === 1 ? '' : 'x' ?> acheté<?= $nombre_jeux_achetes === 1 ? '' : 's' ?></span>
         </div>
+        <?php endif; ?>
     </section>
 
     <div class="profile-columns">
@@ -41,6 +43,55 @@
             </div>
         </section>
 
+        <?php if ($isStaff): ?>
+            <?php $formatDate = static fn($date) => (new DateTimeImmutable($date, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Indian/Antananarivo'))->format('d/m/Y H:i'); ?>
+            <section class="profile-panel profile-recent">
+                <div class="profile-panel-heading">
+                    <h2>Commandes récentes</h2>
+                    <a href="/orders">Voir tout</a>
+                </div>
+                <?php if ($recentOrders): ?>
+                    <ul class="profile-purchase-list">
+                        <?php foreach ($recentOrders as $order): ?>
+                            <li>
+                                <a class="profile-order-entry" href="/orders/<?= (int)$order['id_order'] ?>">
+                                    <span class="profile-purchase-info">
+                                        <strong>CMD-<?= str_pad((string)$order['id_order'], 5, '0', STR_PAD_LEFT) ?></strong>
+                                        <span><?= ProductPresentation::echapperHtml($order['nom_customer']) ?> · <?= ProductPresentation::echapperHtml($order['statut']) ?></span>
+                                        <span><?= ProductPresentation::echapperHtml($formatDate($order['date_creation'])) ?></span>
+                                    </span>
+                                    <strong class="profile-order-total"><?= ProductPresentation::formaterPrix($order['total']) ?></strong>
+                                </a>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php else: ?>
+                    <p class="profile-no-purchases">Aucune commande pour le moment.</p>
+                <?php endif; ?>
+            </section>
+            <section class="profile-panel profile-staff-activity">
+                <div class="profile-panel-heading"><h2>Activité récente</h2></div>
+                <?php if ($recentActivity): ?>
+                    <div class="table-responsive">
+                        <table class="table orders-table profile-activity-table">
+                            <thead><tr><th scope="col">Date</th><th scope="col">Action</th><th scope="col">Utilisateur</th><th scope="col">Commentaire</th></tr></thead>
+                            <tbody>
+                                <?php foreach ($recentActivity as $activity): ?>
+                                    <tr>
+                                        <td><?= ProductPresentation::echapperHtml($formatDate($activity['date_creation'])) ?></td>
+                                        <td><?= ProductPresentation::echapperHtml($activity['activite']) ?></td>
+                                        <td><?= ProductPresentation::echapperHtml($activity['nom_user']) ?></td>
+                                        <td><?= ProductPresentation::echapperHtml(mb_strimwidth((string)($activity['commentaire'] ?? '—'), 0, 120, '…')) ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php else: ?>
+                    <p class="profile-no-purchases">Aucune activité pour le moment.</p>
+                <?php endif; ?>
+            </section>
+        <?php else: ?>
         <section class="profile-panel profile-recent">
             <div class="profile-panel-heading">
                 <h2>Achats récents</h2>
@@ -88,6 +139,7 @@
                 <p class="profile-no-purchases">Aucun jeu acheté pour le moment.</p>
             <?php endif; ?>
         </section>
+        <?php endif; ?>
     </div>
 </main>
 <?php require __DIR__ . '/settings-modal.php'; ?>

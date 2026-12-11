@@ -1,3 +1,8 @@
+CREATE TABLE statut(
+  id_statut INTEGER PRIMARY KEY,
+  libelle TEXT NOT NULL UNIQUE
+);
+
 CREATE TABLE roles(
   id_role INTEGER PRIMARY KEY AUTOINCREMENT,
   libelle TEXT NOT NULL
@@ -17,13 +22,19 @@ CREATE TABLE customer(
   id_customer INTEGER PRIMARY KEY AUTOINCREMENT,
   id_user INTEGER NOT NULL,
   nom_customer TEXT NOT NULL,
+  deleted_at TEXT,
+  id_statut INTEGER NOT NULL DEFAULT 1 REFERENCES statut(id_statut)
+    CHECK ((id_statut = 1 AND deleted_at IS NULL) OR (id_statut = 2 AND deleted_at IS NOT NULL)),
   FOREIGN KEY (id_user) REFERENCES user(id_user)
 );
 
 CREATE TABLE category(
   id_category INTEGER PRIMARY KEY AUTOINCREMENT,
   nom_category TEXT NOT NULL,
-  img TEXT
+  img TEXT,
+  deleted_at TEXT,
+  id_statut INTEGER NOT NULL DEFAULT 1 REFERENCES statut(id_statut)
+    CHECK ((id_statut = 1 AND deleted_at IS NULL) OR (id_statut = 2 AND deleted_at IS NOT NULL))
 );
 
 CREATE TABLE platforme(
@@ -40,6 +51,9 @@ CREATE TABLE product(
   description_product TEXT,
   prix REAL NOT NULL CHECK (prix > 0),
   id_platforme INTEGER NOT NULL,
+  deleted_at TEXT,
+  id_statut INTEGER NOT NULL DEFAULT 1 REFERENCES statut(id_statut)
+    CHECK ((id_statut = 1 AND deleted_at IS NULL) OR (id_statut = 2 AND deleted_at IS NOT NULL)),
   FOREIGN KEY (id_category) REFERENCES category(id_category),
   FOREIGN KEY (id_platforme) REFERENCES platforme(id_platforme)
 );

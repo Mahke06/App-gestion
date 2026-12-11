@@ -6,7 +6,6 @@
     $labels = [
         '/games' => 'Jeux', '/produits' => 'Jeux', '/categories' => 'Catégories',
         '/platformes' => 'Plateformes', '/login' => 'Connexion', '/register' => 'Inscription',
-        '/cart' => 'Panier', '/cart/confirmation' => 'Confirmer la commande',
         '/orders' => 'Commandes', '/profil' => 'Profil', '/bibliotheque' => 'Bibliothèque',
         '/dashboard' => 'Tableau de bord', '/customers' => 'Clients',
         '/gestion' => 'Gestion des ressources',
@@ -18,9 +17,10 @@
         $parents['/gestion'] = $labels['/gestion'];
     }
     if (str_starts_with($path, '/product/')) $parents['/games'] = 'Jeux';
-    foreach (['/categories', '/platformes', '/cart', '/orders', '/customers', '/gestion/jeux', '/gestion/categories', '/gestion/platformes'] as $parent) {
+    foreach (['/categories', '/platformes', '/orders', '/customers', '/gestion/jeux', '/gestion/categories', '/gestion/platformes'] as $parent) {
         if (str_starts_with($path, $parent . '/')) $parents[$parent] = $labels[$parent];
     }
+    if (preg_match('#^/orders/(\d+)/edit$#', $path, $match)) $parents['/orders/' . $match[1]] = 'Commande #' . $match[1];
     if ($path === '/bibliotheque') $parents['/profil'] = 'Profil';
     $label = $labels[$path] ?? $currentTitle ?? 'Page';
     ?>

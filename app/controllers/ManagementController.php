@@ -3,10 +3,10 @@ class ManagementController {
     public static function index() {
         try {
             $counts = Flight::db()->query('SELECT
-                (SELECT COUNT(*) FROM product) AS games,
-                (SELECT COUNT(*) FROM category) AS categories,
+                (SELECT COUNT(*) FROM product WHERE id_statut=1 AND deleted_at IS NULL) AS games,
+                (SELECT COUNT(*) FROM category WHERE id_statut=1 AND deleted_at IS NULL) AS categories,
                 (SELECT COUNT(*) FROM platforme) AS platforms,
-                (SELECT COUNT(*) FROM customer) AS customers')->fetch();
+                (SELECT COUNT(*) FROM customer WHERE id_statut=1 AND deleted_at IS NULL) AS customers')->fetch();
             Flight::render('management', [
                 'title' => 'Gestion des ressources',
                 'resources' => [
@@ -370,7 +370,7 @@ class ManagementController {
         self::run(function ($repo) use ($id) {
             $user = $_SESSION['user'];
             if (($user['role'] ?? null) !== 'Admin') {
-                self::error(403, 'Suppression refusée', 'Seul un administrateur peut supprimer définitivement un jeu.');
+                self::error(403, 'Suppression refusée', 'Seul un administrateur peut supprimer un jeu.');
                 return;
             }
             if (!OutilsCrud::verifierJetonCsrf('Formulaire expiré', 'Rechargez la page avant de réessayer.')) {
@@ -384,14 +384,8 @@ class ManagementController {
             $input = Flight::request()->data->getData();
             if (($input['confirm'] ?? null) !== '1') { self::error(400, 'Suppression refusée', 'Confirmez la suppression du jeu.'); return; }
             $comment = AuditLog::validerCommentaire($input['commentaire'] ?? null);
-            $image = $repo->deleteProduct($id, (int)$user['id_user'], $comment);
-            if (is_string($image) && str_starts_with($image, '/images/products/')) {
-                $path = __DIR__ . '/../../public' . $image;
-                if (is_file($path) && !unlink($path)) {
-                    error_log('Impossible de supprimer l’image du jeu supprimé : ' . $path);
-                }
-            }
-            $_SESSION['management_notice'] = 'Jeu supprimé définitivement.';
+            $repo->deleteProduct($id, (int)$user['id_user'], $comment);
+            $_SESSION['management_notice'] = 'Jeu supprimé.';
             Flight::redirect('/gestion/jeux', 303);
         });
     }
@@ -400,7 +394,7 @@ class ManagementController {
         self::run(function ($repo) use ($id) {
             $user = $_SESSION['user'];
             if (($user['role'] ?? null) !== 'Admin') {
-                self::error(403, 'Suppression refusée', 'Seul un administrateur peut supprimer définitivement une catégorie.');
+                self::error(403, 'Suppression refusée', 'Seul un administrateur peut supprimer une catégorie.');
                 return;
             }
             if (!OutilsCrud::verifierJetonCsrf('Formulaire expiré', 'Rechargez la page avant de réessayer.')) {
@@ -415,7 +409,7 @@ class ManagementController {
             if (($input['confirm'] ?? null) !== '1') { self::error(400, 'Suppression refusée', 'Confirmez la suppression de la catégorie.'); return; }
             $comment = AuditLog::validerCommentaire($input['commentaire'] ?? null);
             $repo->deleteCategory($id, (int)$user['id_user'], $comment);
-            $_SESSION['management_notice'] = 'Catégorie supprimée définitivement.';
+            $_SESSION['management_notice'] = 'Catégorie supprimée.';
             Flight::redirect('/gestion/categories', 303);
         });
     }

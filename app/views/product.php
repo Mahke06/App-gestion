@@ -1,7 +1,7 @@
 <?php
 $title = $product['nom_product'];
 $image = ProductPresentation::image($product['img']);
-$canPurchase = ($_SESSION['user']['role'] ?? null) === 'Utilisateur';
+$canPurchase = ($_SESSION['user']['role'] ?? null) === 'Utilisateur' && empty($unavailable);
 $isVisitor = empty($_SESSION['user']);
 ?>
 <!DOCTYPE html>
@@ -27,6 +27,7 @@ $isVisitor = empty($_SESSION['user']);
                     <div><dt>Catégorie</dt><dd><?= ProductPresentation::echapperHtml($product['nom_category']) ?></dd></div>
                 </dl>
                 <p class="product-price"><?= ProductPresentation::formaterPrix($product['prix']) ?></p>
+                <?php if (!empty($unavailable)): ?><p class="text-muted">Indisponible à la vente</p><?php endif; ?>
                 <?php if ($canPurchase): ?>
                     <form class="product-cart-form" method="post" action="/cart/add">
                         <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
