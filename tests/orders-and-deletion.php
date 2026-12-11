@@ -1,7 +1,7 @@
 <?php
 // php tests/orders-and-deletion.php — utilise uniquement une base temporaire.
 $root = dirname(__DIR__);
-foreach (['entities/AuditLog', 'repositories/AuditLogRepository', 'repositories/ProductRepository', 'repositories/CustomerRepository', 'repositories/OrderRepository', 'repositories/DashboardRepository'] as $file) {
+foreach (['entities/AuditLog', 'repositories/AuditLogRepository', 'repositories/ProductRepository', 'repositories/CustomerRepository', 'repositories/OrderRepository', 'repositories/DashboardRepository', 'repositories/UserRepository'] as $file) {
     require_once $root . '/app/' . $file . '.php';
 }
 function verify($condition, $message) {
@@ -21,25 +21,37 @@ try {
     $db->exec(file_get_contents($root . '/database/seed.sql'));
     $db->exec("INSERT INTO user(id_role,nom_user,email,mdp) VALUES (1,'Client test','buyer@example.com','unused'),(3,'Admin test','admin@example.com','unused')");
     $buyer = ['id_user' => 1, 'nom_user' => 'Client test', 'role' => 'Utilisateur'];
+    $accounts = new UserRepository($db);
+    $accountId = $accounts->create('Compte temporaire', 'account@example.com', password_hash('Initial123!', PASSWORD_DEFAULT));
+    $accounts->updateProfile($accountId, 'Compte modifié', 'account-updated@example.com');
+    $accounts->updatePassword($accountId, password_hash('Changed123!', PASSWORD_DEFAULT));
+    verify((int)$db->query('SELECT COUNT(*) FROM auditlog')->fetchColumn() === 0, 'inscription et changements de compte personnel absents du journal');
+    verify($accounts->findById($accountId)['email'] === 'account-updated@example.com'
+        && password_verify('Changed123!', $accounts->findPasswordById($accountId)['mdp']), 'nom, e-mail et mot de passe restent modifiables');
     $products = new ProductRepository($db);
     $customers = new CustomerRepository($db);
     $orders = new OrderRepository($db);
     $category = $products->saveCategory(null, 'Catégorie temporaire', 2);
     $game = $products->saveProduct(null, 'Jeu temporaire', $category, '/images/cover/test.jpg', 'Description', 100000, 1, 2);
+    $auditBefore = (int)$db->query('SELECT COUNT(*) FROM auditlog')->fetchColumn();
+    verify($auditBefore === 2, 'actions de gestion du magasin présentes dans le journal');
     $id = $orders->createFromCart($buyer, [$game => 2])['id'];
+    verify((int)$db->query('SELECT COUNT(*) FROM auditlog')->fetchColumn() === $auditBefore, 'création de commande absente du journal d’audit');
     // Une autre connexion doit voir la commande avant tout paiement.
     $reader = new PDO('sqlite:' . $path, null, null, $options);
     $saved = $reader->query('SELECT o.created_at,s.libelle FROM orders o JOIN statut_commande s ON s.id_statut=o.id_statut WHERE o.id_order=' . $id)->fetch();
     verify($saved && $saved['libelle'] === 'En attente' && $saved['created_at'], 'commande en attente enregistrée en base avant paiement');
     verify($orders->bibliothequeUtilisateur(1)['total'] === 0, 'aucun jeu accordé avant paiement');
-    refused(fn() => $orders->modifier($id, 99, [$game => 3], 'modifier', 99), 'commande protégée contre un autre utilisateur');
-    refused(fn() => $orders->modifier($id, 1, [$game => 0], 'modifier', 1), 'commande vide refusée');
+    refused(fn() => $orders->modifier($id, 99, [$game => 3], 'modifier'), 'commande protégée contre un autre utilisateur');
+    refused(fn() => $orders->modifier($id, 1, [$game => 0], 'modifier'), 'commande vide refusée');
     $db->exec('UPDATE product SET prix=200000 WHERE id_product=' . $game);
-    $changed = $orders->modifier($id, 1, [$game => 3], 'modifier', 1);
+    $changed = $orders->modifier($id, 1, [$game => 3], 'modifier');
+    verify((int)$db->query('SELECT COUNT(*) FROM auditlog')->fetchColumn() === $auditBefore, 'modification de commande absente du journal d’audit');
     verify($changed['total'] === 300000.0, 'modification avec le prix unitaire enregistré, pas le nouveau prix');
-    $orders->modifier($id, 1, [], 'payer', 1);
-    refused(fn() => $orders->modifier($id, 1, [], 'annuler', 1), 'annulation refusée après paiement');
-    refused(fn() => $orders->modifier($id, 1, [$game => 2], 'modifier', 1), 'modification refusée après paiement');
+    $orders->modifier($id, 1, [], 'payer');
+    verify((int)$db->query('SELECT COUNT(*) FROM auditlog')->fetchColumn() === $auditBefore, 'paiement absent du journal d’audit');
+    refused(fn() => $orders->modifier($id, 1, [], 'annuler'), 'annulation refusée après paiement');
+    refused(fn() => $orders->modifier($id, 1, [$game => 2], 'modifier'), 'modification refusée après paiement');
     $pending = $orders->createFromCart($buyer, [$game => 1, 1 => 1])['id'];
     $beforeCount = $db->query('SELECT COUNT(*) FROM product')->fetchColumn();
     $products->deleteProduct($game, 2, 'Retrait du catalogue');
@@ -48,22 +60,32 @@ try {
     verify($db->query('SELECT COUNT(*) FROM product')->fetchColumn() === $beforeCount, 'aucune ligne produit effacée');
     verify(!$products->find($game) && !$products->findMany([$game]), 'jeu supprimé indisponible pour le panier');
     refused(fn() => $orders->createFromCart($buyer, [$game => 1]), 'nouvelle commande refusée pour un jeu supprimé');
-    refused(fn() => $orders->modifier($pending, 1, [], 'payer', 1), 'paiement refusé si un jeu a été retiré');
-    $orders->modifier($pending, 1, [$game => 0, 1 => 1], 'modifier', 1);
-    $orders->modifier($pending, 1, [], 'payer', 1);
+    refused(fn() => $orders->modifier($pending, 1, [], 'payer'), 'paiement refusé si un jeu a été retiré');
+    $orders->modifier($pending, 1, [$game => 0, 1 => 1], 'modifier');
+    $orders->modifier($pending, 1, [], 'payer');
     verify(count($orders->find($pending, 1)['lines']) === 1, 'jeu indisponible retiré avant paiement');
+    $categoryCount = (int)$db->query('SELECT COUNT(*) FROM category')->fetchColumn();
     $products->deleteCategory($category, 2, 'Catégorie retirée');
+    $categoryRow = $db->query('SELECT id_statut, deleted_at FROM category WHERE id_category=' . $category)->fetch();
+    verify($categoryRow && $categoryRow['id_statut'] === 2 && $categoryRow['deleted_at']
+        && (int)$db->query('SELECT COUNT(*) FROM category')->fetchColumn() === $categoryCount, 'catégorie conservée en base avec date et statut Supprimé');
     verify(!$products->findCategory($category), 'catégorie supprimée absente des listes actives');
     $history = $orders->find($id, 1);
     verify(count($history['lines']) === 1 && $history['lines'][0]['prix_unitaire'] === 100000.0, 'ancienne commande et ancien prix conservés après suppression');
     verify((bool)$products->findPurchased($game, 1) && !$products->findPurchased($game, 99), 'jeu acheté encore consultable par son propriétaire');
     verify($orders->bibliothequeUtilisateur(1)['total'] === 2, 'bibliothèque conservée après suppression du jeu');
     $oldCustomer = (int)$db->query('SELECT id_customer FROM orders WHERE id_order=' . $id)->fetchColumn();
+    $customerCount = (int)$db->query('SELECT COUNT(*) FROM customer')->fetchColumn();
     $customers->delete($oldCustomer, 2, 'Client archivé');
+    $customerRow = $db->query('SELECT id_statut, deleted_at FROM customer WHERE id_customer=' . $oldCustomer)->fetch();
+    verify($customerRow && $customerRow['id_statut'] === 2 && $customerRow['deleted_at']
+        && (int)$db->query('SELECT COUNT(*) FROM customer')->fetchColumn() === $customerCount, 'client conservé en base avec date et statut Supprimé');
     verify(!$customers->find($oldCustomer) && (bool)$orders->find($id, 1), 'client masqué sans perdre ses commandes');
     $next = $orders->createFromCart($buyer, [1 => 1])['id'];
     verify((int)$db->query('SELECT id_customer FROM orders WHERE id_order=' . $next)->fetchColumn() !== $oldCustomer, 'nouvelle commande reliée à un client actif');
-    $orders->modifier($next, 1, [], 'annuler', 1);
+    $auditBeforeCancel = (int)$db->query('SELECT COUNT(*) FROM auditlog')->fetchColumn();
+    $orders->modifier($next, 1, [], 'annuler');
+    verify((int)$db->query('SELECT COUNT(*) FROM auditlog')->fetchColumn() === $auditBeforeCancel, 'annulation de commande absente du journal d’audit');
     verify($orders->find($next, 1)['statut'] === 'Annulée', 'commande annulée conservée en base');
     verify($orders->find($next, 1)['total'] === 0.0, 'total de commande annulée à zéro');
     $listed = array_column($orders->listing(1, 1)['orders'], null, 'id_order');
@@ -74,7 +96,9 @@ try {
     $dashboardOrders = array_column((new DashboardRepository($db))->recentOrders('0000', '9999'), null, 'id_order');
     verify($dashboardOrders[$next]['total'] == 0, 'total annulé à zéro sur le tableau de bord');
     verify((float)$db->query('SELECT SUM(qte*prix_unitaire) FROM orderline WHERE id_order=' . $next)->fetchColumn() > 0, 'prix historiques conservés malgré le total annulé à zéro');
-    refused(fn() => $orders->modifier($next, 1, [], 'payer', 1), 'paiement refusé après annulation');
+    refused(fn() => $orders->modifier($next, 1, [], 'payer'), 'paiement refusé après annulation');
+    refused(fn() => $orders->modifier($next, 1, [1 => 2], 'modifier'), 'modification refusée après annulation');
+    refused(fn() => $orders->modifier($next, 1, [], 'annuler'), 'deuxième annulation refusée');
     refused(fn() => $products->deleteCategory(1, 2), 'catégorie contenant des jeux actifs protégée');
     $db->exec("CREATE TEMP TRIGGER reject_audit BEFORE INSERT ON auditlog BEGIN SELECT RAISE(ABORT,'journal indisponible'); END");
     try { $products->deleteProduct(2, 2); throw new RuntimeException('Suppression non annulée'); } catch (PDOException $e) {}
@@ -82,6 +106,10 @@ try {
     $db->exec('DROP TRIGGER reject_audit');
     try { $db->exec('UPDATE product SET id_statut=2 WHERE id_product=2'); throw new RuntimeException('Statut incohérent accepté'); } catch (PDOException $e) {}
     verify((bool)$products->find(2), 'statut supprimé impossible sans date de suppression');
+    foreach (['product', 'category', 'customer'] as $table) {
+        $foreignKeys = $db->query('PRAGMA foreign_key_list(' . $table . ')')->fetchAll();
+        verify((bool)array_filter($foreignKeys, fn($key) => $key['from'] === 'id_statut' && $key['table'] === 'statut'), 'statut en clé étrangère pour ' . $table);
+    }
     verify(!$db->query('PRAGMA foreign_key_check')->fetch(), 'clés étrangères valides');
 } finally {
     $reader = null;

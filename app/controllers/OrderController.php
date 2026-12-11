@@ -135,11 +135,10 @@ class OrderController {
         $quantities = $input['quantities'] ?? [];
         if (!is_array($quantities)) { $fail('Quantités invalides.', 422); return; }
         try {
-            $user = Flight::get('auth.user');
             $repo = new OrderRepository(Flight::db());
             $scope = self::ownerScope();
             if (!$repo->find((int)$id, $scope)) { $fail('Commande introuvable.', 404); return; }
-            $result = $repo->modifier((int)$id, $scope, $quantities, $action, (int)$user['id_user']);
+            $result = $repo->modifier((int)$id, $scope, $quantities, $action);
             if ($json) {
                 Flight::json(['success' => true, 'payment' => $action === 'payer', 'order_id' => (int)$id,
                     'reference' => 'CMD-' . str_pad((string)$id, 5, '0', STR_PAD_LEFT),
