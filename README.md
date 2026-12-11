@@ -30,7 +30,9 @@ l’utilisateur arrive sur l’accueil. La déconnexion se trouve dans le profil
 
 Les pages utilisent les fichiers Bootstrap locaux dans `public/css` et `public/js`.
 
-L’accueil présente deux sélections aléatoires. Le catalogue permet de rechercher
+L’accueil présente deux sélections aléatoires, gardées pendant 10 affichages
+par visiteur avant un nouveau tirage. Les prix restent à jour et un jeu supprimé
+est retiré immédiatement. Le catalogue permet de rechercher
 un jeu et de filtrer par catégorie ou plateforme, avec 21 résultats par page.
 Les descriptions sont stockées en texte brut et échappées à l’affichage.
 Le titre « Présentation » est défini dans la vue produit.
@@ -47,6 +49,14 @@ Le paiement affiche une animation, puis passe la commande au statut Payée, sans
 débit bancaire. Une commande annulée a un total de 0 Ar ; les quantités et prix
 d’origine restent conservés dans ses lignes. Seuls les jeux des commandes
 payées rejoignent la bibliothèque.
+
+La liste des commandes se filtre par date de début, date de fin et statut.
+Les gestionnaires et admins peuvent aussi choisir un client, y compris un client
+supprimé pour retrouver ses anciennes commandes. Un utilisateur ne voit que ses
+propres commandes et n’a pas de filtre client. Le tri propose les dates récentes
+ou anciennes et les montants croissants ou décroissants. Les dates utilisent
+l’heure de Madagascar et la date de fin est incluse. Les sélections s’appliquent
+directement et restent conservées dans la pagination.
 
 Les routes privées utilisent `app/middlewares/AuthMiddleware.php` : profil,
 bibliothèque et commandes pour les comptes connectés ; panier, confirmation et
@@ -79,8 +89,9 @@ commandes, les prix enregistrés et les images sont conservés. Les propriétair
 peuvent encore consulter les jeux déjà achetés. Les jeux actifs d’une catégorie
 doivent être réaffectés avant sa suppression. La corbeille sera gérée plus tard.
 
-Vérification des commandes et suppressions, sans toucher à la base de travail :
+Vérification des commandes, filtres et suppressions, sans toucher à la base de travail :
 
 ```bash
 php tests/orders-and-deletion.php
+php tests/order-filters.php
 ```

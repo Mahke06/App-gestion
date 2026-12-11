@@ -102,7 +102,7 @@
                     <?php foreach ($achats_recents as $purchase): ?>
                         <?php $image = ProductPresentation::image($purchase['img']); ?>
                         <li>
-                            <a class="profile-order-entry" href="/orders?order=<?= (int)$purchase['id_order'] ?>">
+                            <a class="profile-order-entry" href="/orders/<?= (int)$purchase['id_order'] ?>">
                                 <span class="profile-purchase-image">
                                     <?php if ($image): ?><img src="<?= ProductPresentation::echapperHtml($image) ?>" alt="" loading="lazy"><?php endif; ?>
                                 </span>

@@ -30,7 +30,7 @@
                     <tbody>
                     <?php foreach ($customer['orders'] as $order): ?>
                         <tr>
-                            <td><a class="order-trigger" href="/orders?order=<?= (int)$order['id_order'] ?>">CMD-<?= str_pad((string)$order['id_order'], 5, '0', STR_PAD_LEFT) ?></a></td>
+                            <td><a class="order-trigger" href="/orders/<?= (int)$order['id_order'] ?>">CMD-<?= str_pad((string)$order['id_order'], 5, '0', STR_PAD_LEFT) ?></a></td>
                             <td><?= (int)$order['articles'] ?></td>
                             <td><?= ProductPresentation::formaterPrix($order['total']) ?></td>
                         </tr>
