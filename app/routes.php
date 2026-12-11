@@ -12,6 +12,7 @@ require_once __DIR__ . '/services/ProductPresentation.php';
 require_once __DIR__ . '/services/OutilsCrud.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
 require_once __DIR__ . '/repositories/ProductRepository.php';
+require_once __DIR__ . '/repositories/StockRepository.php';
 require_once __DIR__ . '/repositories/OrderRepository.php';
 require_once __DIR__ . '/repositories/CustomerRepository.php';
 require_once __DIR__ . '/repositories/DashboardRepository.php';
@@ -49,6 +50,7 @@ Flight::route('GET /gestion/categories/@id/modifier', ['ManagementController', '
 Flight::route('POST /gestion/categories/@id/modifier', ['ManagementController', 'updateCategory']);
 Flight::route('POST /gestion/categories/@id/supprimer', ['ManagementController', 'deleteCategory'])->addMiddleware($staff);
 Flight::route('GET /gestion/platformes', ['ManagementController', 'platforms']);
+Flight::route('POST /gestion/platformes', ['ManagementController', 'createPlatform'])->addMiddleware($staff);
 Flight::route('GET /gestion/platformes/@id/modifier', ['ManagementController', 'editPlatform']);
 Flight::route('POST /gestion/platformes/@id/modifier', ['ManagementController', 'updatePlatform']);
 Flight::route('POST /gestion/platformes/@id/supprimer', ['ManagementController', 'deletePlatform'])->addMiddleware($staff);

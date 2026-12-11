@@ -15,8 +15,11 @@ class OrderRepository {
             if (count($products) !== count($cart)) {
                 throw new DomainException('Un jeu est devenu indisponible. Actualisez votre panier.');
             }
-            foreach ($cart as $quantity) {
+            foreach ($cart as $productId => $quantity) {
                 if (!is_int($quantity) || $quantity < 1 || $quantity > 99) throw new DomainException('Quantité invalide. Actualisez votre panier.');
+                if ($quantity > (int)$products[$productId]['stock']) {
+                    throw new DomainException('Stock insuffisant pour « ' . $products[$productId]['nom_product'] . ' ». Actualisez votre panier.');
+                }
             }
             $query = $this->pdo->prepare('SELECT id_customer FROM customer WHERE id_user = ? AND id_statut=1 AND deleted_at IS NULL ORDER BY id_customer LIMIT 1');
             $query->execute([$user['id_user']]);
@@ -50,6 +53,10 @@ class OrderRepository {
     public function modifier($id, $userId, array $quantities, $action) {
         $this->pdo->beginTransaction();
         try {
+            // SQLite : prendre le verrou d’écriture avant de lire la commande.
+            // Deux paiements simultanés relisent ainsi le statut après le premier.
+            $lock = $this->pdo->prepare('UPDATE orders SET id_statut=id_statut WHERE id_order=?');
+            $lock->execute([$id]);
             $order = $this->find($id, $userId);
             if (!$order) throw new DomainException('Commande introuvable.');
             if ($order['statut'] !== 'En attente') throw new DomainException('Cette commande ne peut plus être modifiée.');
@@ -69,6 +76,9 @@ class OrderRepository {
                     if (!$line['disponible'] && (int)$quantities[$line['id_product']] > 0) {
                         throw new DomainException('Retirez le jeu indisponible « ' . $line['nom_product'] . ' » ou annulez la commande.');
                     }
+                    if ((int)$quantities[$line['id_product']] > (int)$line['stock']) {
+                        throw new DomainException('Stock insuffisant pour « ' . $line['nom_product'] . ' ».');
+                    }
                 }
                 foreach ($quantities as $productId => $quantity) {
                     // Le prix enregistré reste inchangé, même si le catalogue évolue.
@@ -81,6 +91,15 @@ class OrderRepository {
                 if (!in_array($action, ['payer', 'annuler'], true)) throw new DomainException('Action inconnue.');
                 if ($action === 'payer' && (!$order['lines'] || array_filter($order['lines'], fn($line) => !$line['disponible']))) {
                     throw new DomainException('Un jeu de cette commande est indisponible. Modifiez ou annulez la commande.');
+                }
+                if ($action === 'payer') {
+                    $stocks = new StockRepository($this->pdo);
+                    foreach ($order['lines'] as $line) {
+                        if ((int)$line['qte'] > (int)$line['stock']) {
+                            throw new DomainException('Stock insuffisant pour « ' . $line['nom_product'] . ' ». Modifiez la commande avant de payer.');
+                        }
+                        $stocks->retirer((int)$line['id_product'], (int)$line['qte']);
+                    }
                 }
                 $status = $action === 'payer' ? 'Payée' : 'Annulée';
                 $query = $this->pdo->prepare('UPDATE orders SET id_statut=(SELECT id_statut FROM statut_commande WHERE libelle=?) WHERE id_order=? AND id_statut=?');
@@ -192,12 +211,13 @@ class OrderRepository {
         $query->execute($userId === null ? [$id] : [$id, $userId]);
         $order = $query->fetch();
         if (!$order) return false;
-        $lines = $this->pdo->prepare('SELECT p.id_product, p.nom_product, p.img, pl.nom_platforme, ol.qte, ol.prix_unitaire,
+        $lines = $this->pdo->prepare('SELECT p.id_product, p.nom_product, p.img, pl.nom_platforme, ol.qte, ol.prix_unitaire, COALESCE(st.quantite, 0) AS stock,
                 (p.id_statut=1 AND p.deleted_at IS NULL AND cat.id_statut=1 AND cat.deleted_at IS NULL AND pl.id_statut=1 AND pl.deleted_at IS NULL) AS disponible
             FROM orderline ol
             JOIN product p ON p.id_product = ol.id_product
             JOIN category cat ON cat.id_category=p.id_category
             JOIN platforme pl ON pl.id_platforme = p.id_platforme
+            LEFT JOIN stock st ON st.id_product=p.id_product
             WHERE ol.id_order = ? ORDER BY p.nom_product');
         $lines->execute([$id]);
         $order['lines'] = $lines->fetchAll();

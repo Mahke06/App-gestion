@@ -28,7 +28,9 @@ $isVisitor = empty($_SESSION['user']);
                 </dl>
                 <p class="product-price"><?= ProductPresentation::formaterPrix($product['prix']) ?></p>
                 <?php if (!empty($unavailable)): ?><p class="text-muted">Indisponible à la vente</p><?php endif; ?>
-                <?php if ($canPurchase): ?>
+                <?php if (empty($unavailable) && (int)$product['stock'] === 0): ?>
+                    <button class="btn btn-outline-secondary product-cart-form" type="button" disabled>Rupture de stock</button>
+                <?php elseif ($canPurchase): ?>
                     <form class="product-cart-form" method="post" action="/cart/add">
                         <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
                         <input type="hidden" name="product_id" value="<?= (int)$product['id_product'] ?>">

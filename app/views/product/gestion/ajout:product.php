@@ -48,6 +48,12 @@ $image = ProductPresentation::image($product['img'] ?? null);
                     </select>
                     <div class="invalid-feedback"><?= ProductPresentation::echapperHtml($errors['id_platforme'] ?? '') ?></div>
                 </div>
+                <div class="management-field">
+                    <label class="form-label" for="productStock"><?= $editing ? 'Quantité à ajouter' : 'Stock initial' ?></label>
+                    <?php if ($editing): ?><p class="form-text">Stock actuel : <?= (int)$product['stock'] ?></p><?php endif; ?>
+                    <input class="form-control<?= isset($errors['stock']) ? ' is-invalid' : '' ?>" id="productStock" name="<?= $editing ? 'stock_ajout' : 'stock' ?>" type="number" min="0" max="<?= StockRepository::MAX ?>" step="1" required value="<?= ProductPresentation::echapperHtml($editing ? ($product['stock_ajout'] ?? 0) : ($product['stock'] ?? 0)) ?>">
+                    <div class="invalid-feedback"><?= ProductPresentation::echapperHtml($errors['stock'] ?? '') ?></div>
+                </div>
                 <div class="management-field management-field-wide">
                     <label class="form-label" for="productDescription">Description</label>
                     <textarea class="form-control<?= isset($errors['description_product']) ? ' is-invalid' : '' ?>" id="productDescription" name="description_product" rows="5" maxlength="2000"><?= ProductPresentation::echapperHtml($product['description_product'] ?? '') ?></textarea>

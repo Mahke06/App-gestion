@@ -22,6 +22,19 @@
                 <a class="btn btn-outline-secondary" href="/gestion/platformes">Annuler</a>
             </form>
         </section>
+    <?php else: ?>
+        <section class="management-panel management-add-panel" aria-labelledby="newPlatformTitle">
+            <h2 id="newPlatformTitle">Nouvelle plateforme</h2>
+            <form class="management-inline-form" method="post" action="/gestion/platformes">
+                <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
+                <div class="management-field">
+                    <label class="form-label" for="newPlatformName">Nom</label>
+                    <input class="form-control<?= isset($errors['nom_platforme']) ? ' is-invalid' : '' ?>" id="newPlatformName" name="nom_platforme" required minlength="2" maxlength="100" value="<?= ProductPresentation::echapperHtml($platformName) ?>">
+                    <div class="invalid-feedback"><?= ProductPresentation::echapperHtml($errors['nom_platforme'] ?? '') ?></div>
+                </div>
+                <button class="btn btn-primary" type="submit">+ Ajouter</button>
+            </form>
+        </section>
     <?php endif; ?>
 
     <section class="management-panel" aria-label="Liste des plateformes">

@@ -9,6 +9,14 @@ class CartController {
         else Flight::redirect('/games#cartDrawer', 303);
     }
 
+    private static function stockError($message, $status = 409) {
+        if (self::ajax()) Flight::json(['success' => false, 'error' => $message], $status);
+        else {
+            $_SESSION['cart_error'] = $message;
+            Flight::redirect('/games#cartDrawer', 303);
+        }
+    }
+
     private static function token() {
         $token = Flight::request()->data->csrf_token;
         if (!is_string($token) || !hash_equals($_SESSION['csrf_token'], $token)) {
@@ -72,7 +80,12 @@ class CartController {
                 }
                 return;
             }
-            $_SESSION['cart'][$id] = min(99, ($_SESSION['cart'][$id] ?? 0) + 1);
+            $quantity = ($_SESSION['cart'][$id] ?? 0) + 1;
+            if ($quantity > 99 || $quantity > (int)$product['stock']) {
+                self::stockError('Stock insuffisant pour « ' . $product['nom_product'] . ' ».');
+                return;
+            }
+            $_SESSION['cart'][$id] = $quantity;
             unset($_SESSION['checkout_token']);
             self::changed();
         } catch (PDOException $e) {
@@ -96,6 +109,17 @@ class CartController {
             }
             $_SESSION['cart_error'] = 'Choisissez une quantité entre 1 et 99.';
         } else {
+            try {
+                $product = (new ProductRepository(Flight::db()))->find($id);
+                if (!$product || $quantity > (int)$product['stock']) {
+                    self::stockError('Quantité indisponible. Actualisez le panier.');
+                    return;
+                }
+            } catch (PDOException $e) {
+                error_log($e->getMessage());
+                self::stockError('Le stock ne peut pas être vérifié. Réessayez.', 503);
+                return;
+            }
             $_SESSION['cart'][$id] = $quantity;
             unset($_SESSION['checkout_token']);
         }

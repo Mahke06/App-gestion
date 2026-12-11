@@ -1,7 +1,7 @@
 <?php
 // php tests/orders-and-deletion.php — utilise uniquement une base temporaire.
 $root = dirname(__DIR__);
-foreach (['entities/AuditLog', 'repositories/AuditLogRepository', 'repositories/ProductRepository', 'repositories/CustomerRepository', 'repositories/OrderRepository', 'repositories/DashboardRepository', 'repositories/UserRepository'] as $file) {
+foreach (['entities/AuditLog', 'repositories/AuditLogRepository', 'repositories/StockRepository', 'repositories/ProductRepository', 'repositories/CustomerRepository', 'repositories/OrderRepository', 'repositories/DashboardRepository', 'repositories/UserRepository'] as $file) {
     require_once $root . '/app/' . $file . '.php';
 }
 function verify($condition, $message) {
@@ -34,7 +34,7 @@ try {
     $category = $products->saveCategory(null, 'Catégorie temporaire', 2);
     $db->exec("INSERT INTO platforme(nom_platforme,img) VALUES('Plateforme temporaire','/images/platformes/test.jpg')");
     $platform = (int)$db->lastInsertId();
-    $game = $products->saveProduct(null, 'Jeu temporaire', $category, '/images/cover/test.jpg', 'Description', 100000, $platform, 2);
+    $game = $products->saveProduct(null, 'Jeu temporaire', $category, '/images/cover/test.jpg', 'Description', 100000, $platform, 2, 20);
     $auditBefore = (int)$db->query('SELECT COUNT(*) FROM auditlog')->fetchColumn();
     refused(fn() => $products->deletePlatform($platform, 2), 'plateforme contenant des jeux actifs protégée');
     verify($auditBefore === 2, 'actions de gestion du magasin présentes dans le journal');

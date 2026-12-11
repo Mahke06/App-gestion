@@ -29,10 +29,11 @@ $articleCount = array_sum(array_column($order['lines'], 'qte'));
                             <span class="badge confirmation-platform"><?= ProductPresentation::echapperHtml($line['nom_platforme']) ?></span>
                             <span class="confirmation-unit"><?= ProductPresentation::formaterPrix($line['prix_unitaire']) ?> / unité</span>
                             <?php if (!$line['disponible']): ?><span class="confirmation-unit">Indisponible — quantité 0 pour retirer.</span><?php endif; ?>
+                            <?php if ($line['disponible'] && (int)$line['qte'] > (int)$line['stock']): ?><span class="text-danger">Stock disponible : <?= (int)$line['stock'] ?></span><?php endif; ?>
                         </div>
                         <div class="order-edit-controls">
                             <label for="order-quantity-<?= (int)$line['id_product'] ?>">Quantité</label>
-                            <input class="form-control order-edit-quantity" type="number" id="order-quantity-<?= (int)$line['id_product'] ?>" name="quantities[<?= (int)$line['id_product'] ?>]" min="0" max="99" value="<?= (int)$line['qte'] ?>" required>
+                            <input class="form-control order-edit-quantity" type="number" id="order-quantity-<?= (int)$line['id_product'] ?>" name="quantities[<?= (int)$line['id_product'] ?>]" min="0" max="<?= $line['disponible'] ? min(99, (int)$line['stock']) : 0 ?>" value="<?= (int)$line['qte'] ?>" required>
                             <strong class="confirmation-amount" data-order-subtotal><?= ProductPresentation::formaterPrix($line['qte'] * $line['prix_unitaire']) ?></strong>
                         </div>
                     </li>

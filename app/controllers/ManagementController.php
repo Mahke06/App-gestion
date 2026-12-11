@@ -87,6 +87,7 @@ class ManagementController {
                 'id_category' => '',
                 'id_platforme' => '',
                 'prix' => '',
+                'stock' => 0,
                 'description_product' => '',
                 'img' => null,
             ]);
@@ -148,6 +149,12 @@ class ManagementController {
             $categoryId = OutilsCrud::entierPositif($input['id_category'] ?? null);
             $platformId = OutilsCrud::entierPositif($input['id_platforme'] ?? null);
             $errors = [];
+            $stock = $input[$isUpdate ? 'stock_ajout' : 'stock'] ?? null;
+            try {
+                $stock = StockRepository::validerQuantite($stock);
+            } catch (DomainException $e) {
+                $errors['stock'] = $e->getMessage();
+            }
             if (mb_strlen($name) < 2 || mb_strlen($name) > 150) {
                 $errors['nom_product'] = 'Le nom doit contenir entre 2 et 150 caractères.';
             }
@@ -172,6 +179,8 @@ class ManagementController {
                 'id_category' => $categoryId ?: '',
                 'id_platforme' => $platformId ?: '',
                 'prix' => $price,
+                'stock' => $isUpdate ? $existing['stock'] : (is_scalar($stock) ? (string)$stock : ''),
+                'stock_ajout' => $isUpdate && is_scalar($stock) ? (string)$stock : '',
                 'description_product' => $description,
                 'img' => $existing['img'] ?? null,
             ];
@@ -183,7 +192,7 @@ class ManagementController {
             $storedImage = $extension === null ? null : self::storeUploadedImage($file, $extension);
             $image = $storedImage ?? ($existing ? $existing['img'] : null);
             try {
-                $repo->saveProduct($id, $name, $categoryId, $image, $description, (float)$price, $platformId, (int)$_SESSION['user']['id_user']);
+                $repo->saveProduct($id, $name, $categoryId, $image, $description, (float)$price, $platformId, (int)$_SESSION['user']['id_user'], $stock);
             } catch (DomainException | PDOException $e) {
                 if ($storedImage !== null) {
                     self::removeStoredImage($storedImage);
@@ -337,14 +346,19 @@ class ManagementController {
         });
     }
 
-    public static function updatePlatform($id) {
+    public static function createPlatform() { self::savePlatform(null); }
+
+    public static function updatePlatform($id) { self::savePlatform($id); }
+
+    private static function savePlatform($id) {
         self::run(function ($repo) use ($id) {
             if (!OutilsCrud::verifierJetonCsrf('Formulaire expiré', 'Rechargez la page avant de réessayer.')) {
                 return;
             }
-            $id = OutilsCrud::entierPositif($id);
-            $platform = $id ? $repo->findPlatform($id) : false;
-            if (!$platform) {
+            $isUpdate = $id !== null;
+            $id = $isUpdate ? OutilsCrud::entierPositif($id) : null;
+            $platform = $id ? $repo->findPlatform($id) : null;
+            if ($isUpdate && !$platform) {
                 self::error(404, 'Plateforme introuvable', 'Cette plateforme n’existe pas.');
                 return;
             }
@@ -361,7 +375,7 @@ class ManagementController {
                 return;
             }
             $repo->savePlatform($id, $name, (int)$_SESSION['user']['id_user']);
-            $_SESSION['management_notice'] = 'Plateforme modifiée.';
+            $_SESSION['management_notice'] = $isUpdate ? 'Plateforme modifiée.' : 'Plateforme ajoutée.';
             Flight::redirect('/gestion/platformes', 303);
         });
     }

@@ -1166,3 +1166,6 @@ INSERT INTO product(nom_product, id_category, prix, img, description_product, id
 L’action demande d’observer le terrain, de reconnaître les ouvertures et de choisir le bon moment pour agir. Prenez le temps de découvrir les commandes et les possibilités de votre équipement : une approche maîtrisée aide à aborder les situations plus complexes sans se limiter à une seule technique.',
   5
 );
+
+-- Stock initial, ajustable depuis la gestion des jeux.
+INSERT INTO stock(id_product, quantite) SELECT id_product, 20 FROM product;
