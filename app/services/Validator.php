@@ -2,11 +2,11 @@
 class Validator {
     public static function validateRegister(array $input, UserRepository $repo = null) {
         $values = [
-            'nom_user' => trim((string)($input['nom_user'] ?? '')),
-            'email' => strtolower(trim((string)($input['email'] ?? ''))),
+            'nom_user' => is_string($input['nom_user'] ?? null) ? trim($input['nom_user']) : '',
+            'email' => is_string($input['email'] ?? null) ? strtolower(trim($input['email'])) : '',
         ];
         $errors = [];
-        $password = (string)($input['password'] ?? '');
+        $password = is_string($input['password'] ?? null) ? $input['password'] : '';
         if (mb_strlen($values['nom_user']) < 2 || mb_strlen($values['nom_user']) > 100) {
             $errors['nom_user'] = 'Le nom doit contenir entre 2 et 100 caractères.';
         }

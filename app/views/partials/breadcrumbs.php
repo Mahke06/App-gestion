@@ -12,6 +12,7 @@
         '/gestion/jeux' => 'Gestion des jeux', '/gestion/categories' => 'Gestion des catégories',
         '/gestion/platformes' => 'Gestion des plateformes',
         '/gestion/comptes' => 'Gestion des comptes',
+        '/register/confirmation' => 'Confirmer l’inscription',
     ];
     $parents = [];
     if (str_starts_with($path, '/gestion/') || $path === '/customers' || str_starts_with($path, '/customers/')) {

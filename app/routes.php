@@ -8,6 +8,7 @@ require_once __DIR__ . '/controllers/CartController.php';
 require_once __DIR__ . '/controllers/CustomerController.php';
 require_once __DIR__ . '/services/Validator.php';
 require_once __DIR__ . '/services/UserService.php';
+require_once __DIR__ . '/services/RegistrationConfirmation.php';
 require_once __DIR__ . '/services/ProductPresentation.php';
 require_once __DIR__ . '/services/OutilsCrud.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
@@ -64,6 +65,8 @@ Flight::route('POST /gestion/platformes/@id/modifier', ['ManagementController', 
 Flight::route('POST /gestion/platformes/@id/supprimer', ['ManagementController', 'deletePlatform'])->addMiddleware($staff);
 Flight::route('GET /register', ['AuthController', 'showRegister']);
 Flight::route('POST /register', ['AuthController', 'postRegister']);
+Flight::route('GET /register/confirmation', ['AuthController', 'showRegistrationConfirmation']);
+Flight::route('POST /register/confirmation', ['AuthController', 'confirmRegistration']);
 Flight::route('GET /login', ['AuthController', 'showLogin']);
 Flight::route('POST /login', ['AuthController', 'postLogin']);
 
