@@ -15,6 +15,9 @@ CREATE TABLE user(
   nom_user TEXT NOT NULL UNIQUE,
   email TEXT NOT NULL UNIQUE,
   mdp TEXT NOT NULL,
+  deleted_at TEXT,
+  id_statut INTEGER NOT NULL DEFAULT 1 REFERENCES statut(id_statut)
+    CHECK ((id_statut = 1 AND deleted_at IS NULL) OR (id_statut = 2 AND deleted_at IS NOT NULL)),
   FOREIGN KEY (id_role) REFERENCES roles(id_role)
 );
 

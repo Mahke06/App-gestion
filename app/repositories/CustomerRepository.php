@@ -3,7 +3,7 @@ class CustomerRepository {
     private $pdo;
     public function __construct(PDO $pdo) { $this->pdo = $pdo; }
     public function users() {
-        return $this->pdo->query('SELECT id_user, nom_user, email FROM user ORDER BY nom_user')->fetchAll();
+        return $this->pdo->query('SELECT id_user, nom_user, email FROM user WHERE id_statut=1 AND deleted_at IS NULL ORDER BY nom_user')->fetchAll();
     }
     public function listing($page) {
         $total = (int)$this->pdo->query('SELECT COUNT(*) FROM customer WHERE id_statut=1 AND deleted_at IS NULL')->fetchColumn();

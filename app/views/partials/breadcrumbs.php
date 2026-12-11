@@ -11,13 +11,14 @@
         '/gestion' => 'Gestion des ressources',
         '/gestion/jeux' => 'Gestion des jeux', '/gestion/categories' => 'Gestion des catégories',
         '/gestion/platformes' => 'Gestion des plateformes',
+        '/gestion/comptes' => 'Gestion des comptes',
     ];
     $parents = [];
     if (str_starts_with($path, '/gestion/') || $path === '/customers' || str_starts_with($path, '/customers/')) {
         $parents['/gestion'] = $labels['/gestion'];
     }
     if (str_starts_with($path, '/product/')) $parents['/games'] = 'Jeux';
-    foreach (['/categories', '/platformes', '/orders', '/customers', '/gestion/jeux', '/gestion/categories', '/gestion/platformes'] as $parent) {
+    foreach (['/categories', '/platformes', '/orders', '/customers', '/gestion/jeux', '/gestion/categories', '/gestion/platformes', '/gestion/comptes'] as $parent) {
         if (str_starts_with($path, $parent . '/')) $parents[$parent] = $labels[$parent];
     }
     if (preg_match('#^/orders/(\d+)/edit$#', $path, $match)) $parents['/orders/' . $match[1]] = 'Commande #' . $match[1];
