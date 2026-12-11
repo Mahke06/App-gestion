@@ -20,6 +20,7 @@ require_once __DIR__ . '/repositories/DashboardRepository.php';
 require_once __DIR__ . '/middlewares/AuthMiddleware.php';
 require_once __DIR__ . '/controllers/DashboardController.php';
 require_once __DIR__ . '/controllers/AdminUserController.php';
+require_once __DIR__ . '/controllers/AuditLogController.php';
 
 $member = new AuthMiddleware();
 $staff = new AuthMiddleware(['Gestionnaire', 'Admin']);
@@ -41,6 +42,7 @@ Flight::route('GET /product/@id', ['ProductController', 'show']);
 Flight::route('GET /dashboard', ['DashboardController', 'index'])->addMiddleware($staff);
 require_once __DIR__ . '/controllers/ManagementController.php';
 Flight::route('GET /gestion', ['ManagementController', 'index'])->addMiddleware($staff);
+Flight::route('GET /admin/journal', ['AuditLogController', 'index'])->addMiddleware($admin);
 Flight::route('GET /gestion/comptes', ['AdminUserController', 'index'])->addMiddleware($admin);
 Flight::route('GET /gestion/comptes/nouveau', ['AdminUserController', 'form'])->addMiddleware($admin);
 Flight::route('POST /gestion/comptes', ['AdminUserController', 'save'])->addMiddleware($admin);

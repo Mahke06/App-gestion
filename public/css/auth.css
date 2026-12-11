@@ -726,3 +726,6 @@ html { scroll-padding-top: calc(var(--app-topbar-height) + 16px); }
 .registration-toast .toast-body { padding: .8rem 1rem; }
 .registration-toast a { color: var(--app-accent); font-weight: 600; text-decoration: none; }
 .registration-toast a:hover { text-decoration: underline; }
+
+.audit-table td:first-child { white-space: nowrap; }
+.audit-table td:last-child { min-width: 240px; max-width: 520px; overflow-wrap: anywhere; }

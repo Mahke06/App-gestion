@@ -15,6 +15,7 @@ class ManagementController {
             ];
             if (Flight::get('auth.user')['role'] === 'Admin') {
                 $resources[] = ['label' => 'Comptes utilisateurs', 'url' => '/gestion/comptes', 'count' => (int)Flight::db()->query('SELECT COUNT(*) FROM user WHERE id_statut=1 AND deleted_at IS NULL')->fetchColumn()];
+                $resources[] = ['label' => 'Journal des actions', 'url' => '/admin/journal', 'count' => (int)Flight::db()->query('SELECT COUNT(*) FROM auditlog')->fetchColumn()];
             }
             Flight::render('management', [
                 'title' => 'Gestion des ressources',

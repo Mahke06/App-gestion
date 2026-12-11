@@ -98,7 +98,10 @@ $formatDate = static function ($value, $format) {
     </div>
 
     <section class="dashboard-panel dashboard-activity-panel" aria-labelledby="recentActivityHeading">
-        <h2 id="recentActivityHeading">Activité récente</h2>
+        <div class="catalogue-section-heading">
+            <h2 id="recentActivityHeading">Activité récente</h2>
+            <?php if (($_SESSION['user']['role'] ?? null) === 'Admin'): ?><a href="/admin/journal">Voir tout</a><?php endif; ?>
+        </div>
         <?php if ($recentActivity): ?>
             <div class="table-responsive">
                 <table class="table orders-table dashboard-table">
