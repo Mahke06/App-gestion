@@ -170,16 +170,15 @@ class ProductRepository {
         });
     }
 
-    public function saveProduct($id, $name, $categoryId, $image, $description, $price, $platformId, int $actorId, $stock, $expectedStock = null) {
+    // À la création : stock initial. À la modification : quantité à ajouter.
+    public function saveProduct($id, $name, $categoryId, $image, $description, $price, $platformId, int $actorId, $stock) {
         $stock = StockRepository::validerQuantite($stock);
-        if ($expectedStock !== null) $expectedStock = StockRepository::validerQuantite($expectedStock);
-        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $name, $categoryId, $image, $description, $price, $platformId, $actorId, $stock, $expectedStock) {
+        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $name, $categoryId, $image, $description, $price, $platformId, $actorId, $stock) {
             if (!$this->findCategory($categoryId) || !$this->findPlatform($platformId)) throw new DomainException('Choisissez une catégorie et une plateforme disponibles.');
             $before = $id !== null ? $this->find($id) : null;
             if ($id !== null && !$before) throw new DomainException('Ce jeu n’existe plus.');
-            if ($before && $expectedStock !== null && (int)$before['stock'] !== $expectedStock) {
-                throw new DomainException('Le stock a changé. Rechargez le formulaire avant de modifier ce jeu.');
-            }
+            $newStock = ($before ? (int)$before['stock'] : 0) + $stock;
+            if ($newStock > StockRepository::MAX) throw new DomainException('La quantité ajoutée dépasse la limite de stock.');
             if ($id === null) {
                 $query = $this->pdo->prepare('INSERT INTO product (nom_product, id_category, img, description_product, prix, id_platforme) VALUES (?, ?, ?, ?, ?, ?)');
                 $query->execute([$name, $categoryId, $image, $description, $price, $platformId]);
@@ -194,11 +193,14 @@ class ProductRepository {
                     . ' ; plateforme : #' . $before['id_platforme'] . ' → #' . $platformId;
                 if ($before['description_product'] !== $description) $details .= ' ; description modifiée';
                 if ($before['img'] !== $image) $details .= ' ; image modifiée';
-                if ((int)$before['stock'] !== $stock) $details .= ' ; stock : ' . $before['stock'] . ' → ' . $stock;
+                if ($stock > 0) $details .= ' ; stock : ' . $before['stock'] . ' → ' . $newStock . ' (ajout de ' . $stock . ')';
                 $audit->enregistrer(AuditLog::modification($actorId, 'le jeu #' . $id, $details));
             }
-            $query = $this->pdo->prepare('INSERT INTO stock(id_product, quantite) VALUES (?, ?) ON CONFLICT(id_product) DO UPDATE SET quantite=excluded.quantite');
+            $query = $this->pdo->prepare('INSERT INTO stock(id_product, quantite) VALUES (?, ?)
+                ON CONFLICT(id_product) DO UPDATE SET quantite=stock.quantite+excluded.quantite
+                WHERE stock.quantite <= ' . StockRepository::MAX . '-excluded.quantite');
             $query->execute([$id, $stock]);
+            if ($query->rowCount() !== 1) throw new DomainException('La quantité ajoutée dépasse la limite de stock.');
             return $id;
         });
     }

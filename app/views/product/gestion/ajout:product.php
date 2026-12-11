@@ -17,7 +17,6 @@ $image = ProductPresentation::image($product['img'] ?? null);
         <?php if ($errors): ?><div class="alert alert-danger" role="alert">Corrigez les champs signalés puis réessayez.</div><?php endif; ?>
         <form class="management-form" method="post" action="<?= $action ?>" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
-            <?php if ($editing): ?><input type="hidden" name="stock_original" value="<?= ProductPresentation::echapperHtml($product['stock_original'] ?? $product['stock']) ?>"><?php endif; ?>
             <div class="management-form-grid">
                 <div class="management-field">
                     <label class="form-label" for="productName">Nom du jeu</label>
@@ -50,8 +49,9 @@ $image = ProductPresentation::image($product['img'] ?? null);
                     <div class="invalid-feedback"><?= ProductPresentation::echapperHtml($errors['id_platforme'] ?? '') ?></div>
                 </div>
                 <div class="management-field">
-                    <label class="form-label" for="productStock">Stock</label>
-                    <input class="form-control<?= isset($errors['stock']) ? ' is-invalid' : '' ?>" id="productStock" name="stock" type="number" min="0" max="<?= StockRepository::MAX ?>" step="1" required value="<?= ProductPresentation::echapperHtml($product['stock'] ?? 0) ?>">
+                    <label class="form-label" for="productStock"><?= $editing ? 'Quantité à ajouter' : 'Stock initial' ?></label>
+                    <?php if ($editing): ?><p class="form-text">Stock actuel : <?= (int)$product['stock'] ?></p><?php endif; ?>
+                    <input class="form-control<?= isset($errors['stock']) ? ' is-invalid' : '' ?>" id="productStock" name="<?= $editing ? 'stock_ajout' : 'stock' ?>" type="number" min="0" max="<?= StockRepository::MAX ?>" step="1" required value="<?= ProductPresentation::echapperHtml($editing ? ($product['stock_ajout'] ?? 0) : ($product['stock'] ?? 0)) ?>">
                     <div class="invalid-feedback"><?= ProductPresentation::echapperHtml($errors['stock'] ?? '') ?></div>
                 </div>
                 <div class="management-field management-field-wide">

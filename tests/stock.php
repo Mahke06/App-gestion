@@ -52,9 +52,13 @@ try {
     rejectStock(fn() => $orders->modifier($id, 1, [], 'payer'), 'deuxième paiement refusé');
     checkStock((int)$products->find($game)['stock'] === 1, 'aucun double retrait');
     checkStock((int)$db->query('SELECT COUNT(*) FROM auditlog')->fetchColumn() === $audit, 'commandes et retraits de paiement absents de l’audit');
-    rejectStock(fn() => $products->saveProduct($game, 'Jeu stock', 1, null, 'Texte', 1000, 1, 2, 4, 4), 'ancien formulaire de gestion refusé après un achat');
-    $products->saveProduct($game, 'Jeu stock', 1, null, 'Texte', 1000, 1, 2, 3, 1);
-    checkStock((int)$products->find($game)['stock'] === 3, 'réapprovisionnement depuis la gestion');
+    rejectStock(fn() => $products->saveProduct($game, 'Jeu stock', 1, null, 'Texte', 1000, 1, 2, -1), 'retrait manuel de stock refusé');
+    rejectStock(fn() => $products->saveProduct($game, 'Jeu stock', 1, null, 'Texte', 1000, 1, 2, StockRepository::MAX), 'dépassement du stock maximal refusé');
+    checkStock((int)$products->find($game)['stock'] === 1, 'stock inchangé après les ajouts invalides');
+    $products->saveProduct($game, 'Jeu stock', 1, null, 'Texte', 1000, 1, 2, 0);
+    checkStock((int)$products->find($game)['stock'] === 1, 'modification sans ajout : stock inchangé');
+    $products->saveProduct($game, 'Jeu stock', 1, null, 'Texte', 1000, 1, 2, 2);
+    checkStock((int)$products->find($game)['stock'] === 3, 'quantité ajoutée au stock restant après achat');
     checkStock(str_contains($db->query('SELECT commentaire FROM auditlog ORDER BY id_auditlog DESC LIMIT 1')->fetchColumn(), 'stock : 1 → 3'), 'changement manuel du stock présent dans l’audit du magasin');
     $cancel = $orders->createFromCart($buyer, [$game => 1])['id'];
     $orders->modifier($cancel, 1, [], 'annuler');

@@ -149,11 +149,9 @@ class ManagementController {
             $categoryId = OutilsCrud::entierPositif($input['id_category'] ?? null);
             $platformId = OutilsCrud::entierPositif($input['id_platforme'] ?? null);
             $errors = [];
-            $stock = $input['stock'] ?? null;
-            $expectedStock = $isUpdate ? ($input['stock_original'] ?? null) : null;
+            $stock = $input[$isUpdate ? 'stock_ajout' : 'stock'] ?? null;
             try {
                 $stock = StockRepository::validerQuantite($stock);
-                if ($isUpdate) $expectedStock = StockRepository::validerQuantite($expectedStock);
             } catch (DomainException $e) {
                 $errors['stock'] = $e->getMessage();
             }
@@ -181,8 +179,8 @@ class ManagementController {
                 'id_category' => $categoryId ?: '',
                 'id_platforme' => $platformId ?: '',
                 'prix' => $price,
-                'stock' => is_scalar($stock) ? (string)$stock : '',
-                'stock_original' => is_scalar($expectedStock) ? (string)$expectedStock : '',
+                'stock' => $isUpdate ? $existing['stock'] : (is_scalar($stock) ? (string)$stock : ''),
+                'stock_ajout' => $isUpdate && is_scalar($stock) ? (string)$stock : '',
                 'description_product' => $description,
                 'img' => $existing['img'] ?? null,
             ];
@@ -194,7 +192,7 @@ class ManagementController {
             $storedImage = $extension === null ? null : self::storeUploadedImage($file, $extension);
             $image = $storedImage ?? ($existing ? $existing['img'] : null);
             try {
-                $repo->saveProduct($id, $name, $categoryId, $image, $description, (float)$price, $platformId, (int)$_SESSION['user']['id_user'], $stock, $expectedStock);
+                $repo->saveProduct($id, $name, $categoryId, $image, $description, (float)$price, $platformId, (int)$_SESSION['user']['id_user'], $stock);
             } catch (DomainException | PDOException $e) {
                 if ($storedImage !== null) {
                     self::removeStoredImage($storedImage);

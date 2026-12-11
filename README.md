@@ -50,23 +50,6 @@ débit bancaire. Une commande annulée a un total de 0 Ar ; les quantités et pr
 d’origine restent conservés dans ses lignes. Seuls les jeux des commandes
 payées rejoignent la bibliothèque.
 
-Le stock est conservé dans la table `stock`, avec une ligne par jeu. Le seed
-prévoit 20 unités par jeu, modifiables par les gestionnaires et admins dans
-la gestion des jeux. Une commande en attente ne réserve aucune unité.
-Le paiement retire les quantités et change le statut dans une seule transaction.
-Si le stock manque pour un article, tout est annulé et la commande reste en attente.
-Un jeu sans stock reste visible avec la mention « Rupture de stock ».
-Un formulaire de gestion ouvert avant un changement de stock doit être rechargé
-pour éviter de remplacer la quantité actualisée par une ancienne valeur.
-
-Les vérifications utilisent des bases temporaires :
-
-```bash
-php tests/orders-and-deletion.php
-php tests/order-filters.php
-php tests/stock.php
-```
-
 La liste des commandes se filtre par date de début, date de fin et statut.
 Les gestionnaires et admins peuvent aussi choisir un client, y compris un client
 supprimé pour retrouver ses anciennes commandes. Un utilisateur ne voit que ses
