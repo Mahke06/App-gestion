@@ -228,8 +228,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | Organisation du depot Git, configuration de l'environnement, realisation de la liste et de la pagination des clients, realisation du schema, fonctionnalite du gestionnaire |
-| Membre 2 | Recherche du contexte du projet,gestion des erreurs 404, authentification, deconnexion et protection des routes selon les roles, fonctionnalite de l' utilisateur |
+| Membre 1 | Organisation du depot Git, configuration de l'environnement, realisation de la liste et de la pagination des clients |
+| Membre 2 | Recherche du contexte du projet,gestion des erreurs 404, authentification, deconnexion et protection des routes selon les roles |
 
 ---
 

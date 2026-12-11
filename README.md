@@ -47,3 +47,16 @@ bibliothèque, commandes et paiement pour les comptes connectés ; gestion des c
 pour les gestionnaires et admins. Le middleware relit le compte et son rôle
 en base, redirige les visiteurs vers la connexion et renvoie 401/403 en JSON
 pour les requêtes API. Les contrôles CSRF et de propriété restent dans les contrôleurs.
+
+## Comptes de démonstration
+Email :
+MotDePasse :
+Role :
+
+Email :
+MotDePasse :
+Role :
+
+Email :
+MotDePasse :
+Role :
