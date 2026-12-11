@@ -64,7 +64,7 @@ class CustomerController {
                 Flight::render('customer-form', ['customer' => $customer, 'users' => $repo->users(), 'errors' => $errors]);
                 return;
             }
-            $repo->save($id === null ? null : (int)$customer['id_customer'], $name, $userId);
+            $repo->save($id === null ? null : (int)$customer['id_customer'], $name, $userId, (int)Flight::get('auth.user')['id_user']);
             $_SESSION['customer_notice'] = $id === null ? 'Client créé.' : 'Client modifié.';
             Flight::redirect('/customers', 303);
         });
@@ -76,7 +76,8 @@ class CustomerController {
             if (!$customer) return;
             $input = Flight::request()->data->getData();
             if (($input['confirm'] ?? null) !== '1') { self::error(400, 'Confirmez la suppression du client.'); return; }
-            $repo->delete((int)$customer['id_customer']);
+            $comment = AuditLog::validerCommentaire($input['commentaire'] ?? null);
+            $repo->delete((int)$customer['id_customer'], (int)Flight::get('auth.user')['id_user'], $comment);
             $_SESSION['customer_notice'] = 'Client supprimé.';
             Flight::redirect('/customers', 303);
         });

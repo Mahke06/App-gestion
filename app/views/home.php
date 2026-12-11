@@ -5,6 +5,7 @@
 <body class="auth-page catalogue-page">
 <?php require __DIR__ . '/partials/navigation.php'; ?>
 <main class="catalogue-container">
+    <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
     <?php if (!$catalogue): ?>
         <h1 class="catalogue-title">À découvrir</h1>
         <?php if ($selection): ?>
@@ -30,10 +31,10 @@
             <h1 class="catalogue-title">Tous les jeux</h1>
             <span class="catalogue-count"><?= (int)$total ?> jeu<?= $total > 1 ? 'x' : '' ?></span>
         </div>
-        <form class="catalogue-filters" method="get" action="/games" aria-label="Filtrer les jeux">
+        <form class="catalogue-filters catalogue-sort-filters" method="get" data-auto-filters action="/games" aria-label="Filtrer les jeux">
             <div>
                 <label class="form-label" for="search">Rechercher</label>
-                <input class="form-control" id="search" name="q" type="search" maxlength="100" placeholder="Nom du jeu" value="<?= ProductPresentation::echapperHtml($search) ?>">
+                <?php $searchId = 'search'; require __DIR__ . '/partials/search-input.php'; ?>
             </div>
             <div>
                 <label class="form-label" for="categories">Catégorie</label>
@@ -53,7 +54,15 @@
                     <?php endforeach; ?>
                 </select>
             </div>
-            <button class="btn btn-primary" type="submit">Filtrer</button>
+            <div>
+                <label class="form-label" for="gameSort">Trier par</label>
+                <select class="form-select" id="gameSort" name="sort">
+                    <option value="name_asc"<?= $sort === 'name_asc' ? ' selected' : '' ?>>Nom : A à Z</option>
+                    <option value="name_desc"<?= $sort === 'name_desc' ? ' selected' : '' ?>>Nom : Z à A</option>
+                    <option value="price_asc"<?= $sort === 'price_asc' ? ' selected' : '' ?>>Prix croissant</option>
+                    <option value="price_desc"<?= $sort === 'price_desc' ? ' selected' : '' ?>>Prix décroissant</option>
+                </select>
+            </div>
             <a class="filter-reset" href="/games">Réinitialiser</a>
         </form>
     <?php endif; ?>
@@ -69,7 +78,7 @@
     <?php if ($catalogue && $pages > 1): ?>
         <nav class="catalogue-pagination" aria-label="Pages du catalogue">
             <?php for ($number = 1; $number <= $pages; $number++): ?>
-                <?php $pageUrl = '/games?' . http_build_query(['q' => $search, 'category' => $category, 'platform' => $platform, 'page' => $number]); ?>
+                <?php $pageUrl = '/games?' . http_build_query(['q' => $search, 'category' => $category, 'platform' => $platform, 'sort' => $sort, 'page' => $number]); ?>
                 <a class="btn <?= $number === $page ? 'btn-primary' : 'btn-outline-secondary' ?>" href="<?= ProductPresentation::echapperHtml($pageUrl) ?>"<?= $number === $page ? ' aria-current="page"' : '' ?>><?= $number ?></a>
             <?php endfor; ?>
         </nav>

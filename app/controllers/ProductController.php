@@ -30,14 +30,17 @@ class ProductController {
         $category = filter_var($input['category'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
         $platform = filter_var($input['platform'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
         $page = filter_var($input['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+        $sort = is_string($input['sort'] ?? null) ? $input['sort'] : 'name_asc';
+        if (!in_array($sort, ['name_asc', 'name_desc', 'price_asc', 'price_desc'], true)) $sort = 'name_asc';
         try {
             $repo = self::repository();
-            $result = $repo->catalogue($search, $category, $platform, $page);
+            $result = $repo->catalogue($search, $category, $platform, $page, $sort);
             Flight::render('home', array_merge($result, [
                 'catalogue' => true,
                 'categories' => $repo->categories(),
                 'platforms' => $repo->platforms(),
                 'search' => $search,
+                'sort' => $sort,
                 'category' => $category,
                 'platform' => $platform,
             ]));
@@ -151,11 +154,14 @@ class ProductController {
         }
         try {
             $product = self::repository()->find($id);
+            $unavailable = !$product;
+            $viewerId = filter_var($_SESSION['user']['id_user'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if (!$product && $viewerId) $product = self::repository()->findPurchased($id, $viewerId);
             if (!$product) {
                 self::error(404, 'Jeu introuvable', 'Ce jeu ne figure pas dans le catalogue.');
                 return;
             }
-            Flight::render('product', compact('product'));
+            Flight::render('product', compact('product', 'unavailable'));
         } catch (PDOException $e) {
             error_log($e->getMessage());
             self::error(503, 'Jeu indisponible', 'Réessayez dans quelques instants.');

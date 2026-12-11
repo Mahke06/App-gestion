@@ -4,3 +4,5 @@
 <link rel="stylesheet" href="/css/bootstrap.min.css">
 <link rel="stylesheet" href="/css/auth.css">
 <script src="/js/bootstrap.min.js" defer></script>
+
+<script src="/js/filters.js" defer></script>

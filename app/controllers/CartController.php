@@ -6,7 +6,7 @@ class CartController {
 
     private static function changed() {
         if (self::ajax()) Flight::json(['success' => true, 'count' => array_sum($_SESSION['cart'] ?? [])]);
-        else Flight::redirect('/cart', 303);
+        else Flight::redirect('/games#cartDrawer', 303);
     }
 
     private static function token() {
@@ -39,19 +39,15 @@ class CartController {
         return compact('lines', 'total', 'missing');
     }
 
-    public static function index() { self::afficherCart(false); }
-
-    public static function panel() { self::afficherCart(true); }
-
-    private static function afficherCart($panel) {
+    public static function panel() {
         Flight::response()->header('Cache-Control', 'no-store');
         try {
             $snapshot = self::instantanePanier();
             foreach ($snapshot['missing'] as $id) unset($_SESSION['cart'][$id]);
             if ($snapshot['missing']) unset($_SESSION['checkout_token']);
             $_SESSION['checkout_token'] ??= bin2hex(random_bytes(32));
-            Flight::render($panel ? 'partials/cart-content' : 'cart', array_merge($snapshot, [
-                'cartContext' => (Flight::request()->query->context === 'page') ? 'page' : 'drawer',
+            Flight::render('partials/cart-content', array_merge($snapshot, [
+                'cartContext' => 'drawer',
                 'error' => $_SESSION['cart_error'] ?? '',
                 'checkoutToken' => $_SESSION['checkout_token'],
             ]));
@@ -84,7 +80,7 @@ class CartController {
             if (self::ajax()) Flight::json(['success' => false, 'error' => 'Le jeu ne peut pas être ajouté pour le moment.'], 503);
             else {
                 $_SESSION['cart_error'] = 'Le jeu ne peut pas être ajouté pour le moment.';
-                Flight::redirect('/cart', 303);
+                Flight::redirect('/games#cartDrawer', 303);
             }
         }
     }
@@ -118,7 +114,7 @@ class CartController {
         Flight::response()->header('Cache-Control', 'no-store');
         $csrf = Flight::request()->data->csrf_token;
         if (!is_string($csrf) || !hash_equals($_SESSION['csrf_token'], $csrf)) {
-            Flight::json(['success' => false, 'error' => 'Formulaire expiré. Rechargez le panier.'], 403);
+            OutilsCrud::afficherErreur(403, 'Commande non confirmée', 'Formulaire expiré. Rechargez le panier.');
             return;
         }
         try {
@@ -126,38 +122,37 @@ class CartController {
             $userId = (int)$user['id_user'];
             $token = Flight::request()->data->checkout_token;
             if (is_string($token) && isset($_SESSION['checkout_results'][$token]) && $_SESSION['checkout_results'][$token]['user_id'] === (int)$userId) {
-                Flight::json($_SESSION['checkout_results'][$token]['response']);
+                Flight::redirect($_SESSION['checkout_results'][$token]['response']['url'], 303);
                 return;
             }
             $cart = $_SESSION['cart'] ?? [];
             if (!$cart) {
-                Flight::json(['success' => false, 'error' => 'Votre panier est vide.'], 422);
+                OutilsCrud::afficherErreur(422, 'Commande non confirmée', 'Votre panier est vide.');
                 return;
             }
             if (!is_string($token) || !isset($_SESSION['checkout_token']) || !hash_equals($_SESSION['checkout_token'], $token)) {
-                Flight::json(['success' => false, 'error' => 'Le panier a changé. Rechargez la page.'], 409);
+                OutilsCrud::afficherErreur(409, 'Commande non confirmée', 'Le panier a changé. Rechargez la page.');
                 return;
             }
             $order = (new OrderRepository(Flight::db()))->createFromCart($user, $cart);
             $response = [
                 'success' => true,
-                'payment' => true,
-                'simulated' => true,
+                'payment' => false,
                 'order_id' => $order['id'],
                 'reference' => 'CMD-' . str_pad((string)$order['id'], 5, '0', STR_PAD_LEFT),
                 'total' => ProductPresentation::formaterPrix($order['total']),
-                'url' => '/orders?order=' . $order['id'],
+                'url' => '/orders/' . $order['id'],
             ];
             $_SESSION['cart'] = [];
             unset($_SESSION['checkout_token']);
             $_SESSION['checkout_results'][$token] = ['user_id' => (int)$userId, 'response' => $response];
             $_SESSION['checkout_results'] = array_slice($_SESSION['checkout_results'], -5, null, true);
-            Flight::json($response);
+            Flight::redirect($response['url'], 303);
         } catch (DomainException $e) {
-            Flight::json(['success' => false, 'error' => $e->getMessage()], 409);
+            OutilsCrud::afficherErreur(409, 'Commande non confirmée', $e->getMessage());
         } catch (PDOException $e) {
             error_log($e->getMessage());
-            Flight::json(['success' => false, 'error' => 'Le paiement a échoué. Votre panier est conservé.'], 503);
+            OutilsCrud::afficherErreur(503, 'Commande non confirmée', 'La commande a échoué. Votre panier est conservé.');
         }
     }
 }

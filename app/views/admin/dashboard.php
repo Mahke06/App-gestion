@@ -1,8 +1,8 @@
 <?php
 $title = $title ?? 'Tableau de bord';
 $formatDate = static function ($value, $format) {
-    $date = new DateTimeImmutable($value);
-    return $date->format($format);
+    $date = new DateTimeImmutable($value, new DateTimeZone('UTC'));
+    return $date->setTimezone(new DateTimeZone('Indian/Antananarivo'))->format($format);
 };
 ?>
 <!DOCTYPE html>
@@ -11,27 +11,35 @@ $formatDate = static function ($value, $format) {
 <body class="auth-page catalogue-page dashboard-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
 <main class="catalogue-container dashboard-container">
+    <?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
     <header class="dashboard-heading">
         <h1 class="catalogue-title">Tableau de bord</h1>
-        <p>Vue générale de l’activité de GAMESTORE</p>
+
     </header>
+
+    <form class="dashboard-period" method="get" data-auto-filters action="/dashboard">
+        <div><label class="form-label" for="dashboardStart">Du</label><input class="form-control" id="dashboardStart" name="start" type="date" required value="<?= ProductPresentation::echapperHtml($startValue) ?>"></div>
+        <div><label class="form-label" for="dashboardEnd">Au</label><input class="form-control" id="dashboardEnd" name="end" type="date" required value="<?= ProductPresentation::echapperHtml($endValue) ?>"></div>
+        <a href="/dashboard">7 derniers jours</a>
+    </form>
+    <?php if ($periodError): ?><p class="alert alert-danger" role="alert"><?= ProductPresentation::echapperHtml($periodError) ?></p><?php endif; ?>
 
     <section class="dashboard-stats" aria-label="Indicateurs du magasin">
         <article class="dashboard-stat">
             <strong><?= (int)$summary['order_count'] ?></strong>
-            <span>Commandes</span>
+            <span>Commandes sur la période</span>
         </article>
         <article class="dashboard-stat">
             <strong><?= ProductPresentation::echapperHtml(ProductPresentation::formaterPrix($summary['revenue'])) ?></strong>
             <span>Chiffre d’affaires</span>
         </article>
         <article class="dashboard-stat">
-            <strong><?= (int)$summary['product_count'] ?></strong>
-            <span>Jeux au catalogue</span>
+            <strong><?= (int)$summary['today_count'] ?></strong>
+            <span>Commandes du jour</span>
         </article>
         <article class="dashboard-stat">
-            <strong><?= (int)$summary['customer_count'] ?></strong>
-            <span>Clients</span>
+            <strong><?= (int)$summary['pending_count'] ?></strong>
+            <span>En attente sur la période</span>
         </article>
     </section>
 
@@ -39,8 +47,8 @@ $formatDate = static function ($value, $format) {
         <section class="dashboard-panel dashboard-chart-panel" aria-labelledby="revenueChartHeading">
             <h2 id="revenueChartHeading">Évolution du chiffre d’affaires</h2>
             <svg class="dashboard-chart" viewBox="0 0 640 260" role="img" aria-labelledby="revenueChartTitle revenueChartDescription">
-                <title id="revenueChartTitle">Chiffre d’affaires des sept derniers jours</title>
-                <desc id="revenueChartDescription">Les ventes sont calculées à partir des paiements enregistrés dans le journal d’audit.</desc>
+                <title id="revenueChartTitle">Chiffre d’affaires sur la période sélectionnée</title>
+                <desc id="revenueChartDescription">Montants des commandes payées, calculés avec les prix unitaires enregistrés.</desc>
                 <g class="dashboard-chart-grid" aria-hidden="true">
                     <line x1="20" y1="43" x2="620" y2="43"></line>
                     <line x1="20" y1="84" x2="620" y2="84"></line>
@@ -56,7 +64,8 @@ $formatDate = static function ($value, $format) {
                 <?php endforeach; ?>
             </svg>
             <div class="dashboard-chart-labels" aria-hidden="true">
-                <?php foreach ($chartData as $point): ?>
+                <?php foreach ($labelIndices as $labelIndex): ?>
+                    <?php $point = $chartData[$labelIndex]; ?>
                     <span><?= ProductPresentation::echapperHtml($formatDate($point['day'], 'd/m')) ?></span>
                 <?php endforeach; ?>
             </div>
@@ -67,7 +76,7 @@ $formatDate = static function ($value, $format) {
             <?php if ($recentOrders): ?>
                 <div class="table-responsive">
                     <table class="table orders-table dashboard-table">
-                        <thead><tr><th scope="col">N°</th><th scope="col">Client</th><th scope="col">Date</th><th scope="col">Montant</th></tr></thead>
+                        <thead><tr><th scope="col">N°</th><th scope="col">Client</th><th scope="col">Date</th><th scope="col">Statut</th><th scope="col">Montant</th></tr></thead>
                         <tbody>
                         <?php foreach ($recentOrders as $order): ?>
                             <?php $orderDate = $order['date_creation'] !== '' ? $formatDate($order['date_creation'], 'd/m/Y') : '—'; ?>
@@ -75,6 +84,7 @@ $formatDate = static function ($value, $format) {
                                 <td>#<?= (int)$order['id_order'] ?></td>
                                 <td><?= ProductPresentation::echapperHtml($order['nom_customer']) ?></td>
                                 <td><?= ProductPresentation::echapperHtml($orderDate) ?></td>
+                                <td><?= ProductPresentation::echapperHtml($order['statut']) ?></td>
                                 <td><?= ProductPresentation::echapperHtml(ProductPresentation::formaterPrix($order['total'])) ?></td>
                             </tr>
                         <?php endforeach; ?>
@@ -82,7 +92,7 @@ $formatDate = static function ($value, $format) {
                     </table>
                 </div>
             <?php else: ?>
-                <p class="dashboard-empty">Aucune commande enregistrée.</p>
+                <p class="dashboard-empty">Aucune commande sur cette période.</p>
             <?php endif; ?>
         </section>
     </div>
@@ -106,7 +116,7 @@ $formatDate = static function ($value, $format) {
                 </table>
             </div>
         <?php else: ?>
-            <p class="dashboard-empty">Aucune activité enregistrée.</p>
+            <p class="dashboard-empty">Aucune activité sur cette période.</p>
         <?php endif; ?>
     </section>
 </main>
