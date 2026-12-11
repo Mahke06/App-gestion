@@ -23,6 +23,9 @@
                     <?php if ($registered): ?>
                         <div class="alert alert-success" role="status">Compte créé.</div>
                     <?php endif; ?>
+                    <?php if ($resetSuccess): ?>
+                        <div class="alert alert-success" role="status">Mot de passe modifié.</div>
+                    <?php endif; ?>
                     <?php if ($error !== ''): ?>
                         <div class="alert alert-danger" role="alert"><?= $escape($error) ?></div>
                     <?php endif; ?>
@@ -38,6 +41,7 @@
                         </div>
                         <button class="btn btn-primary w-100" type="submit">Se connecter</button>
                     </form>
+                    <p class="auth-footer"><a href="/forgot-password">Mot de passe oublié ?</a></p>
                     <p class="auth-footer">Pas encore de compte ? <a href="/register">S'inscrire</a></p>
                 </div>
             </div>

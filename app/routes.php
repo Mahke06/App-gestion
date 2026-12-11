@@ -9,9 +9,11 @@ require_once __DIR__ . '/controllers/CustomerController.php';
 require_once __DIR__ . '/services/Validator.php';
 require_once __DIR__ . '/services/UserService.php';
 require_once __DIR__ . '/services/RegistrationConfirmation.php';
+require_once __DIR__ . '/services/PasswordResetService.php';
 require_once __DIR__ . '/services/ProductPresentation.php';
 require_once __DIR__ . '/services/OutilsCrud.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
+require_once __DIR__ . '/repositories/PasswordResetRepository.php';
 require_once __DIR__ . '/repositories/ProductRepository.php';
 require_once __DIR__ . '/repositories/StockRepository.php';
 require_once __DIR__ . '/repositories/OrderRepository.php';
@@ -69,6 +71,10 @@ Flight::route('GET /register/confirmation', ['AuthController', 'showRegistration
 Flight::route('POST /register/confirmation', ['AuthController', 'confirmRegistration']);
 Flight::route('GET /login', ['AuthController', 'showLogin']);
 Flight::route('POST /login', ['AuthController', 'postLogin']);
+Flight::route('GET /forgot-password', ['AuthController', 'showForgot']);
+Flight::route('POST /forgot-password', ['AuthController', 'postForgot']);
+Flight::route('GET /reset-password', ['AuthController', 'showReset']);
+Flight::route('POST /reset-password', ['AuthController', 'postReset']);
 
 // Le panier et ses actions sont réservés au rôle Utilisateur.
 Flight::route('GET /cart/panel', ['CartController', 'panel'])->addMiddleware($buyer);

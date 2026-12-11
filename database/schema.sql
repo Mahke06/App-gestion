@@ -104,3 +104,15 @@ CREATE TABLE auditlog(
   commentaire TEXT,
   FOREIGN KEY (id_user) REFERENCES user(id_user)
 );
+
+CREATE TABLE password_reset(
+  id_reset INTEGER PRIMARY KEY AUTOINCREMENT,
+  id_user INTEGER NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TEXT NOT NULL,
+  used_at TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (id_user) REFERENCES user(id_user)
+);
+
+CREATE INDEX idx_password_reset_user_created_at ON password_reset(id_user, created_at);

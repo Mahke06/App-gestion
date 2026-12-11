@@ -115,8 +115,15 @@ class AuthController {
             return;
         }
         $registered = !empty($_SESSION['registered']);
+        $resetSuccess = !empty($_SESSION['reset_success']);
         unset($_SESSION['registered']);
-        Flight::render('auth/login', ['email' => '', 'error' => '', 'registered' => $registered]);
+        unset($_SESSION['reset_success']);
+        Flight::render('auth/login', [
+            'email' => '',
+            'error' => '',
+            'registered' => $registered,
+            'resetSuccess' => $resetSuccess,
+        ]);
     }
 
     public static function postLogin() {
@@ -139,7 +146,159 @@ class AuthController {
             error_log($e->getMessage());
             $error = 'La base de données est indisponible. Réessayez plus tard.';
         }
-        Flight::render('auth/login', ['email' => $email, 'error' => $error, 'registered' => false]);
+        Flight::render('auth/login', [
+            'email' => $email,
+            'error' => $error,
+            'registered' => false,
+            'resetSuccess' => false,
+        ]);
+    }
+
+    public static function showForgot() {
+        Flight::response()->header('Cache-Control', 'no-store');
+        Flight::render('auth/forgot-password', [
+            'sent' => false,
+            'email' => '',
+            'error' => '',
+            'resetLink' => null,
+        ]);
+    }
+
+    private static function afficherLienReinitialisationEnLocal(): bool {
+        $host = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST);
+        $host = is_string($host) ? trim(strtolower($host), '[]') : '';
+        $remote = strtolower($_SERVER['REMOTE_ADDR'] ?? '');
+        if (str_starts_with($remote, '::ffff:')) $remote = substr($remote, 7);
+
+        $localHost = in_array($host, ['localhost', '127.0.0.1', '::1'], true);
+        $localAddress = $remote === '::1'
+            || (filter_var($remote, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) && str_starts_with($remote, '127.'));
+        return $localHost && $localAddress;
+    }
+
+    public static function postForgot() {
+        Flight::response()->header('Cache-Control', 'no-store');
+        if (!OutilsCrud::verifierJetonCsrf('Mot de passe oublié', 'Formulaire expiré. Rechargez la page.')) return;
+
+        $input = Flight::request()->data->getData();
+        $email = strtolower(OutilsCrud::texte($input['email'] ?? ''));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254) {
+            Flight::render('auth/forgot-password', [
+                'sent' => false,
+                'email' => $email,
+                'error' => 'Saisissez une adresse e-mail valide.',
+                'resetLink' => null,
+            ]);
+            return;
+        }
+
+        try {
+            $resetLink = (new PasswordResetService(Flight::db()))->demanderReinitialisation($email);
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            OutilsCrud::afficherErreur(503, 'Réinitialisation indisponible', 'Réessayez dans quelques instants.');
+            return;
+        } catch (RuntimeException $e) {
+            error_log($e->getMessage());
+            OutilsCrud::afficherErreur(503, 'Réinitialisation indisponible', 'Réessayez dans quelques instants.');
+            return;
+        }
+
+        Flight::render('auth/forgot-password', [
+            'sent' => true,
+            'email' => '',
+            'error' => '',
+            'resetLink' => self::afficherLienReinitialisationEnLocal() ? $resetLink : null,
+        ]);
+    }
+
+    private static function resetPage(bool $valid, string $token = '', array $errors = [], string $error = '') {
+        Flight::response()->header('Cache-Control', 'no-store');
+        Flight::response()->header('Referrer-Policy', 'no-referrer');
+        Flight::response()->header('X-Robots-Tag', 'noindex');
+        Flight::render('auth/reset-password', compact('valid', 'token', 'errors', 'error'));
+    }
+
+    private static function resetFormGrantIsValid(string $token): bool {
+        $grant = $_SESSION['password_reset_form'] ?? null;
+        return is_array($grant)
+            && isset($grant['token_hash'], $grant['expires_at'])
+            && is_string($grant['token_hash'])
+            && is_int($grant['expires_at'])
+            && $grant['expires_at'] > time()
+            && hash_equals($grant['token_hash'], hash('sha256', $token));
+    }
+
+    public static function showReset() {
+        $tokenValue = Flight::request()->query->token ?? '';
+        $token = is_string($tokenValue) ? $tokenValue : '';
+        try {
+            $valid = $token !== '' && (new PasswordResetService(Flight::db()))->jetonValide($token);
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            OutilsCrud::afficherErreur(503, 'Réinitialisation indisponible', 'Réessayez dans quelques instants.');
+            return;
+        }
+        if ($valid) {
+            $_SESSION['password_reset_form'] = [
+                'token_hash' => hash('sha256', $token),
+                'expires_at' => time() + PasswordResetService::DUREE_FORMULAIRE,
+            ];
+        }
+        self::resetPage(
+            $valid,
+            $valid ? $token : '',
+            [],
+            $valid ? '' : 'Ce lien de réinitialisation est invalide ou expiré.'
+        );
+    }
+
+    public static function postReset() {
+        Flight::response()->header('Cache-Control', 'no-store');
+        Flight::response()->header('Referrer-Policy', 'no-referrer');
+        Flight::response()->header('X-Robots-Tag', 'noindex');
+        if (!OutilsCrud::verifierJetonCsrf('Réinitialisation du mot de passe', 'Formulaire expiré. Rechargez la page.')) return;
+
+        $input = Flight::request()->data->getData();
+        $token = is_string($input['token'] ?? null) ? $input['token'] : '';
+        $password = is_string($input['password'] ?? null) ? $input['password'] : '';
+        $confirmation = is_string($input['confirmation'] ?? null) ? $input['confirmation'] : '';
+        $errors = [];
+
+        if (strlen($password) < 8 || strlen($password) > 72) {
+            $errors['password'] = 'Le mot de passe doit contenir entre 8 et 72 octets.';
+        } elseif ($password !== $confirmation) {
+            $errors['confirmation'] = 'La confirmation ne correspond pas au mot de passe.';
+        }
+
+        try {
+            $service = new PasswordResetService(Flight::db());
+            $formGrantValid = self::resetFormGrantIsValid($token);
+            if (!$service->jetonValide($token) && !$formGrantValid) {
+                Flight::response()->status(410);
+                self::resetPage(false, '', [], 'Ce lien de réinitialisation est invalide ou expiré.');
+                return;
+            }
+            if ($errors) {
+                self::resetPage(true, $token, $errors);
+                return;
+            }
+            $service->reinitialiserMotDePasse($token, $password, $formGrantValid);
+        } catch (DomainException $e) {
+            Flight::response()->status(410);
+            self::resetPage(false, '', [], 'Ce lien de réinitialisation est invalide ou expiré.');
+            return;
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            OutilsCrud::afficherErreur(503, 'Réinitialisation indisponible', 'Réessayez dans quelques instants.');
+            return;
+        }
+
+        $_SESSION = [];
+        session_regenerate_id(true);
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        $_SESSION['reset_success'] = true;
+        Flight::redirect('/login', 303);
     }
 
     public static function profile() {
