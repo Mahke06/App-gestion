@@ -39,6 +39,12 @@ try {
     refused(fn() => $products->deletePlatform($platform, 2), 'plateforme contenant des jeux actifs protégée');
     verify($auditBefore === 2, 'actions de gestion du magasin présentes dans le journal');
     $id = $orders->createFromCart($buyer, [$game => 2])['id'];
+    $initialHistory = $orders->historiqueStatuts($id);
+    verify(count($initialHistory) === 1
+        && $initialHistory[0]['ancien_statut'] === null
+        && $initialHistory[0]['nouveau_statut'] === 'En attente'
+        && $initialHistory[0]['utilisateur'] === 'Client test',
+        'statut initial enregistré avec date et utilisateur');
     verify((int)$db->query('SELECT COUNT(*) FROM auditlog')->fetchColumn() === $auditBefore, 'création de commande absente du journal d’audit');
     // Une autre connexion doit voir la commande avant tout paiement.
     $reader = new PDO('sqlite:' . $path, null, null, $options);
@@ -52,6 +58,11 @@ try {
     verify((int)$db->query('SELECT COUNT(*) FROM auditlog')->fetchColumn() === $auditBefore, 'modification de commande absente du journal d’audit');
     verify($changed['total'] === 300000.0, 'modification avec le prix unitaire enregistré, pas le nouveau prix');
     $orders->modifier($id, 1, [], 'payer');
+    $paidHistory = $orders->historiqueStatuts($id);
+    verify(count($paidHistory) === 2
+        && $paidHistory[1]['ancien_statut'] === 'En attente'
+        && $paidHistory[1]['nouveau_statut'] === 'Payée',
+        'passage au statut Payée ajouté à l’historique');
     verify((int)$db->query('SELECT COUNT(*) FROM auditlog')->fetchColumn() === $auditBefore, 'paiement absent du journal d’audit');
     refused(fn() => $orders->modifier($id, 1, [], 'annuler'), 'annulation refusée après paiement');
     refused(fn() => $orders->modifier($id, 1, [$game => 2], 'modifier'), 'modification refusée après paiement');
@@ -98,6 +109,11 @@ try {
     verify((int)$db->query('SELECT id_customer FROM orders WHERE id_order=' . $next)->fetchColumn() !== $oldCustomer, 'nouvelle commande reliée à un client actif');
     $auditBeforeCancel = (int)$db->query('SELECT COUNT(*) FROM auditlog')->fetchColumn();
     $orders->modifier($next, 1, [], 'annuler');
+    $cancelHistory = $orders->historiqueStatuts($next);
+    verify(count($cancelHistory) === 2
+        && $cancelHistory[1]['ancien_statut'] === 'En attente'
+        && $cancelHistory[1]['nouveau_statut'] === 'Annulée',
+        'passage au statut Annulée ajouté à l’historique');
     verify((int)$db->query('SELECT COUNT(*) FROM auditlog')->fetchColumn() === $auditBeforeCancel, 'annulation de commande absente du journal d’audit');
     verify($orders->find($next, 1)['statut'] === 'Annulée', 'commande annulée conservée en base');
     verify($orders->find($next, 1)['total'] === 0.0, 'total de commande annulée à zéro');

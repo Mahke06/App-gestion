@@ -34,6 +34,11 @@ class OrderRepository {
             $query = $this->pdo->prepare('INSERT INTO orders(id_customer, id_statut) VALUES (?, ?)');
             $query->execute([$customer, $pendingStatus]);
             $id = (int)$this->pdo->lastInsertId();
+            $history = $this->pdo->prepare(
+                'INSERT INTO order_status_history(id_order, ancien_id_statut, nouveau_id_statut, id_user)
+                 VALUES (?, NULL, ?, ?)'
+            );
+            $history->execute([$id, $pendingStatus, (int)$user['id_user']]);
             $line = $this->pdo->prepare('INSERT INTO orderline(id_order, id_product, qte, prix_unitaire) VALUES (?, ?, ?, ?)');
             $total = 0;
             foreach ($cart as $productId => $quantity) {
@@ -50,7 +55,7 @@ class OrderRepository {
     }
 
     // Une commande ne peut changer que tant qu'elle est en attente.
-    public function modifier($id, $userId, array $quantities, $action) {
+    public function modifier($id, $userId, array $quantities, $action, ?int $actorUserId = null) {
         $this->pdo->beginTransaction();
         try {
             // SQLite : prendre le verrou d’écriture avant de lire la commande.
@@ -105,6 +110,20 @@ class OrderRepository {
                 $query = $this->pdo->prepare('UPDATE orders SET id_statut=(SELECT id_statut FROM statut_commande WHERE libelle=?) WHERE id_order=? AND id_statut=?');
                 $query->execute([$status, $id, $order['id_statut']]);
                 if ($query->rowCount() !== 1) throw new DomainException('Le statut de la commande a changé.');
+                $newStatusId = $this->pdo->prepare('SELECT id_statut FROM statut_commande WHERE libelle = ?');
+                $newStatusId->execute([$status]);
+                $newStatusId = $newStatusId->fetchColumn();
+                if ($newStatusId === false) throw new DomainException('Le statut de commande est absent de la base.');
+                $history = $this->pdo->prepare(
+                    'INSERT INTO order_status_history(id_order, ancien_id_statut, nouveau_id_statut, id_user)
+                     VALUES (?, ?, ?, ?)'
+                );
+                $history->execute([
+                    $id,
+                    (int)$order['id_statut'],
+                    (int)$newStatusId,
+                    $actorUserId ?? (int)$order['id_user'],
+                ]);
             }
             $updated = $this->find($id, $userId);
             $total = $updated['total'];
@@ -202,7 +221,8 @@ class OrderRepository {
     }
 
     public function find($id, $userId) {
-        $query = $this->pdo->prepare('SELECT o.id_order, o.id_statut, o.created_at, s.libelle AS statut, c.nom_customer, u.email
+        $query = $this->pdo->prepare('SELECT o.id_order, o.id_statut, o.created_at, s.libelle AS statut,
+                c.nom_customer, u.id_user, u.email
             FROM orders o
             JOIN statut_commande s ON s.id_statut=o.id_statut
             JOIN customer c ON c.id_customer = o.id_customer
@@ -224,5 +244,18 @@ class OrderRepository {
         $order['total'] = $order['statut'] === 'Annulée' ? 0.0
             : (float)array_sum(array_map(fn($line) => $line['qte'] * $line['prix_unitaire'], $order['lines']));
         return $order;
+    }
+
+    public function historiqueStatuts(int $idOrder): array {
+        $query = $this->pdo->prepare('SELECT h.changed_at, old_status.libelle AS ancien_statut,
+                new_status.libelle AS nouveau_statut, u.nom_user AS utilisateur
+            FROM order_status_history h
+            LEFT JOIN statut_commande old_status ON old_status.id_statut = h.ancien_id_statut
+            JOIN statut_commande new_status ON new_status.id_statut = h.nouveau_id_statut
+            JOIN user u ON u.id_user = h.id_user
+            WHERE h.id_order = ?
+            ORDER BY h.changed_at, h.id_history');
+        $query->execute([$idOrder]);
+        return $query->fetchAll();
     }
 }
