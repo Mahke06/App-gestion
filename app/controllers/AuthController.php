@@ -305,6 +305,7 @@ class AuthController {
         $user = Flight::get('auth.user');
         $id = (int)$user['id_user'];
         try {
+            $preferences = (new UserPreferenceRepository(Flight::db()))->trouverPourUtilisateur($id);
             $isStaff = in_array($user['role'], ['Gestionnaire', 'Admin'], true);
             if ($isStaff) {
                 $dashboard = new DashboardRepository(Flight::db());
@@ -323,8 +324,16 @@ class AuthController {
                 'profileErrors' => $_SESSION['profile_errors'] ?? [],
                 'profileValues' => $_SESSION['profile_values'] ?? ['nom_user' => $user['nom_user'], 'email' => $user['email']],
                 'passwordErrors' => $_SESSION['password_errors'] ?? [],
+                'preferences' => array_merge($preferences, $_SESSION['preferences_values'] ?? []),
+                'preferencesErrors' => $_SESSION['preferences_errors'] ?? [],
             ], $summary));
-            unset($_SESSION['profile_errors'], $_SESSION['password_errors'], $_SESSION['profile_values']);
+            unset(
+                $_SESSION['profile_errors'],
+                $_SESSION['password_errors'],
+                $_SESSION['profile_values'],
+                $_SESSION['preferences_values'],
+                $_SESSION['preferences_errors']
+            );
         } catch (PDOException $e) {
             error_log($e->getMessage());
             Flight::response()->status(503);
@@ -366,6 +375,59 @@ class AuthController {
         } catch (PDOException $e) {
             error_log($e->getMessage());
             $_SESSION['profile_errors'] = ['_global' => 'Le profil n’a pas pu être enregistré.'];
+        }
+        Flight::redirect('/profil', 303);
+    }
+
+    public static function modifierPreferences() {
+        if (!OutilsCrud::verifierJetonCsrf('Préférences indisponibles', 'Formulaire expiré. Rechargez la page.')) return;
+
+        $user = Flight::get('auth.user');
+        $input = Flight::request()->data->getData();
+        $language = is_string($input['language'] ?? null) ? $input['language'] : '';
+        $notificationsValue = $input['notifications_enabled'] ?? null;
+        $validNotificationValues = ['0', '1', 0, 1];
+        $errors = [];
+
+        if (!in_array($language, UserPreferenceRepository::LANGUES, true)) {
+            $errors['language'] = 'Choisissez une langue disponible.';
+        }
+        if (!in_array($notificationsValue, $validNotificationValues, true)) {
+            $errors['notifications_enabled'] = 'Choisissez une option de notification valide.';
+        }
+
+        if ($errors) {
+            $_SESSION['preferences_values'] = [
+                'language' => in_array($language, UserPreferenceRepository::LANGUES, true) ? $language : 'fr',
+                'notifications_enabled' => in_array($notificationsValue, $validNotificationValues, true)
+                    ? (int)$notificationsValue
+                    : 1,
+            ];
+            $_SESSION['preferences_errors'] = $errors;
+            Flight::redirect('/profil', 303);
+            return;
+        }
+
+        try {
+            (new UserPreferenceRepository(Flight::db()))->enregistrer(
+                (int)$user['id_user'],
+                $language,
+                (string)$notificationsValue === '1'
+            );
+            $_SESSION['profile_notice'] = 'Préférences enregistrées.';
+        } catch (DomainException $e) {
+            $_SESSION['preferences_errors'] = ['_global' => $e->getMessage()];
+            $_SESSION['preferences_values'] = [
+                'language' => $language,
+                'notifications_enabled' => (int)$notificationsValue,
+            ];
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            $_SESSION['preferences_errors'] = ['_global' => 'Les préférences n’ont pas pu être enregistrées.'];
+            $_SESSION['preferences_values'] = [
+                'language' => $language,
+                'notifications_enabled' => (int)$notificationsValue,
+            ];
         }
         Flight::redirect('/profil', 303);
     }

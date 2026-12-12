@@ -21,6 +21,14 @@ CREATE TABLE user(
   FOREIGN KEY (id_role) REFERENCES roles(id_role)
 );
 
+CREATE TABLE user_preference(
+  id_user INTEGER PRIMARY KEY,
+  lang TEXT NOT NULL DEFAULT 'fr' CHECK (lang IN ('fr', 'en')),
+  notifications_active INTEGER NOT NULL DEFAULT 1 CHECK (notifications_active IN (0, 1)),
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (id_user) REFERENCES user(id_user) ON DELETE CASCADE
+);
+
 CREATE TABLE customer(
   id_customer INTEGER PRIMARY KEY AUTOINCREMENT,
   id_user INTEGER NOT NULL,

@@ -13,6 +13,7 @@ require_once __DIR__ . '/services/PasswordResetService.php';
 require_once __DIR__ . '/services/ProductPresentation.php';
 require_once __DIR__ . '/services/OutilsCrud.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
+require_once __DIR__ . '/repositories/UserPreferenceRepository.php';
 require_once __DIR__ . '/repositories/PasswordResetRepository.php';
 require_once __DIR__ . '/repositories/ProductRepository.php';
 require_once __DIR__ . '/repositories/StockRepository.php';
@@ -91,6 +92,7 @@ Flight::route('POST /cart/remove', ['CartController', 'remove'])->addMiddleware(
 Flight::route('GET /profil', ['AuthController', 'profile'])->addMiddleware($member);
 Flight::route('POST /profil/modifier', ['AuthController', 'modifierProfil'])->addMiddleware($member);
 Flight::route('POST /profil/mot-de-passe', ['AuthController', 'modifierMotDePasse'])->addMiddleware($member);
+Flight::route('POST /profil/preferences', ['AuthController', 'modifierPreferences'])->addMiddleware($member);
 Flight::route('GET /bibliotheque', ['AuthController', 'bibliotheque'])->addMiddleware($member);
 Flight::route('POST /logout', ['AuthController', 'logout'])->addMiddleware($member);
 Flight::route('GET /orders', ['OrderController', 'index'])->addMiddleware($member);

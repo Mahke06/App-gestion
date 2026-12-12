@@ -24,7 +24,7 @@
 
 - [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
 - [x] Vérification de l'adresse e-mail fonctionnelle
-- [ ] Journal des actions sensibles consultable par l'administrateur
+- [x] Journal des actions sensibles consultable par l'administrateur
 - [x] Historique des changements de statut visible dans le détail d'une commande
 - [ ] Les tests de sécurité de la partie 1 sont réussis
 
@@ -36,12 +36,12 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
+| 1 | Corbeille et restauration | Terminé | … |
 | 2 | Alertes du tableau de bord | À faire | … |
-| 3 | Préférences de l'utilisateur | À faire | … |
+| 3 | Préférences de l'utilisateur | En cours | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
-| 5 | Contrôle qualité final | À faire | … |
-| 6 | Jalon final du niveau 3 et démonstration | À faire | … |
+| 5 | Contrôle qualité final | En cours | … |
+| 6 | Jalon final du niveau 3 et démonstration | En cours | … |
 
 ---
 
@@ -92,11 +92,11 @@ La restauration ne reactive que l’element choisi. Un jeu ne peut etre restaure
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | … | … |
 | Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Activation et désactivation des notifications | [x] | … | … |
+| Préférences enregistrées côté serveur | [x] | … | … |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | … | … |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
@@ -141,7 +141,7 @@ La restauration ne reactive que l’element choisi. Un jeu ne peut etre restaure
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
 - [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
+- [x] `schema.sql` et `seed.sql` à jour
 - [ ] Note de recherche complète, sources incluses
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
