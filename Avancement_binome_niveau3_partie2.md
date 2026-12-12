@@ -22,10 +22,10 @@
 
 ## Prérequis : niveau 3, partie 1 validée
 
-- [ ] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
-- [ ] Vérification de l'adresse e-mail fonctionnelle
-- [ ] Journal des actions sensibles consultable par l'administrateur
-- [ ] Historique des changements de statut visible dans le détail d'une commande
+- [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
+- [x] Vérification de l'adresse e-mail fonctionnelle
+- [x] Journal des actions sensibles consultable par l'administrateur
+- [x] Historique des changements de statut visible dans le détail d'une commande
 - [ ] Les tests de sécurité de la partie 1 sont réussis
 
 **Points de la partie 1 encore fragiles à corriger avant de continuer :** …
@@ -36,12 +36,12 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
+| 1 | Corbeille et restauration | Terminé | … |
 | 2 | Alertes du tableau de bord | À faire | … |
-| 3 | Préférences de l'utilisateur | À faire | … |
+| 3 | Préférences de l'utilisateur | En cours | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
-| 5 | Contrôle qualité final | À faire | … |
-| 6 | Jalon final du niveau 3 et démonstration | À faire | … |
+| 5 | Contrôle qualité final | En cours | … |
+| 6 | Jalon final du niveau 3 et démonstration | En cours | … |
 
 ---
 
@@ -49,15 +49,15 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | … | … |
+| Restauration d'un élément | [x] | … | … |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | … | … |
+| Restauration et suppression définitive écrites dans le journal | [x] | … | … |
+| Règle appliquée aux données liées lors d'une restauration | [x] | … | … |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+La restauration ne reactive que l’element choisi. Un jeu ne peut etre restaure que si sa categorie et sa plateforme sont actives; un client necessite que le compte associe soit actif. Les commandes lies ne sont jamais restaures ni supprimes en cascade. Les elements encore references par des commandes ou donnes historiques ne peuvent pas etre supprimes définitivement.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
@@ -92,11 +92,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | … | … |
 | Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Activation et désactivation des notifications | [x] | … | … |
+| Préférences enregistrées côté serveur | [x] | … | … |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | … | … |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
@@ -141,7 +141,7 @@
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
 - [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
+- [x] `schema.sql` et `seed.sql` à jour
 - [ ] Note de recherche complète, sources incluses
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**

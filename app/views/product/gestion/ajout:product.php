@@ -10,7 +10,7 @@ $image = ProductPresentation::image($product['img'] ?? null);
 <body class="auth-page catalogue-page management-page">
 <?php require __DIR__ . '/../../partials/navigation.php'; ?>
 <main class="catalogue-container">
-    <?php require __DIR__ . '/../../partials/breadcrumbs.php'; ?>
+    <?php require __DIR__ . '/../../partials/fil-ariane.php'; ?>
     <a class="catalogue-back" href="/gestion/jeux">‹ Retour à la gestion des jeux</a>
     <section class="management-panel management-form-panel">
         <h1 class="catalogue-title"><?= ProductPresentation::echapperHtml($title) ?></h1>

@@ -4,7 +4,7 @@
 <body class="auth-page catalogue-page management-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
 <main class="catalogue-container">
-    <?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
+    <?php require __DIR__ . '/../partials/fil-ariane.php'; ?>
     <header class="management-heading">
         <h1 class="catalogue-title">Gestion des comptes</h1>
         <a class="btn btn-primary" href="/gestion/comptes/nouveau">+ Ajouter un compte</a>

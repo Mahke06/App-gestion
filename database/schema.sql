@@ -21,6 +21,14 @@ CREATE TABLE user(
   FOREIGN KEY (id_role) REFERENCES roles(id_role)
 );
 
+CREATE TABLE user_preference(
+  id_user INTEGER PRIMARY KEY,
+  lang TEXT NOT NULL DEFAULT 'fr' CHECK (lang IN ('fr', 'en')),
+  notifications_active INTEGER NOT NULL DEFAULT 1 CHECK (notifications_active IN (0, 1)),
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (id_user) REFERENCES user(id_user) ON DELETE CASCADE
+);
+
 CREATE TABLE customer(
   id_customer INTEGER PRIMARY KEY AUTOINCREMENT,
   id_user INTEGER NOT NULL,
@@ -116,3 +124,20 @@ CREATE TABLE password_reset(
 );
 
 CREATE INDEX idx_password_reset_user_created_at ON password_reset(id_user, created_at);
+
+
+CREATE TABLE order_status_history(
+  id_history INTEGER PRIMARY KEY AUTOINCREMENT,
+  id_order INTEGER NOT NULL,
+  ancien_id_statut INTEGER,
+  nouveau_id_statut INTEGER NOT NULL,
+  id_user INTEGER NOT NULL,
+  changed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (id_order) REFERENCES orders(id_order),
+  FOREIGN KEY (ancien_id_statut) REFERENCES statut_commande(id_statut),
+  FOREIGN KEY (nouveau_id_statut) REFERENCES statut_commande(id_statut),
+  FOREIGN KEY (id_user) REFERENCES user(id_user)
+);
+
+CREATE INDEX idx_order_status_history_order_changed_at
+  ON order_status_history(id_order, changed_at, id_history);

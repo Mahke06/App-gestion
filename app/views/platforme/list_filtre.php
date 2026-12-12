@@ -4,7 +4,7 @@
 <body class="auth-page catalogue-page platform-filter-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
 <main class="catalogue-container">
-    <?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
+    <?php require __DIR__ . '/../partials/fil-ariane.php'; ?>
     <a class="catalogue-back" href="/platformes">‹ Toutes les plateformes</a>
     <div class="catalogue-section-heading">
         <h1 class="catalogue-title"><?= ProductPresentation::echapperHtml($platform['nom_platforme']) ?></h1>

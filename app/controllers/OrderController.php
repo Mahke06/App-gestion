@@ -72,7 +72,8 @@ class OrderController {
     public static function show($id) {
         try {
             $id = OutilsCrud::entierPositif($id);
-            $order = $id ? (new OrderRepository(Flight::db()))->find($id, self::ownerScope()) : false;
+            $repo = new OrderRepository(Flight::db());
+            $order = $id ? $repo->find($id, self::ownerScope()) : false;
             if (!$order) { OutilsCrud::afficherErreur(404, 'Commande introuvable', 'Cette commande est indisponible.'); return; }
             $total = $order['total'];
             $lines = [];
@@ -84,6 +85,7 @@ class OrderController {
             }
             Flight::render('order-confirmation', [
                 'order' => $order, 'lines' => $lines, 'total' => $total,
+                'statusHistory' => $repo->historiqueStatuts((int)$id),
                 'reference' => 'CMD-' . str_pad((string)$id, 5, '0', STR_PAD_LEFT),
                 'canPay' => Flight::get('auth.user')['role'] === 'Utilisateur',
                 'notice' => OutilsCrud::recupererNotification('order_notice'),
@@ -138,7 +140,8 @@ class OrderController {
             $repo = new OrderRepository(Flight::db());
             $scope = self::ownerScope();
             if (!$repo->find((int)$id, $scope)) { $fail('Commande introuvable.', 404); return; }
-            $result = $repo->modifier((int)$id, $scope, $quantities, $action);
+            $actorId = (int)Flight::get('auth.user')['id_user'];
+            $result = $repo->modifier((int)$id, $scope, $quantities, $action, $actorId);
             if ($json) {
                 Flight::json(['success' => true, 'payment' => $action === 'payer', 'order_id' => (int)$id,
                     'reference' => 'CMD-' . str_pad((string)$id, 5, '0', STR_PAD_LEFT),
@@ -160,7 +163,8 @@ class OrderController {
             $viewer = Flight::get('auth.user');
             $id = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             $manager = in_array($viewer['role'], ['Gestionnaire', 'Admin'], true);
-            $order = $id ? (new OrderRepository(Flight::db()))->find($id, $manager ? null : (int)$viewer['id_user']) : false;
+            $repo = new OrderRepository(Flight::db());
+            $order = $id ? $repo->find($id, $manager ? null : (int)$viewer['id_user']) : false;
             if (!$order) {
                 Flight::json(['error' => 'Commande introuvable.'], 404);
                 return;
@@ -188,6 +192,7 @@ class OrderController {
                 'can_pay' => !$manager,
                 'csrf_token' => $_SESSION['csrf_token'],
                 'lines' => $lines,
+                'status_history' => $repo->historiqueStatuts((int)$id),
                 'total' => ProductPresentation::formaterPrix($total),
             ];
             if ($manager) $data['customer'] = ['name' => $order['nom_customer'], 'email' => $order['email']];

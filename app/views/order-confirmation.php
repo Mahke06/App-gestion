@@ -8,7 +8,7 @@ $articleCount = array_sum(array_column($lines, 'quantity'));
 <body class="auth-page catalogue-page">
 <?php require __DIR__ . '/partials/navigation.php'; ?>
 <main class="catalogue-container cart-container confirmation-container">
-    <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
+    <?php require __DIR__ . '/partials/fil-ariane.php'; ?>
     <h1 class="catalogue-title"><?= ProductPresentation::echapperHtml($title) ?></h1>
     <?php if ($notice): ?><div class="alert alert-success" role="status"><?= ProductPresentation::echapperHtml($notice) ?></div><?php endif; ?>
     <div class="confirmation-layout">
@@ -65,6 +65,35 @@ $articleCount = array_sum(array_column($lines, 'quantity'));
             <a class="confirmation-orders-link" href="/orders">Toutes les commandes</a>
         </aside>
     </div>
+    <section class="card confirmation-panel order-status-history" aria-labelledby="orderStatusHistoryTitle">
+        <header class="confirmation-heading">
+            <h2 id="orderStatusHistoryTitle">Historique des statuts</h2>
+        </header>
+        <?php if ($statusHistory): ?>
+            <ol class="order-status-history-list">
+                <?php foreach ($statusHistory as $entry): ?>
+                    <?php
+                    $changedAt = (new DateTimeImmutable($entry['changed_at'], new DateTimeZone('UTC')))
+                        ->setTimezone(new DateTimeZone('Indian/Antananarivo'))
+                        ->format('d/m/Y H:i:s');
+                    ?>
+                    <li>
+                        <strong>
+                            <?php if ($entry['ancien_statut'] === null): ?>
+                                Commande créée — <?= ProductPresentation::echapperHtml($entry['nouveau_statut']) ?>
+                            <?php else: ?>
+                                <?= ProductPresentation::echapperHtml($entry['ancien_statut']) ?>
+                                → <?= ProductPresentation::echapperHtml($entry['nouveau_statut']) ?>
+                            <?php endif; ?>
+                        </strong>
+                        <span><?= ProductPresentation::echapperHtml($changedAt) ?> · <?= ProductPresentation::echapperHtml($entry['utilisateur']) ?></span>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+        <?php else: ?>
+            <p class="mb-0 text-muted">Aucun changement de statut enregistré.</p>
+        <?php endif; ?>
+    </section>
 </main>
 <div class="modal fade order-modal" id="orderActionConfirmation" tabindex="-1" aria-labelledby="orderActionTitle" aria-hidden="true" data-reference="<?= ProductPresentation::echapperHtml($reference) ?>" data-total="<?= ProductPresentation::echapperHtml(ProductPresentation::formaterPrix($total)) ?>">
     <div class="modal-dialog modal-dialog-centered">

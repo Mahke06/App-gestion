@@ -657,6 +657,10 @@ html { scroll-padding-top: calc(var(--app-topbar-height) + 16px); }
 .confirmation-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: 1.25rem; }
 .confirmation-panel { min-width: 0; padding: 1.5rem; border: 1px solid var(--app-border); border-radius: 16px; background: #111727; }
 .confirmation-panel h2 { margin: 0; color: #e3e7f0; font-size: 1rem; font-weight: 600; }
+.order-status-history { margin-top: 1.25rem; }
+.order-status-history-list { display: grid; gap: .85rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.order-status-history-list li { display: grid; gap: .2rem; padding-left: 1rem; border-left: 2px solid var(--app-accent); }
+.order-status-history-list li span { color: #aab2c5; font-size: .875rem; }
 .confirmation-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--app-border); }
 .confirmation-heading > span, .confirmation-subtotal { color: var(--app-muted); font-size: .85rem; }
 .confirmation-products { margin: 0; padding: 0; list-style: none; }
