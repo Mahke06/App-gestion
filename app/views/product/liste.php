@@ -12,7 +12,7 @@ $escape = static fn($value): string => htmlspecialchars((string)$value, ENT_QUOT
 </head>
 <body>
 <main class="container py-4">
-    <?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
+    <?php require __DIR__ . '/../partials/fil-ariane.php'; ?>
     <h1 class="text-center mb-4">Nos produits</h1>
 
     <?php if (empty($produits)): ?>

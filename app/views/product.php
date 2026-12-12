@@ -10,7 +10,7 @@ $isVisitor = empty($_SESSION['user']);
 <body class="auth-page catalogue-page">
 <?php require __DIR__ . '/partials/navigation.php'; ?>
 <main class="catalogue-container product-container">
-    <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
+    <?php require __DIR__ . '/partials/fil-ariane.php'; ?>
     <a class="catalogue-back" href="/games">‹ Retour au catalogue</a>
     <article>
         <div class="product-overview">

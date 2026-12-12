@@ -50,14 +50,14 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Restauration d'un élément | [x] | … | … |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | … | … |
+| Restauration et suppression définitive écrites dans le journal | [x] | … | … |
+| Règle appliquée aux données liées lors d'une restauration | [x] | … | … |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+La restauration ne reactive que l’element choisi. Un jeu ne peut etre restaure que si sa categorie et sa plateforme sont actives; un client necessite que le compte associe soit actif. Les commandes lies ne sont jamais restaures ni supprimes en cascade. Les elements encore references par des commandes ou donnes historiques ne peuvent pas etre supprimes définitivement.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 

@@ -8,7 +8,7 @@ $articleCount = array_sum(array_column($lines, 'quantity'));
 <body class="auth-page catalogue-page">
 <?php require __DIR__ . '/partials/navigation.php'; ?>
 <main class="catalogue-container cart-container confirmation-container">
-    <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
+    <?php require __DIR__ . '/partials/fil-ariane.php'; ?>
     <h1 class="catalogue-title"><?= ProductPresentation::echapperHtml($title) ?></h1>
     <?php if ($notice): ?><div class="alert alert-success" role="status"><?= ProductPresentation::echapperHtml($notice) ?></div><?php endif; ?>
     <div class="confirmation-layout">

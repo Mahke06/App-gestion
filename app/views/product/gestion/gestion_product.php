@@ -5,7 +5,7 @@
 <body class="auth-page catalogue-page management-page">
 <?php require __DIR__ . '/../../partials/navigation.php'; ?>
 <main class="catalogue-container">
-    <?php require __DIR__ . '/../../partials/breadcrumbs.php'; ?>
+    <?php require __DIR__ . '/../../partials/fil-ariane.php'; ?>
     <header class="management-heading">
         <div><h1 class="catalogue-title">Gestion des jeux</h1><p>Ajoutez, modifiez et gérez le catalogue.</p></div>
         <a class="btn btn-primary" href="/gestion/jeux/nouveau">+ Ajouter un jeu</a>
