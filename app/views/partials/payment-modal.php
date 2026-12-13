@@ -8,6 +8,7 @@
                 <p id="paymentMessage">Validation de la commande</p>
                 <a class="btn btn-primary" id="paymentOrders" href="/orders" hidden>Voir la commande</a>
                 <a class="btn btn-primary" id="paymentLogin" href="/login" hidden>Se connecter</a>
+                <button class="btn btn-primary" id="paymentRetry" type="button" hidden>Réessayer</button>
                 <button class="btn btn-outline-secondary" id="paymentClose" type="button" data-bs-dismiss="modal" hidden>Fermer</button>
             </div>
         </div>
