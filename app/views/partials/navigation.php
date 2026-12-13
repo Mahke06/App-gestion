@@ -51,6 +51,7 @@ $navEscape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, '
     </nav>
 </aside>
 
+<script src="/js/network-resilience.js" defer></script>
 <?php if ($canUseCart): ?>
     <button class="btn cart-floating" type="button" data-bs-toggle="offcanvas" data-bs-target="#cartDrawer" aria-controls="cartDrawer" aria-label="Ouvrir le panier : <?= (int)array_sum($_SESSION['cart'] ?? []) ?> article(s)">
         <img src="/images/icons/shopping-cart.png" width="28" height="28" alt="">

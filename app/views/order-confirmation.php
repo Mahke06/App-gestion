@@ -54,7 +54,7 @@ $articleCount = array_sum(array_column($lines, 'quantity'));
                         </form>
                     </div>
                     <?php if ($canPay): ?>
-                        <form method="post" action="/orders/<?= (int)$order['id_order'] ?>/pay" data-confirm-order="pay" data-checkout>
+                        <form method="post" action="/orders/<?= (int)$order['id_order'] ?>/pay" data-confirm-order="pay" data-checkout data-network-resilience-custom="1">
                             <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
                             <input type="hidden" name="confirmation" value="1">
                             <button class="btn btn-primary" type="submit" data-checkout-button>Payer</button>
