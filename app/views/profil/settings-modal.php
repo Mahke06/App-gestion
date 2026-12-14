@@ -1,4 +1,4 @@
-<div class="modal fade order-modal profile-settings-modal" id="profileSettings" tabindex="-1" aria-labelledby="profileSettingsTitle" aria-hidden="true" data-open-on-error="<?= !empty($profileErrors) || !empty($passwordErrors) ? '1' : '0' ?>">
+<div class="modal fade order-modal profile-settings-modal" id="profileSettings" tabindex="-1" aria-labelledby="profileSettingsTitle" aria-hidden="true" data-open-on-error="<?= !empty($profileErrors) || !empty($passwordErrors) || !empty($preferencesErrors) ? '1' : '0' ?>">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
@@ -22,6 +22,29 @@
                 </div>
                 <button class="btn btn-primary" type="submit">Enregistrer mes informations</button>
             </form>
+                <hr class="profile-settings-divider">
+                <h3>Préférences</h3>
+                <form class="profile-edit-form" method="post" action="/profil/preferences">
+                    <?php if (!empty($preferencesErrors['_global'])): ?><div class="alert alert-danger" role="alert"><?= ProductPresentation::echapperHtml($preferencesErrors['_global']) ?></div><?php endif; ?>
+                    <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
+                    <div>
+                        <label class="form-label" for="profileLanguage">Langue</label>
+                        <select class="form-select<?= isset($preferencesErrors['language']) ? ' is-invalid' : '' ?>" id="profileLanguage" name="language" required>
+                            <option value="fr"<?= $preferences['language'] === 'fr' ? ' selected' : '' ?>>Français</option>
+                            <option value="en"<?= $preferences['language'] === 'en' ? ' selected' : '' ?>>English</option>
+                        </select>
+                        <div class="invalid-feedback"><?= ProductPresentation::echapperHtml($preferencesErrors['language'] ?? '') ?></div>
+                    </div>
+                    <div>
+                        <input type="hidden" name="notifications_enabled" value="0">
+                        <label class="form-check-label" for="profileNotifications">
+                            <input class="form-check-input<?= isset($preferencesErrors['notifications_enabled']) ? ' is-invalid' : '' ?>" id="profileNotifications" name="notifications_enabled" type="checkbox" value="1"<?= (int)$preferences['notifications_enabled'] === 1 ? ' checked' : '' ?>>
+                            Activer les notifications
+                        </label>
+                        <?php if (!empty($preferencesErrors['notifications_enabled'])): ?><div class="invalid-feedback d-block"><?= ProductPresentation::echapperHtml($preferencesErrors['notifications_enabled']) ?></div><?php endif; ?>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Enregistrer mes préférences</button>
+                </form>
                 <hr class="profile-settings-divider">
                 <h3>Changer le mot de passe</h3>
             <form class="profile-edit-form" method="post" action="/profil/mot-de-passe">

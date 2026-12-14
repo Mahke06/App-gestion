@@ -4,7 +4,7 @@
 <body class="auth-page catalogue-page management-page">
 <?php require __DIR__ . '/partials/navigation.php'; ?>
 <main class="catalogue-container">
-    <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
+    <?php require __DIR__ . '/partials/fil-ariane.php'; ?>
     <h1 class="catalogue-title">Gestion des ressources</h1>
     <nav class="resource-grid" aria-label="Gestion des ressources">
         <?php foreach ($resources as $resource): ?>

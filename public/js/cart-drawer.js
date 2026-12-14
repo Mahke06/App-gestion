@@ -41,7 +41,10 @@
     }
     document.addEventListener('input', quantityChanged);
     document.addEventListener('change', quantityChanged);
-    const failure = message => { error.textContent = message; error.hidden = false; };
+    const failure = (message, retry) => {
+        if (retry) NetworkResilience.retryPanel(error, message, retry);
+        else { error.textContent = message; error.hidden = false; }
+    };
 
     async function content(context, signal) {
         const response = await fetch(`/cart/panel?context=${context}`, { cache: 'no-store', signal });
@@ -110,24 +113,37 @@
         }
         const data = new FormData(form);
         if (button) button.disabled = true;
+        error.hidden = true;
         try {
-            const response = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+            const response = await NetworkResilience.request(form, data, { Accept: 'application/json' });
             const result = await response.json();
-            if (!response.ok || result.success !== true) throw new Error(result.error || 'Impossible de modifier le panier.');
+            if (!response.ok || result.success !== true) {
+                const problem = new Error(result.error || 'Impossible de modifier le panier.');
+                problem.retryable = response.status >= 500;
+                throw problem;
+            }
             count(result.count);
             if (panel.matches('.show, .showing')) await refreshDrawer();
             else drawer.show(button);
         } catch (problem) {
-            if (quantity) quantity.value = quantity.dataset.savedQuantity;
+            const retryable = problem.retryable || problem instanceof TypeError || problem.name === 'AbortError';
+            if (quantity && !retryable) quantity.value = quantity.dataset.savedQuantity;
+            const retry = retryable ? () => {
+                error.hidden = true;
+                form.requestSubmit(button || undefined);
+            } : null;
             if (!panel.matches('.show, .showing')) {
-                panel.addEventListener('shown.bs.offcanvas', () => failure(problem.message || 'Connexion interrompue. Réessayez.'), { once: true });
+                panel.addEventListener('shown.bs.offcanvas', () => failure(problem.message || 'Connexion interrompue. Réessayez.', retry), { once: true });
                 drawer.show(button);
-            } else failure(problem.message || 'Connexion interrompue. Réessayez.');
+            } else failure(problem.message || 'Connexion interrompue. Réessayez.', retry);
         } finally {
             if (quantity) {
                 quantitySaving = false;
                 lockQuantities(false);
-                lockCheckout(Boolean(quantityDraft?.isConnected));
+                if (retryable) {
+                    quantity.readOnly = true;
+                    lockCheckout(true);
+                } else lockCheckout(Boolean(quantityDraft?.isConnected));
             }
             if (button) button.disabled = false;
         }

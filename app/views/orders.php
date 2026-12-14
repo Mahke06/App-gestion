@@ -8,7 +8,7 @@
 <body class="auth-page catalogue-page">
 <?php require __DIR__ . '/partials/navigation.php'; ?>
 <main class="catalogue-container orders-container">
-    <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
+    <?php require __DIR__ . '/partials/fil-ariane.php'; ?>
     <div class="catalogue-section-heading">
         <h1 class="catalogue-title"><?= ProductPresentation::echapperHtml($title) ?></h1>
         <span class="catalogue-count"><?= (int)$total ?> commande<?= $total > 1 ? 's' : '' ?></span>

@@ -8,6 +8,7 @@ $navigation = [
     ['label' => 'Catégories', 'url' => '/categories', 'ready' => true],
     ['label' => 'Plateformes', 'url' => '/platformes', 'ready' => true],
     ['label' => 'Gestion des ressources', 'url' => '/gestion', 'ready' => true, 'roles' => ['Gestionnaire', 'Admin']],
+    ['label' => 'Corbeille', 'url' => '/corbeille', 'ready' => true, 'roles' => ['Gestionnaire', 'Admin']],
     ['label' => 'Compte', 'url' => $user ? '/profil' : '/login', 'ready' => true],
     ['label' => 'Commandes', 'url' => '/orders', 'ready' => true, 'roles' => ['Utilisateur', 'Gestionnaire', 'Admin']],
     ['label' => 'Tableau de bord', 'url' => '/dashboard', 'ready' => true, 'roles' => ['Gestionnaire', 'Admin']],
@@ -33,6 +34,7 @@ $navEscape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, '
             if (isset($item['roles']) && (!$user || !in_array($role, $item['roles'], true))) continue;
             $active = $item['url'] === $currentPath
                 || ($item['url'] === '/gestion' && (str_starts_with($currentPath, '/gestion/') || $currentPath === '/customers' || str_starts_with($currentPath, '/customers/')))
+                || ($item['url'] === '/corbeille' && str_starts_with($currentPath, '/corbeille/'))
                 || ($item['url'] === '/profil' && $currentPath === '/bibliotheque')
                 || ($item['url'] === '/orders' && str_starts_with($currentPath, '/orders/'))
                 || ($item['url'] === '/games' && str_starts_with($currentPath, '/product/'))
@@ -49,6 +51,7 @@ $navEscape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, '
     </nav>
 </aside>
 
+<script src="/js/network-resilience.js" defer></script>
 <?php if ($canUseCart): ?>
     <button class="btn cart-floating" type="button" data-bs-toggle="offcanvas" data-bs-target="#cartDrawer" aria-controls="cartDrawer" aria-label="Ouvrir le panier : <?= (int)array_sum($_SESSION['cart'] ?? []) ?> article(s)">
         <img src="/images/icons/shopping-cart.png" width="28" height="28" alt="">

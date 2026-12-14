@@ -10,7 +10,7 @@ $isVisitor = empty($_SESSION['user']);
 <body class="auth-page catalogue-page">
 <?php require __DIR__ . '/partials/navigation.php'; ?>
 <main class="catalogue-container product-container">
-    <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
+    <?php require __DIR__ . '/partials/fil-ariane.php'; ?>
     <a class="catalogue-back" href="/games">‹ Retour au catalogue</a>
     <article>
         <div class="product-overview">
@@ -31,7 +31,7 @@ $isVisitor = empty($_SESSION['user']);
                 <?php if (empty($unavailable) && (int)$product['stock'] === 0): ?>
                     <button class="btn btn-outline-secondary product-cart-form" type="button" disabled>Rupture de stock</button>
                 <?php elseif ($canPurchase): ?>
-                    <form class="product-cart-form" method="post" action="/cart/add">
+                    <form class="product-cart-form" method="post" action="/cart/add" data-network-resilience-custom="1">
                         <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
                         <input type="hidden" name="product_id" value="<?= (int)$product['id_product'] ?>">
                         <button class="btn btn-primary" type="submit">Ajouter au panier</button>

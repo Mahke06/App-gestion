@@ -5,7 +5,7 @@
 <body class="auth-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
 <main class="auth-container">
-    <?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
+    <?php require __DIR__ . '/../partials/fil-ariane.php'; ?>
     <div class="auth-column"><div class="card auth-card"><div class="card-body">
         <header class="auth-heading">
             <img class="auth-logo" src="/images/logo.png" width="100" height="100" alt="Game Store">

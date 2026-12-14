@@ -8,7 +8,7 @@ $articleCount = array_sum(array_column($order['lines'], 'qte'));
 <body class="auth-page catalogue-page">
 <?php require __DIR__ . '/partials/navigation.php'; ?>
 <main class="catalogue-container cart-container confirmation-container">
-    <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
+    <?php require __DIR__ . '/partials/fil-ariane.php'; ?>
     <h1 class="catalogue-title">Modifier CMD-<?= str_pad((string)$order['id_order'], 5, '0', STR_PAD_LEFT) ?></h1>
     <form method="post" action="/orders/<?= (int)$order['id_order'] ?>/edit" class="confirmation-layout">
         <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">

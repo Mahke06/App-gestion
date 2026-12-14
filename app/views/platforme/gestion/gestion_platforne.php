@@ -5,7 +5,7 @@
 <body class="auth-page catalogue-page management-page">
 <?php require __DIR__ . '/../../partials/navigation.php'; ?>
 <main class="catalogue-container">
-    <?php require __DIR__ . '/../../partials/breadcrumbs.php'; ?>
+    <?php require __DIR__ . '/../../partials/fil-ariane.php'; ?>
     <header class="management-heading"><div><h1 class="catalogue-title">Gestion des plateformes</h1></div></header>
     <?php if ($notice): ?><div class="alert alert-success" role="status"><?= ProductPresentation::echapperHtml($notice) ?></div><?php endif; ?>
 

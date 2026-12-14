@@ -20,7 +20,7 @@ $isVisitor = empty($_SESSION['user']);
             <?php elseif ((int)($game['stock'] ?? 0) === 0): ?>
                 <button class="btn btn-outline-secondary" type="button" disabled>Rupture de stock</button>
             <?php elseif ($canPurchase): ?>
-            <form method="post" action="/cart/add">
+            <form method="post" action="/cart/add" data-network-resilience-custom="1">
                 <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
                 <input type="hidden" name="product_id" value="<?= (int)$game['id_product'] ?>">
                 <button class="btn btn-primary" type="submit">Ajouter au panier</button>

@@ -12,7 +12,7 @@
 <body class="auth-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
 <main class="auth-container">
-    <?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
+    <?php require __DIR__ . '/../partials/fil-ariane.php'; ?>
         <div class="auth-column">
             <div class="card auth-card">
                 <div class="card-body">
@@ -22,6 +22,9 @@
                 </header>
                     <?php if ($registered): ?>
                         <div class="alert alert-success" role="status">Compte créé.</div>
+                    <?php endif; ?>
+                    <?php if ($resetSuccess): ?>
+                        <div class="alert alert-success" role="status">Mot de passe modifié.</div>
                     <?php endif; ?>
                     <?php if ($error !== ''): ?>
                         <div class="alert alert-danger" role="alert"><?= $escape($error) ?></div>
@@ -38,6 +41,7 @@
                         </div>
                         <button class="btn btn-primary w-100" type="submit">Se connecter</button>
                     </form>
+                    <p class="auth-footer"><a href="/forgot-password">Mot de passe oublié ?</a></p>
                     <p class="auth-footer">Pas encore de compte ? <a href="/register">S'inscrire</a></p>
                 </div>
             </div>

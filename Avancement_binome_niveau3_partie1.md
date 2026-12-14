@@ -36,8 +36,8 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | À faire | … |
-| 2 | Vérification de l'adresse e-mail | À faire | … |
+| 1 | Mot de passe oublié | Terminé | 11/12/2026 |
+| 2 | Vérification de l'adresse e-mail | Terminé | 11/12/2026 |
 | 3 | Journal des actions sensibles | À faire | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
@@ -51,10 +51,10 @@
 |---|---|---|---|
 | Page de demande de réinitialisation | [ ] | … | … |
 | Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 11/12/2026 | les deux |
+| Page de saisie du nouveau mot de passe | [x] | 11/12/2026 | ETU 1 |
 | Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [ ] | … | … |
+| Message identique que le compte existe ou non | [x] | 11/12/2026 | ETU 1 |
 | Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
 
 **Choix à justifier :**
@@ -73,11 +73,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
-| Renvoi possible du lien | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/2026 | ETU 2 |
+| Lien de vérification envoyé à l'inscription | [x] | 11/12/2026 | ETU 2 |
+| Renvoi possible du lien | [x] | 11/12/2026 | ETU 2 |
 | Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/2026 | ETU 2 |
 | Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**

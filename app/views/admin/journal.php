@@ -4,7 +4,7 @@
 <body class="auth-page catalogue-page management-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
 <main class="catalogue-container">
-    <?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
+    <?php require __DIR__ . '/../partials/fil-ariane.php'; ?>
     <div class="catalogue-section-heading"><h1 class="catalogue-title">Journal des actions</h1><span class="catalogue-count"><?= (int)$total ?> action(s)</span></div>
     <form class="catalogue-filters orders-filters" method="get" action="/admin/journal" data-auto-filters aria-label="Filtrer le journal">
         <div><label class="form-label" for="journalStart">Du</label><input class="form-control" id="journalStart" name="start" type="date" value="<?= ProductPresentation::echapperHtml($filters['start']) ?>"></div>

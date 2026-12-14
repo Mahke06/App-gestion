@@ -5,7 +5,7 @@
 <body class="auth-page catalogue-page">
 <?php require __DIR__ . '/partials/navigation.php'; ?>
 <main class="catalogue-container">
-    <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
+    <?php require __DIR__ . '/partials/fil-ariane.php'; ?>
     <div class="catalogue-section-heading"><h1 class="catalogue-title">Clients <span class="catalogue-count">(<?= (int)$total ?>)</span></h1><a class="btn btn-primary" href="/customers/new">Ajouter un client</a></div>
     <?php if ($notice): ?><div class="alert alert-success" role="status"><?= ProductPresentation::echapperHtml($notice) ?></div><?php endif; ?>
     <?php if ($customers): ?>

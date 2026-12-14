@@ -4,7 +4,7 @@
 <body class="auth-page catalogue-page category-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
 <main class="catalogue-container">
-    <?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
+    <?php require __DIR__ . '/../partials/fil-ariane.php'; ?>
     <header class="category-heading">
         <h1 class="catalogue-title">Catégories</h1>
         <p>Explorez les jeux par catégorie</p>

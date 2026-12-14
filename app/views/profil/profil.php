@@ -4,7 +4,7 @@
 <body class="auth-page catalogue-page profile-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
 <main class="catalogue-container profile-container">
-    <?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
+    <?php require __DIR__ . '/../partials/fil-ariane.php'; ?>
     <h1 class="catalogue-title profile-title">Mon profil</h1>
     <?php if (!empty($notice)): ?><div class="alert alert-success" role="status"><?= ProductPresentation::echapperHtml($notice) ?></div><?php endif; ?>
 
