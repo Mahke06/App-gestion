@@ -14,14 +14,16 @@
                             <a class="cart-product-name" href="/product/<?= (int)$line['id_product'] ?>"><?= ProductPresentation::echapperHtml($line['nom_product']) ?></a>
                             <span class="order-item-platform"><?= ProductPresentation::echapperHtml($line['nom_platforme']) ?></span>
                             <span class="order-item-price"><?= ProductPresentation::formaterPrix($line['prix']) ?> / unité</span>
-                            <?php if ($line['quantity'] > (int)$line['stock']): ?><span class="text-danger" role="alert">Stock disponible : <?= (int)$line['stock'] ?>. Modifiez la quantité ou retirez le jeu.</span><?php endif; ?>
+                            <?php if ($line['quantity'] > (int)$line['stock']): ?><span class="text-danger" role="alert"><?php if ((int)$line['stock'] === 0): ?>Stock épuisé. Retirez le jeu du panier.<?php else: ?>Stock disponible : <?= (int)$line['stock'] ?>. Modifiez la quantité ou retirez le jeu.<?php endif; ?></span><?php endif; ?>
                             <div class="cart-actions">
-                                <form class="cart-quantity" method="post" action="/cart/update" data-network-resilience-custom="1">
-                                    <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
-                                    <input type="hidden" name="product_id" value="<?= (int)$line['id_product'] ?>">
-                                    <label for="quantity-<?= $cartContext ?>-<?= (int)$line['id_product'] ?>">Qté</label>
-                                    <input class="form-control" type="number" id="quantity-<?= $cartContext ?>-<?= (int)$line['id_product'] ?>" name="quantity" min="1" max="<?= max(1, min(99, (int)$line['stock'])) ?>" value="<?= $line['quantity'] ?>" data-saved-quantity="<?= $line['quantity'] ?>" required>
-                                </form>
+                                <?php if ((int)$line['stock'] > 0): ?>
+                                    <form class="cart-quantity" method="post" action="/cart/update" data-network-resilience-custom="1">
+                                        <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
+                                        <input type="hidden" name="product_id" value="<?= (int)$line['id_product'] ?>">
+                                        <label for="quantity-<?= $cartContext ?>-<?= (int)$line['id_product'] ?>">Qté</label>
+                                        <input class="form-control" type="number" id="quantity-<?= $cartContext ?>-<?= (int)$line['id_product'] ?>" name="quantity" min="1" max="<?= min(99, (int)$line['stock']) ?>" value="<?= $line['quantity'] ?>" data-saved-quantity="<?= $line['quantity'] ?>" required>
+                                    </form>
+                                <?php endif; ?>
                                 <form method="post" action="/cart/remove" data-network-resilience-custom="1">
                                     <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
                                     <input type="hidden" name="product_id" value="<?= (int)$line['id_product'] ?>">

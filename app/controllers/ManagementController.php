@@ -163,8 +163,9 @@ class ManagementController {
             if (mb_strlen($name) < 2 || mb_strlen($name) > 150) {
                 $errors['nom_product'] = 'Le nom doit contenir entre 2 et 150 caractères.';
             }
-            if (!is_numeric($price) || !is_finite((float)$price) || (float)$price <= 0) {
-                $errors['prix'] = 'Saisissez un prix supérieur à zéro.';
+            $numericPrice = is_numeric($price) ? (float)$price : NAN;
+            if (!is_finite($numericPrice) || $numericPrice <= 0 || abs(($numericPrice * 100) - round($numericPrice * 100)) > 0.0000001) {
+                $errors['prix'] = 'Saisissez un prix positif avec deux décimales maximum.';
             }
             if (!$categoryId || !$repo->findCategory($categoryId)) {
                 $errors['id_category'] = 'Choisissez une catégorie existante.';

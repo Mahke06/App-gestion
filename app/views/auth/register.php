@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/css/auth.css">
     <script src="/js/bootstrap.min.js" defer></script>
     <script src="/js/temporary-link-toast.js" defer></script>
+    <script src="/js/password-byte-limit.js" defer></script>
 </head>
 <body class="auth-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
@@ -28,7 +29,7 @@
                     <input type="hidden" name="csrf_token" value="<?= $escape($_SESSION['csrf_token']) ?>">
                     <div class="mb-3">
                         <label for="nom_user" class="form-label">Nom d'utilisateur</label>
-                        <input id="nom_user" name="nom_user" autocomplete="username" placeholder="Votre pseudo" required minlength="2" maxlength="100"
+                        <input id="nom_user" name="nom_user" autocomplete="username" placeholder="Votre pseudo" required pattern=".*\S.*" minlength="2" maxlength="100"
                                class="form-control <?= isset($errors['nom_user']) ? 'is-invalid' : '' ?>" value="<?= $escape($values['nom_user'] ?? '') ?>">
                         <div class="invalid-feedback"><?= $escape($errors['nom_user'] ?? '') ?></div>
                     </div>
@@ -40,7 +41,7 @@
                     </div>
                     <div class="mb-3">
                         <label for="password" class="form-label">Mot de passe</label>
-                        <input id="password" name="password" type="password" autocomplete="new-password" placeholder="Choisissez un mot de passe" required minlength="8" maxlength="72"
+                        <input id="password" name="password" type="password" autocomplete="new-password" placeholder="Choisissez un mot de passe" required minlength="8" maxlength="72" data-max-bytes="72"
                                class="form-control <?= isset($errors['password']) ? 'is-invalid' : '' ?>">
                         <div class="invalid-feedback"><?= $escape($errors['password'] ?? '') ?></div>
                     </div>

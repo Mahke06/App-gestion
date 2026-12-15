@@ -183,6 +183,10 @@ class ProductRepository {
     // À la création : stock initial. À la modification : quantité à ajouter.
     public function saveProduct($id, $name, $categoryId, $image, $description, $price, $platformId, int $actorId, $stock) {
         $stock = StockRepository::validerQuantite($stock);
+        $price = is_numeric($price) ? (float)$price : NAN;
+        if (!is_finite($price) || $price <= 0 || abs(($price * 100) - round($price * 100)) > 0.0000001) {
+            throw new DomainException('Saisissez un prix positif avec deux décimales maximum.');
+        }
         return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $name, $categoryId, $image, $description, $price, $platformId, $actorId, $stock) {
             if (!$this->findCategory($categoryId) || !$this->findPlatform($platformId)) throw new DomainException('Choisissez une catégorie et une plateforme disponibles.');
             $before = $id !== null ? $this->find($id) : null;

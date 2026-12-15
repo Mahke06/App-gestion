@@ -115,8 +115,8 @@ Le controleur ajoute ces conditions a la requete SQL pour afficher la bonne list
 - [x] Message d'erreur affiché près du champ concerné
 - [x] Saisie conservée après une erreur
 - [x] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
@@ -171,7 +171,7 @@ ORDER BY jour;
 - [x] Modification du nom et de l'e-mail
 - [x] Changement de mot de passe avec saisie de l'ancien
 - [x] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
 **Résultat du test :** Le formulaire profil ne modifie que le nom et l email. Le role n est pas accepte ni change par cette requete.
 

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr" data-bs-theme="dark">
-<head><?php require __DIR__ . '/../partials/catalogue-head.php'; ?><script src="/js/profile.js" defer></script></head>
+<head><?php require __DIR__ . '/../partials/catalogue-head.php'; ?><script src="/js/profile.js" defer></script><script src="/js/password-byte-limit.js" defer></script></head>
 <body class="auth-page catalogue-page profile-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
 <main class="catalogue-container profile-container">

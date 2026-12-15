@@ -17,7 +17,7 @@ $title = $title ?? 'Gestion des catégories';
             <form class="management-inline-form" method="post" action="/gestion/categories/<?= (int)$editingCategory['id_category'] ?>/modifier">
                 <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
                 <div class="management-field">
-                    <input class="form-control<?= isset($errors['nom_category']) ? ' is-invalid' : '' ?>" id="editCategoryName" name="nom_category" required minlength="2" maxlength="100" value="<?= ProductPresentation::echapperHtml($categoryName) ?>">
+                    <input class="form-control<?= isset($errors['nom_category']) ? ' is-invalid' : '' ?>" id="editCategoryName" name="nom_category" required pattern=".*\S.*" minlength="2" maxlength="100" value="<?= ProductPresentation::echapperHtml($categoryName) ?>">
                     <div class="invalid-feedback"><?= ProductPresentation::echapperHtml($errors['nom_category'] ?? '') ?></div>
                 </div>
                 <button class="btn btn-primary" type="submit">Enregistrer</button>
