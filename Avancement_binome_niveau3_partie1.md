@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 11/12/2026 |
 | 2 | Vérification de l'adresse e-mail | Terminé | 11/12/2026 |
-| 3 | Journal des actions sensibles | À faire | … |
+| 3 | Journal des actions sensibles | Terminé  | 15/12/2026 |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire | … |
@@ -93,11 +93,11 @@ Le compte est cree apres confirmation du lien. Tant que l'email n'est pas confir
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Table `AuditLog` ajoutée au schéma | [x] | 11/12/2026 | les deux |
-| Connexions échouées enregistrées | [ ] | A faire | … |
+| Connexions échouées enregistrées | [x] | 15/12/2026 | les deux |
 | Suppressions (logiques et définitives) enregistrées | [x] | 11/12/2026 | les deux |
 | Changements de rôle enregistrés | [x] | 11/12/2026 | les deux |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | A faire | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | A faire | … |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 15/12/2026 | ETU 2 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 15/12/2026 | ETU 2 |
 | Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 11/12/2026 | les deux |
 
 **Liste des actions journalisées et justification de chacune :**
