@@ -9,10 +9,10 @@ $navigation = [
     ['label' => 'Plateformes', 'url' => '/platformes', 'ready' => true],
     ['label' => 'Gestion des ressources', 'url' => '/gestion', 'ready' => true, 'roles' => ['Gestionnaire', 'Admin']],
     ['label' => 'Corbeille', 'url' => '/corbeille', 'ready' => true, 'roles' => ['Gestionnaire', 'Admin']],
-    ['label' => 'Compte', 'url' => $user ? '/profil' : '/login', 'ready' => true],
     ['label' => 'Commandes', 'url' => '/orders', 'ready' => true, 'roles' => ['Utilisateur', 'Gestionnaire', 'Admin']],
     ['label' => 'Tableau de bord', 'url' => '/dashboard', 'ready' => true, 'roles' => ['Gestionnaire', 'Admin']],
     ['label' => 'Alertes', 'url' => '/alertes', 'ready' => true, 'roles' => ['Gestionnaire', 'Admin']],
+    ['label' => 'Journal des actions', 'url' => '/admin/journal', 'ready' => true, 'roles' => ['Admin']],
 ];
 $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/login', PHP_URL_PATH);
 $navEscape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
@@ -23,7 +23,7 @@ $navEscape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, '
         <span>GAMESTORE</span>
     </a>
     <div class="app-session">
-        <span>MGA</span>
+        <span>MGA ONLY</span>
         <a href="<?= $user ? '/profil' : '/login' ?>" class="app-user"><?= $navEscape($user['nom_user'] ?? 'Invité') ?></a>
     </div>
 </header>
@@ -40,6 +40,7 @@ $navEscape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, '
                 || ($item['url'] === '/orders' && str_starts_with($currentPath, '/orders/'))
                 || ($item['url'] === '/games' && str_starts_with($currentPath, '/product/'))
                 || ($item['url'] === '/alertes' && $currentPath === '/alertes')
+                || ($item['url'] === '/admin/journal' && $currentPath === '/admin/journal')
                 || ($item['url'] === '/login' && $currentPath === '/register');
             ?>
             <?php if ($item['ready']): ?>
