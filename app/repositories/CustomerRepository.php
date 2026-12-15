@@ -66,6 +66,9 @@ class CustomerRepository {
         return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $actorId, $comment) {
             $customer = $this->find($id);
             if (!$customer) throw new DomainException('Ce client n’existe plus.');
+            $reference = $this->pdo->prepare('SELECT 1 FROM orders WHERE id_customer=? LIMIT 1');
+            $reference->execute([$id]);
+            if ($reference->fetchColumn()) throw new DomainException('Ce client ne peut pas être supprimé car des commandes en dépendent.');
             $query = $this->pdo->prepare('UPDATE customer SET deleted_at=CURRENT_TIMESTAMP, id_statut=2 WHERE id_customer=? AND id_statut=1 AND deleted_at IS NULL');
             $query->execute([$id]);
             if (!$query->rowCount()) throw new DomainException('Ce client est déjà supprimé ou n’existe plus.');

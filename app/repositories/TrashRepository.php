@@ -110,47 +110,76 @@ class TrashRepository {
     public function supprimerDefinitivement(string $type, int $id, int $actorId): void {
         (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($type, $id, $actorId) {
             $this->requireAdmin($actorId);
-            [$meta, $row] = $this->details($type, $id);
-            $references = [
-                'jeu' => ['orderline', 'id_product', 'Ce jeu est conservé, car il figure dans une commande.'],
-                'categorie' => ['product', 'id_category', 'Cette catégorie est conservée, car des jeux y sont liés.'],
-                'plateforme' => ['product', 'id_platforme', 'Cette plateforme est conservée, car des jeux y sont liés.'],
-                'client' => ['orders', 'id_customer', 'Ce client est conservé, car il possède des commandes.'],
-                'compte' => null,
+            $this->deleteInTransaction($type, $id, $actorId, $audit);
+        });
+    }
+
+    private function deleteInTransaction(string $type, int $id, int $actorId, AuditLogRepository $audit): void {
+        [$meta, $row] = $this->details($type, $id);
+        $references = [
+            'jeu' => ['orderline', 'id_product', 'Ce jeu ne peut pas être supprimé définitivement car une commande en dépend.'],
+            'categorie' => ['product', 'id_category', 'Cette catégorie ne peut pas être supprimée définitivement car des jeux en dépendent.'],
+            'plateforme' => ['product', 'id_platforme', 'Cette plateforme ne peut pas être supprimée définitivement car des jeux en dépendent.'],
+            'client' => ['orders', 'id_customer', 'Ce client ne peut pas être supprimé définitivement car des commandes en dépendent.'],
+            'compte' => null,
+        ];
+        if ($type === 'compte') {
+            $checks = [
+                ['customer', 'id_user', 'Ce compte ne peut pas être supprimé définitivement car un client lui est lié.'],
+                ['auditlog', 'id_user', 'Ce compte ne peut pas être supprimé définitivement car le journal des actions y fait référence.'],
+                ['password_reset', 'id_user', 'Ce compte ne peut pas être supprimé définitivement car une réinitialisation de mot de passe y est liée.'],
+                ['order_status_history', 'id_user', 'Ce compte ne peut pas être supprimé définitivement car l’historique des commandes y fait référence.'],
             ];
-            if ($type === 'compte') {
-                $checks = [
-                    ['customer', 'id_user'],
-                    ['auditlog', 'id_user'],
-                    ['password_reset', 'id_user'],
-                    ['order_status_history', 'id_user'],
-                ];
-                foreach ($checks as [$table, $column]) {
-                    $query = $this->pdo->prepare("SELECT 1 FROM {$table} WHERE {$column}=? LIMIT 1");
-                    $query->execute([$id]);
-                    if ($query->fetchColumn()) {
-                        throw new DomainException('Ce compte est conservé, car des données historiques y sont liées.');
-                    }
-                }
-            } else {
-                [$table, $column, $message] = $references[$type];
+            foreach ($checks as [$table, $column, $message]) {
                 $query = $this->pdo->prepare("SELECT 1 FROM {$table} WHERE {$column}=? LIMIT 1");
                 $query->execute([$id]);
                 if ($query->fetchColumn()) throw new DomainException($message);
             }
-
-            if ($type === 'jeu') {
-                $query = $this->pdo->prepare('DELETE FROM stock WHERE id_product=?');
-                $query->execute([$id]);
-            }
-            $query = $this->pdo->prepare("DELETE FROM {$meta['table']} WHERE {$meta['id']}=? AND id_statut=2 AND deleted_at IS NOT NULL");
+        } else {
+            [$table, $column, $message] = $references[$type];
+            $query = $this->pdo->prepare("SELECT 1 FROM {$table} WHERE {$column}=? LIMIT 1");
             $query->execute([$id]);
-            if ($query->rowCount() !== 1) throw new DomainException('Cet élément n’a pas pu être supprimé définitivement.');
+            if ($query->fetchColumn()) throw new DomainException($message);
+        }
 
-            $audit->enregistrer(new AuditLog(
-                $actorId,
-                'A supprimé définitivement ' . $meta['label'] . ' « ' . $row['name'] . ' » (#' . $id . ')'
-            ));
+        if ($type === 'jeu') {
+            $query = $this->pdo->prepare('DELETE FROM stock WHERE id_product=?');
+            $query->execute([$id]);
+        }
+        $query = $this->pdo->prepare("DELETE FROM {$meta['table']} WHERE {$meta['id']}=? AND id_statut=2 AND deleted_at IS NOT NULL");
+        $query->execute([$id]);
+        if ($query->rowCount() !== 1) throw new DomainException('Cet élément n’a pas pu être supprimé définitivement.');
+
+        $audit->enregistrer(new AuditLog(
+            $actorId,
+            'A supprimé définitivement ' . $meta['label'] . ' « ' . $row['name'] . ' » (#' . $id . ')'
+        ));
+    }
+
+    public function viderCorbeille(int $actorId): array {
+        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($actorId) {
+            $this->requireAdmin($actorId);
+            $remaining = $this->listing(true);
+            $priority = ['jeu' => 0, 'client' => 1, 'categorie' => 2, 'plateforme' => 2, 'compte' => 3];
+            usort($remaining, static fn($a, $b) => ($priority[$a['type']] <=> $priority[$b['type']]) ?: strcmp($a['label'], $b['label']));
+            $deleted = 0;
+
+            do {
+                $progress = false;
+                $next = [];
+                foreach ($remaining as $item) {
+                    try {
+                        $this->deleteInTransaction($item['type'], (int)$item['id'], $actorId, $audit);
+                        $deleted++;
+                        $progress = true;
+                    } catch (DomainException $e) {
+                        $next[] = $item;
+                    }
+                }
+                $remaining = $next;
+            } while ($progress && $remaining);
+
+            return ['deleted' => $deleted, 'retained' => count($remaining)];
         });
     }
 }

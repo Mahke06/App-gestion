@@ -56,6 +56,7 @@ Flight::route('GET /alertes', ['AlertController', 'index'])->addMiddleware($staf
 Flight::route('GET /corbeille', ['TrashController', 'index'])->addMiddleware($staff);
 $post('/corbeille/@type/@id/restaurer', ['TrashController', 'restore'], [$staff]);
 $post('/corbeille/@type/@id/supprimer-definitivement', ['TrashController', 'deletePermanently'], [$admin]);
+$post('/corbeille/vider', ['TrashController', 'empty'], [$admin]);
 require_once __DIR__ . '/controllers/ManagementController.php';
 Flight::route('GET /gestion', ['ManagementController', 'index'])->addMiddleware($staff);
 Flight::route('GET /admin/journal', ['AuditLogController', 'index'])->addMiddleware($admin);

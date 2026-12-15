@@ -138,6 +138,17 @@ class UserRepository {
             if (!$account) throw new DomainException('Compte introuvable.');
             $this->protectLastAdmin($account);
             if ($id === $actorId) throw new DomainException('Vous ne pouvez pas supprimer votre propre compte.');
+            $references = [
+                ['customer', 'id_user', 'Ce compte ne peut pas être supprimé car un client lui est lié.'],
+                ['auditlog', 'id_user', 'Ce compte ne peut pas être supprimé car le journal des actions y fait référence.'],
+                ['password_reset', 'id_user', 'Ce compte ne peut pas être supprimé car une réinitialisation de mot de passe y est liée.'],
+                ['order_status_history', 'id_user', 'Ce compte ne peut pas être supprimé car l’historique des commandes y fait référence.'],
+            ];
+            foreach ($references as [$table, $column, $message]) {
+                $reference = $this->pdo->prepare("SELECT 1 FROM {$table} WHERE {$column}=? LIMIT 1");
+                $reference->execute([$id]);
+                if ($reference->fetchColumn()) throw new DomainException($message);
+            }
             $query = $this->pdo->prepare('UPDATE user SET id_statut=2,deleted_at=CURRENT_TIMESTAMP WHERE id_user=? AND id_statut=1 AND deleted_at IS NULL');
             $query->execute([$id]);
             if ($query->rowCount() !== 1) throw new DomainException('Ce compte est déjà supprimé.');

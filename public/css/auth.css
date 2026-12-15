@@ -592,6 +592,10 @@ html { scroll-padding-top: calc(var(--app-topbar-height) + 16px); }
 .alert-tabs .nav-link > span:first-child { color: #e6b758; }
 .alert-tabs .nav-link.active { border-color: var(--app-border) var(--app-border) #111522; background: #111522; color: #e3e7f0; }
 .alert-page .management-panel { min-height: 180px; }
+.trash-heading p { margin: .25rem 0 0; color: var(--app-muted); font-size: .85rem; }
+.trash-tabs { gap: .25rem; margin-bottom: 1rem; border-bottom-color: var(--app-border); }
+.trash-tabs .nav-link { color: var(--app-muted); white-space: nowrap; }
+.trash-tabs .nav-link.active { border-color: var(--app-border) var(--app-border) #111522; background: #111522; color: #e3e7f0; }
 .alert-page .management-panel .text-muted { margin-bottom: .75rem; }
 .dashboard-panels { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr); gap: 1rem; }
 .dashboard-panel { min-width: 0; padding: 1.1rem; border: 1px solid var(--app-border); border-radius: 15px; background: #111522; }

@@ -223,6 +223,9 @@ class ProductRepository {
         return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $actorId, $comment) {
             $product = $this->find($id);
             if (!$product) throw new DomainException('Ce jeu n’existe plus.');
+            $reference = $this->pdo->prepare('SELECT 1 FROM orderline WHERE id_product=? LIMIT 1');
+            $reference->execute([$id]);
+            if ($reference->fetchColumn()) throw new DomainException('Ce jeu ne peut pas être supprimé car une commande en dépend.');
             $delete = $this->pdo->prepare('UPDATE product SET deleted_at=CURRENT_TIMESTAMP, id_statut=2 WHERE id_product=? AND id_statut=1 AND deleted_at IS NULL');
             $delete->execute([$id]);
             if ($delete->rowCount() !== 1) throw new DomainException('Ce jeu est déjà supprimé.');
@@ -234,9 +237,9 @@ class ProductRepository {
         return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $actorId, $comment) {
             $category = $this->findCategory($id);
             if (!$category) throw new DomainException('Cette catégorie n’existe plus.');
-            $query = $this->pdo->prepare('SELECT 1 FROM product WHERE id_category = ? AND id_statut=1 AND deleted_at IS NULL LIMIT 1');
+            $query = $this->pdo->prepare('SELECT 1 FROM product WHERE id_category = ? LIMIT 1');
             $query->execute([$id]);
-            if ($query->fetchColumn()) throw new DomainException('Réaffectez les jeux actifs avant de supprimer cette catégorie.');
+            if ($query->fetchColumn()) throw new DomainException('Cette catégorie ne peut pas être supprimée car des jeux en dépendent.');
             $delete = $this->pdo->prepare('UPDATE category SET deleted_at=CURRENT_TIMESTAMP, id_statut=2 WHERE id_category=? AND id_statut=1 AND deleted_at IS NULL');
             $delete->execute([$id]);
             if (!$delete->rowCount()) throw new DomainException('Cette catégorie n’a pas pu être supprimée.');
@@ -248,9 +251,9 @@ class ProductRepository {
         return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $actorId, $comment) {
             $platform = $this->findPlatform($id);
             if (!$platform) throw new DomainException('Cette plateforme n’existe plus.');
-            $query = $this->pdo->prepare('SELECT 1 FROM product WHERE id_platforme=? AND id_statut=1 AND deleted_at IS NULL LIMIT 1');
+            $query = $this->pdo->prepare('SELECT 1 FROM product WHERE id_platforme=? LIMIT 1');
             $query->execute([$id]);
-            if ($query->fetchColumn()) throw new DomainException('Réaffectez les jeux actifs avant de supprimer cette plateforme.');
+            if ($query->fetchColumn()) throw new DomainException('Cette plateforme ne peut pas être supprimée car des jeux en dépendent.');
             $delete = $this->pdo->prepare('UPDATE platforme SET deleted_at=CURRENT_TIMESTAMP, id_statut=2 WHERE id_platforme=? AND id_statut=1 AND deleted_at IS NULL');
             $delete->execute([$id]);
             if ($delete->rowCount() !== 1) throw new DomainException('Cette plateforme est déjà supprimée.');
