@@ -19,7 +19,7 @@ $articleCount = array_sum(array_column($lines, 'quantity'));
             </header>
             <ul class="confirmation-products">
                 <?php foreach ($lines as $line): ?>
-                    <?php $image = ProductPresentation::image($line['img']); ?>
+                    <?php $image = ProductPresentation::productImage($line['img']); ?>
                     <li class="confirmation-product">
                         <a class="confirmation-cover" href="/product/<?= (int)$line['id_product'] ?>" aria-label="<?= ProductPresentation::echapperHtml($line['nom_product']) ?>">
                             <?php if ($image): ?><img src="<?= ProductPresentation::echapperHtml($image) ?>" alt="" width="72" height="92"><?php endif; ?>
@@ -39,7 +39,7 @@ $articleCount = array_sum(array_column($lines, 'quantity'));
         <aside class="card confirmation-panel confirmation-summary" aria-labelledby="confirmationSummary">
             <div class="confirmation-heading">
                 <h2 id="confirmationSummary">Récapitulatif</h2>
-                <span class="confirmation-status<?= $order['statut'] === 'Payée' ? ' is-paid' : ($order['statut'] === 'Annulée' ? ' is-cancelled' : '') ?>"><?= ProductPresentation::echapperHtml($order['statut']) ?></span>
+                <span class="confirmation-status<?= $order['statut'] === 'Payée' ? ' is-paid' : ($order['statut'] === 'Annulée' ? ' is-cancelled' : ($order['statut'] === 'En retard' ? ' is-overdue' : '')) ?>"><?= ProductPresentation::echapperHtml($order['statut']) ?></span>
             </div>
             <div class="confirmation-subtotal"><span>Articles</span><span><?= (int)$articleCount ?></span></div>
             <p class="confirmation-total"><span>Total</span><strong><?= ProductPresentation::formaterPrix($total) ?></strong></p>

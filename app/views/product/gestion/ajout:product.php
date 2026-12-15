@@ -2,7 +2,7 @@
 $editing = isset($product['id_product']);
 $title = $title ?? ($editing ? 'Modifier le jeu' : 'Ajouter un jeu');
 $action = $editing ? '/gestion/jeux/' . (int)$product['id_product'] . '/modifier' : '/gestion/jeux';
-$image = ProductPresentation::image($product['img'] ?? null);
+$image = ProductPresentation::productImage($product['img'] ?? null);
 ?>
 <!DOCTYPE html>
 <html lang="fr" data-bs-theme="dark">

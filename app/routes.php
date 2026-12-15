@@ -25,6 +25,7 @@ require_once __DIR__ . '/repositories/TrashRepository.php';
 require_once __DIR__ . '/middlewares/AuthMiddleware.php';
 require_once __DIR__ . '/controllers/DashboardController.php';
 require_once __DIR__ . '/controllers/AdminUserController.php';
+require_once __DIR__ . '/controllers/AuditLogController.php';
 require_once __DIR__ . '/controllers/TrashController.php';
 
 $member = new AuthMiddleware();
@@ -54,6 +55,7 @@ $post('/corbeille/@type/@id/restaurer', ['TrashController', 'restore'], [$staff]
 $post('/corbeille/@type/@id/supprimer-definitivement', ['TrashController', 'deletePermanently'], [$admin]);
 require_once __DIR__ . '/controllers/ManagementController.php';
 Flight::route('GET /gestion', ['ManagementController', 'index'])->addMiddleware($staff);
+Flight::route('GET /admin/journal', ['AuditLogController', 'index'])->addMiddleware($admin);
 Flight::route('GET /gestion/comptes', ['AdminUserController', 'index'])->addMiddleware($admin);
 Flight::route('GET /gestion/comptes/nouveau', ['AdminUserController', 'form'])->addMiddleware($admin);
 $post('/gestion/comptes', ['AdminUserController', 'save'], [$admin]);

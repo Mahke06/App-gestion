@@ -14,9 +14,10 @@
         '/gestion/platformes' => 'Gestion des plateformes',
         '/gestion/comptes' => 'Gestion des comptes',
         '/register/confirmation' => 'Confirmer l’inscription',
+        '/admin/journal' => 'Journal des actions',
     ];
     $parents = [];
-    if (str_starts_with($path, '/gestion/') || $path === '/customers' || str_starts_with($path, '/customers/') || str_starts_with($path, '/corbeille')) {
+    if (str_starts_with($path, '/gestion/') || $path === '/customers' || str_starts_with($path, '/customers/') || $path === '/admin/journal' || str_starts_with($path, '/corbeille')) {
         $parents['/gestion'] = $labels['/gestion'];
     }
     if (str_starts_with($path, '/product/')) $parents['/games'] = 'Jeux';

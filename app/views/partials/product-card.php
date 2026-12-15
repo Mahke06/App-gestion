@@ -1,5 +1,5 @@
 <?php
-$image = ProductPresentation::image($game['img']);
+$image = ProductPresentation::productImage($game['img']);
 $url = '/product/' . (int)$game['id_product'];
 $canPurchase = ($_SESSION['user']['role'] ?? null) === 'Utilisateur';
 $isVisitor = empty($_SESSION['user']);

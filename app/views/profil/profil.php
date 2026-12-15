@@ -100,7 +100,7 @@
             <?php if ($achats_recents): ?>
                 <ul class="profile-purchase-list">
                     <?php foreach ($achats_recents as $purchase): ?>
-                        <?php $image = ProductPresentation::image($purchase['img']); ?>
+                        <?php $image = ProductPresentation::productImage($purchase['img']); ?>
                         <li>
                             <a class="profile-order-entry" href="/orders/<?= (int)$purchase['id_order'] ?>">
                                 <span class="profile-purchase-image">

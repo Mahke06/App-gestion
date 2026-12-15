@@ -78,7 +78,7 @@
                             </td>
                             <?php if ($manager): ?><td class="order-customer"><?= ProductPresentation::echapperHtml($order['nom_customer']) ?></td><?php endif; ?>
                             <td><?= ProductPresentation::echapperHtml((new DateTimeImmutable($order['created_at'], new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Indian/Antananarivo'))->format('d/m/Y H:i')) ?></td>
-                            <td><span class="badge order-status <?= $order['statut'] === 'Payée' ? 'text-bg-success' : ($order['statut'] === 'Annulée' ? 'text-bg-secondary' : 'text-bg-warning') ?>"><?= ProductPresentation::echapperHtml($order['statut']) ?></span></td>
+                            <td><span class="badge order-status <?= $order['statut'] === 'Payée' ? 'text-bg-success' : ($order['statut'] === 'Annulée' ? 'text-bg-secondary' : ($order['statut'] === 'En retard' ? 'text-bg-danger' : 'text-bg-warning')) ?>"><?= ProductPresentation::echapperHtml($order['statut']) ?></span></td>
                             <td class="order-quantity"><?= (int)$order['articles'] ?></td>
                             <td class="order-amount"><?= ProductPresentation::formaterPrix($order['total']) ?></td>
                         </tr>

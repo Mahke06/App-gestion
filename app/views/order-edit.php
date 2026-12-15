@@ -19,7 +19,7 @@ $articleCount = array_sum(array_column($order['lines'], 'qte'));
             </header>
             <ul class="confirmation-products">
                 <?php foreach ($order['lines'] as $line): ?>
-                    <?php $image = ProductPresentation::image($line['img']); ?>
+                    <?php $image = ProductPresentation::productImage($line['img']); ?>
                     <li class="confirmation-product order-edit-product" data-unit-price="<?= (float)$line['prix_unitaire'] ?>">
                         <a class="confirmation-cover" href="/product/<?= (int)$line['id_product'] ?>" aria-label="<?= ProductPresentation::echapperHtml($line['nom_product']) ?>">
                             <?php if ($image): ?><img src="<?= ProductPresentation::echapperHtml($image) ?>" alt="" width="72" height="92"><?php endif; ?>

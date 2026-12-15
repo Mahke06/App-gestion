@@ -5,7 +5,7 @@
         <div class="cart-layout">
             <div class="cart-lines">
                 <?php foreach ($lines as $line): ?>
-                    <?php $image = ProductPresentation::image($line['img']); ?>
+                    <?php $image = ProductPresentation::productImage($line['img']); ?>
                     <article class="cart-line" data-product-id="<?= (int)$line['id_product'] ?>">
                         <a class="cart-cover" href="/product/<?= (int)$line['id_product'] ?>" aria-label="<?= ProductPresentation::echapperHtml($line['nom_product']) ?>">
                             <?php if ($image): ?><img src="<?= ProductPresentation::echapperHtml($image) ?>" alt="" width="70" height="90"><?php endif; ?>

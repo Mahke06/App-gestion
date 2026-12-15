@@ -4,6 +4,43 @@ class OrderRepository {
 
     public function __construct(PDO $pdo) { $this->pdo = $pdo; }
 
+    /** Applique les transitions dues depuis plus de 24 heures. */
+    public function actualiserStatutsAutomatiques(): int {
+        $ownsTransaction = !$this->pdo->inTransaction();
+        if ($ownsTransaction) $this->pdo->beginTransaction();
+        try {
+            $statuses = $this->pdo->query("SELECT libelle,id_statut FROM statut_commande
+                WHERE libelle IN ('En attente','En retard','Annulée')")->fetchAll(PDO::FETCH_KEY_PAIR);
+            foreach (['En attente', 'En retard', 'Annulée'] as $required) {
+                if (!isset($statuses[$required])) throw new RuntimeException('Un statut de commande est absent de la base : ' . $required . '.');
+            }
+
+            $changed = 0;
+            foreach ([['En attente', 'En retard'], ['En retard', 'Annulée']] as [$from, $to]) {
+                $select = $this->pdo->prepare("SELECT id_order FROM orders
+                    WHERE id_statut=? AND statut_updated_at < datetime('now','-24 hours') ORDER BY id_order");
+                $select->execute([(int)$statuses[$from]]);
+                $ids = array_map('intval', $select->fetchAll(PDO::FETCH_COLUMN));
+                $update = $this->pdo->prepare("UPDATE orders SET id_statut=?,statut_updated_at=CURRENT_TIMESTAMP
+                    WHERE id_order=? AND id_statut=? AND statut_updated_at < datetime('now','-24 hours')");
+                $history = $this->pdo->prepare('INSERT INTO order_status_history(id_order,ancien_id_statut,nouveau_id_statut,id_user)
+                    VALUES (?,?,?,NULL)');
+                foreach ($ids as $id) {
+                    $update->execute([(int)$statuses[$to], $id, (int)$statuses[$from]]);
+                    if ($update->rowCount() === 1) {
+                        $history->execute([$id, (int)$statuses[$from], (int)$statuses[$to]]);
+                        $changed++;
+                    }
+                }
+            }
+            if ($ownsTransaction) $this->pdo->commit();
+            return $changed;
+        } catch (Throwable $e) {
+            if ($ownsTransaction && $this->pdo->inTransaction()) $this->pdo->rollBack();
+            throw $e;
+        }
+    }
+
     public function createFromCart(array $user, array $cart) {
         if (($user['role'] ?? null) !== 'Utilisateur') {
             throw new DomainException('Seuls les utilisateurs peuvent passer une commande.');
@@ -107,7 +144,7 @@ class OrderRepository {
                     }
                 }
                 $status = $action === 'payer' ? 'Payée' : 'Annulée';
-                $query = $this->pdo->prepare('UPDATE orders SET id_statut=(SELECT id_statut FROM statut_commande WHERE libelle=?) WHERE id_order=? AND id_statut=?');
+                $query = $this->pdo->prepare('UPDATE orders SET id_statut=(SELECT id_statut FROM statut_commande WHERE libelle=?),statut_updated_at=CURRENT_TIMESTAMP WHERE id_order=? AND id_statut=?');
                 $query->execute([$status, $id, $order['id_statut']]);
                 if ($query->rowCount() !== 1) throw new DomainException('Le statut de la commande a changé.');
                 $newStatusId = $this->pdo->prepare('SELECT id_statut FROM statut_commande WHERE libelle = ?');
@@ -136,7 +173,8 @@ class OrderRepository {
     }
 
     public function statuses() {
-        return $this->pdo->query('SELECT id_statut, libelle FROM statut_commande ORDER BY id_statut')->fetchAll();
+        return $this->pdo->query("SELECT id_statut,libelle FROM statut_commande
+            ORDER BY CASE libelle WHEN 'En attente' THEN 1 WHEN 'En retard' THEN 2 WHEN 'Payée' THEN 3 WHEN 'Annulée' THEN 4 ELSE 5 END")->fetchAll();
     }
 
     public function filterCustomers() {
@@ -222,7 +260,7 @@ class OrderRepository {
 
     public function find($id, $userId) {
         $query = $this->pdo->prepare('SELECT o.id_order, o.id_statut, o.created_at, s.libelle AS statut,
-                c.nom_customer, u.id_user, u.email
+                o.statut_updated_at,c.nom_customer,u.id_user,u.email
             FROM orders o
             JOIN statut_commande s ON s.id_statut=o.id_statut
             JOIN customer c ON c.id_customer = o.id_customer
@@ -247,14 +285,14 @@ class OrderRepository {
     }
 
     public function historiqueStatuts(int $idOrder): array {
-        $query = $this->pdo->prepare('SELECT h.changed_at, old_status.libelle AS ancien_statut,
-                new_status.libelle AS nouveau_statut, u.nom_user AS utilisateur
+        $query = $this->pdo->prepare("SELECT h.changed_at,old_status.libelle AS ancien_statut,
+                new_status.libelle AS nouveau_statut,COALESCE(u.nom_user,'Automatique') AS utilisateur
             FROM order_status_history h
             LEFT JOIN statut_commande old_status ON old_status.id_statut = h.ancien_id_statut
             JOIN statut_commande new_status ON new_status.id_statut = h.nouveau_id_statut
-            JOIN user u ON u.id_user = h.id_user
+            LEFT JOIN user u ON u.id_user = h.id_user
             WHERE h.id_order = ?
-            ORDER BY h.changed_at, h.id_history');
+            ORDER BY h.changed_at, h.id_history");
         $query->execute([$idOrder]);
         return $query->fetchAll();
     }
