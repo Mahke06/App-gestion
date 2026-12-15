@@ -13,7 +13,7 @@
     <?php if ($platforms): ?>
         <section class="platform-grid" aria-label="Plateformes de jeux">
             <?php foreach ($platforms as $item): ?>
-                <?php $image = ProductPresentation::image($item['img'] ?? null); ?>
+                <?php $image = ProductPresentation::image($item['img'] ?? null, 'platformes'); ?>
                 <article class="platform-tile">
                     <div class="platform-art">
                         <?php if ($image !== null): ?>

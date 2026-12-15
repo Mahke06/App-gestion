@@ -1,6 +1,6 @@
 <?php
 $title = $product['nom_product'];
-$image = ProductPresentation::image($product['img']);
+$image = ProductPresentation::productImage($product['img']);
 $canPurchase = ($_SESSION['user']['role'] ?? null) === 'Utilisateur' && empty($unavailable);
 $isVisitor = empty($_SESSION['user']);
 ?>

@@ -243,11 +243,12 @@ class ManagementController {
         if (!move_uploaded_file($file['tmp_name'], $directory . '/' . $filename)) {
             throw new RuntimeException('Impossible d’enregistrer l’image du produit.');
         }
-        return '/images/products/' . $filename;
+        return $filename;
     }
 
     private static function removeStoredImage($image) {
-        $path = __DIR__ . '/../../public' . $image;
+        if (!is_string($image) || basename($image) !== $image) return;
+        $path = __DIR__ . '/../../public/images/products/' . $image;
         if (is_file($path) && !unlink($path)) {
             error_log('Impossible de supprimer une image produit temporaire: ' . $path);
         }

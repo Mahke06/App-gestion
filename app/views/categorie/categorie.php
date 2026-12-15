@@ -13,7 +13,7 @@
     <?php if ($categories): ?>
         <nav class="category-grid category-tiles" aria-label="Catégories de jeux">
             <?php foreach ($categories as $item): ?>
-                <?php $image = ProductPresentation::image($item['img'] ?? null); ?>
+                <?php $image = ProductPresentation::image($item['img'] ?? null, 'categories'); ?>
                 <article class="category-tile-wrap">
                     <a class="category-tile" href="/categories/<?= (int)$item['id_category'] ?>">
                         <?php if ($image !== null): ?>

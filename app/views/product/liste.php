@@ -32,8 +32,7 @@ $escape = static fn($value): string => htmlspecialchars((string)$value, ENT_QUOT
             <div class="carousel-inner">
                 <?php foreach ($produits as $index => $produit): ?>
                     <?php
-                    $image = trim((string)($produit['img'] ?? ''));
-                    $image = $image !== '' ? $image : $placeholder;
+                    $image = ProductPresentation::productImage($produit['img'] ?? null) ?? $placeholder;
                     ?>
                     <div class="carousel-item<?= $index === 0 ? ' active' : '' ?>">
                         <div class="ratio ratio-16x9">

@@ -692,6 +692,7 @@ html { scroll-padding-top: calc(var(--app-topbar-height) + 16px); }
 .confirmation-heading .confirmation-status { padding: .35rem .55rem; border-radius: 6px; background: #493b1f; color: #f5d28b; font-size: .75rem; white-space: nowrap; }
 .confirmation-status.is-paid { background: #153e35; color: #a2dfc1; }
 .confirmation-status.is-cancelled { background: #303544; color: #c2ccdd; }
+.confirmation-status.is-overdue { background: #4a242b; color: #ffb1b8; }
 .confirmation-orders-link { display: block; margin-top: 1rem; color: var(--app-accent); font-size: .85rem; text-align: center; text-decoration: none; }
 .confirmation-orders-link:hover { text-decoration: underline; }
 

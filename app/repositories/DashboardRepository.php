@@ -9,6 +9,8 @@ class DashboardRepository {
             COALESCE(SUM(CASE WHEN s.libelle='Payée' THEN
                 COALESCE((SELECT SUM(ol.qte * ol.prix_unitaire) FROM orderline ol WHERE ol.id_order=o.id_order),0)
                 ELSE 0 END),0) AS revenue,
+            (SELECT COUNT(*) FROM orders overdue JOIN statut_commande overdue_status
+                ON overdue_status.id_statut=overdue.id_statut WHERE overdue_status.libelle='En retard') AS overdue_count,
             (SELECT COUNT(*) FROM orders WHERE created_at >= ? AND created_at < ?) AS today_count
             FROM orders o JOIN statut_commande s ON s.id_statut=o.id_statut
             WHERE o.created_at >= ? AND o.created_at < ?");

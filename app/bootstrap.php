@@ -17,5 +17,13 @@ Flight::after('db', function ($params, $pdo) {
     $pdo->exec('PRAGMA foreign_keys = ON');
 });
 
+Flight::before('start', static function () {
+    try {
+        (new OrderRepository(Flight::db()))->actualiserStatutsAutomatiques();
+    } catch (Throwable $e) {
+        error_log('Actualisation automatique des commandes : ' . $e->getMessage());
+    }
+});
+
 Flight::set('flight.views.path', __DIR__ . '/views');
 require_once __DIR__ . '/routes.php';

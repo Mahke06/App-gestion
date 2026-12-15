@@ -23,6 +23,11 @@ $formatDate = static function ($value, $format) {
         <a href="/dashboard">7 derniers jours</a>
     </form>
     <?php if ($periodError): ?><p class="alert alert-danger" role="alert"><?= ProductPresentation::echapperHtml($periodError) ?></p><?php endif; ?>
+    <?php if ((int)$summary['overdue_count'] > 0): ?>
+        <a class="alert alert-warning d-flex justify-content-between align-items-center" href="/orders?status=4">
+            <span><?= (int)$summary['overdue_count'] ?> commande(s) en retard</span><span>Voir les commandes</span>
+        </a>
+    <?php endif; ?>
 
     <section class="dashboard-stats" aria-label="Indicateurs du magasin">
         <article class="dashboard-stat">

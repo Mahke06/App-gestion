@@ -88,11 +88,13 @@ CREATE TABLE orders(
   id_customer INTEGER NOT NULL,
   id_statut INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  statut_updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (id_customer) REFERENCES customer(id_customer),
   FOREIGN KEY (id_statut) REFERENCES statut_commande(id_statut)
 );
 
 CREATE INDEX idx_orders_statut_created_at ON orders(id_statut, created_at);
+CREATE INDEX idx_orders_statut_updated_at ON orders(id_statut, statut_updated_at);
 
 CREATE TABLE orderline(
   id_order INTEGER NOT NULL,
@@ -131,7 +133,7 @@ CREATE TABLE order_status_history(
   id_order INTEGER NOT NULL,
   ancien_id_statut INTEGER,
   nouveau_id_statut INTEGER NOT NULL,
-  id_user INTEGER NOT NULL,
+  id_user INTEGER,
   changed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (id_order) REFERENCES orders(id_order),
   FOREIGN KEY (ancien_id_statut) REFERENCES statut_commande(id_statut),

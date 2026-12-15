@@ -44,7 +44,7 @@
                     <thead><tr><th scope="col">Plateforme</th><th scope="col">Nombre de jeux</th><th scope="col">Actions</th></tr></thead>
                     <tbody>
                     <?php foreach ($platforms as $platform): ?>
-                        <?php $image = ProductPresentation::image($platform['img'] ?? null); ?>
+                        <?php $image = ProductPresentation::image($platform['img'] ?? null, 'platformes'); ?>
                         <tr>
                             <td><div class="management-game">
                                 <?php if ($image !== null): ?><img src="<?= ProductPresentation::echapperHtml($image) ?>" alt="" loading="lazy"><?php endif; ?>
