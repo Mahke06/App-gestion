@@ -8,6 +8,7 @@
         '/platformes' => 'Plateformes', '/login' => 'Connexion', '/register' => 'Inscription',
         '/orders' => 'Commandes', '/profil' => 'Profil', '/bibliotheque' => 'Bibliothèque',
         '/dashboard' => 'Tableau de bord', '/customers' => 'Clients',
+        '/alertes' => 'Alertes',
         '/corbeille' => 'Corbeille',
         '/gestion' => 'Gestion des ressources',
         '/gestion/jeux' => 'Gestion des jeux', '/gestion/categories' => 'Gestion des catégories',

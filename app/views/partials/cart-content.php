@@ -38,6 +38,7 @@
             <aside class="cart-summary">
                 <h2>Récapitulatif</h2>
                 <p class="cart-total"><span>Total</span><strong><?= ProductPresentation::formaterPrix($total) ?></strong></p>
+                <p class="cart-delivery-note">Livraison numérique immédiate après paiement.</p>
                 <?php if (($_SESSION['user']['role'] ?? null) === 'Utilisateur'): ?>
                     <form class="cart-checkout" method="post" action="/orders" data-cart-validation>
                         <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">

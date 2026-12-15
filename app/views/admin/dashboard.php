@@ -23,11 +23,14 @@ $formatDate = static function ($value, $format) {
         <a href="/dashboard">7 derniers jours</a>
     </form>
     <?php if ($periodError): ?><p class="alert alert-danger" role="alert"><?= ProductPresentation::echapperHtml($periodError) ?></p><?php endif; ?>
-    <?php if ((int)$summary['overdue_count'] > 0): ?>
-        <a class="alert alert-warning d-flex justify-content-between align-items-center" href="/orders?status=4">
-            <span><?= (int)$summary['overdue_count'] ?> commande(s) en retard</span><span>Voir les commandes</span>
+    <section class="dashboard-alerts" aria-label="Alertes du magasin">
+        <a class="dashboard-alert-link<?= (int)$summary['low_stock_count'] ? ' has-alert' : '' ?>" href="/alertes?onglet=stock">
+            <span class="dashboard-alert-icon" aria-hidden="true">&#9888;&#65038;</span><strong><?= (int)$summary['low_stock_count'] ?></strong><span>Jeux en stock bas</span><span class="dashboard-alert-open">Voir</span>
         </a>
-    <?php endif; ?>
+        <a class="dashboard-alert-link<?= (int)$summary['overdue_count'] ? ' has-alert' : '' ?>" href="/alertes?onglet=commandes">
+            <span class="dashboard-alert-icon" aria-hidden="true">&#9888;&#65038;</span><strong><?= (int)$summary['overdue_count'] ?></strong><span>Commandes en retard</span><span class="dashboard-alert-open">Voir</span>
+        </a>
+    </section>
 
     <section class="dashboard-stats" aria-label="Indicateurs du magasin">
         <article class="dashboard-stat">
