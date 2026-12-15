@@ -28,7 +28,7 @@
 - [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
 - [x] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** Quelques controles et messages restent a verifier sur les cas limites.
 
 ---
 
@@ -45,7 +45,7 @@
 | 7 | Profil et paramètres | Terminé | 09/12/2026 |
 | 8 | Navigation et retours à l'utilisateur | Terminé | 11/12/2026 |
 | 9 | Design finalisé | Terminé | 09/12/2026 |
-| 10 | Jalon final et démonstration | En cours | … |
+| 10 | Jalon final et démonstration | En cours | A faire |
 
 ---
 
@@ -61,7 +61,7 @@
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-…
+On a relie les produits aux categories et aux plateformes avec des cles etrangeres. Le prix doit etre positif. Le stock est controle pour eviter les valeurs incoherentes.
 
 ---
 
@@ -102,9 +102,11 @@ On modifie l'id directement sur /orders/id/edit -> Modification impossible si ce
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
+L utilisateur choisit un filtre sur la page.
+Les parametres sont envoyes dans l adresse puis lus par le controleur.
+Le controleur ajoute ces conditions a la requete SQL pour afficher la bonne liste.
 
-
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** A refaire et a noter.
 
 ---
 
@@ -118,7 +120,9 @@ On modifie l'id directement sur /orders/id/edit -> Modification impossible si ce
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Inscription / connexion | Champs obligatoires, format de l email et mot de passe valide | Message pres du champ ou message global clair |
+| Client / produit / categorie | Champs obligatoires et valeurs valides, controle cote serveur | Message pres du champ concerne |
+| Commande / panier | Quantite valide, statut autorise et protection CSRF | Message clair apres refus de l action |
 
 ---
 
@@ -132,7 +136,7 @@ On modifie l'id directement sur /orders/id/edit -> Modification impossible si ce
 
 **Règle choisie pour les données liées et justification :**
 
-…
+On garde la suppression logique pour conserver l historique. Les donnees liees aux commandes ne sont pas supprimees en cascade. Une suppression definitive est bloquee si l element est encore utilise.
 
 ---
 
@@ -147,12 +151,17 @@ On modifie l'id directement sur /orders/id/edit -> Modification impossible si ce
 | Graphique d'évolution adapté à la donnée | [x] | 09/12/2026 | ETU 1 |
 | Totaux identiques à ceux des listes | [x] | 09/12/2026 | ETU 1 |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** Un graphique en ligne pour voir simplement l evolution du chiffre d affaires sur la periode.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT date(o.created_at) AS jour, SUM(ol.qte * ol.prix_unitaire) AS chiffre_affaires
+FROM orders o
+JOIN orderline ol ON ol.id_order = o.id_order
+WHERE o.id_statut = 2
+GROUP BY date(o.created_at)
+ORDER BY jour;
 ```
 
 ---
@@ -164,7 +173,7 @@ On modifie l'id directement sur /orders/id/edit -> Modification impossible si ce
 - [x] Aucun champ « rôle » accepté dans une requête de profil
 - [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** Le formulaire profil ne modifie que le nom et l email. Le role n est pas accepte ni change par cette requete.
 
 ---
 
@@ -178,7 +187,7 @@ On modifie l'id directement sur /orders/id/edit -> Modification impossible si ce
 - [x] Aucune trace technique affichée à l'utilisateur
 - [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** Liste commandes, detail commande, formulaire client, profil et panier.
 
 ---
 
@@ -186,13 +195,13 @@ On modifie l'id directement sur /orders/id/edit -> Modification impossible si ce
 
 - [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
 - [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
+- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : a verifier)
 - [x] Affichage correct sur téléphone
 - [x] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
-…
+Pas de retour note pour le moment.
 
 ---
 
@@ -215,7 +224,7 @@ On modifie l'id directement sur /orders/id/edit -> Modification impossible si ce
 - [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [ ] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : A completer**
 
 ---
 
@@ -225,15 +234,17 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Produits et categories | IA (assistant) | Aider a la structure des tables et des liens entre product, category et platforme | Relire le schema et verifier les cles etrangeres | Garder les contraintes sur le prix et le stock |
+| Commandes | IA (assistant) | Expliquer le calcul du total et la copie du prix unitaire | Verifier le calcul sur une commande de deux lignes | Ajouter l explication dans le fichier |
+| Tableau de bord | IA (assistant) | Proposer une requete pour le chiffre d affaires par jour | Comparer les totaux avec la liste des commandes | Adapter la requete aux tables du projet |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+L IA a propose une requete avec une colonne de date absente de la table orders. En regardant database/schema.sql, on a vu le bon champ et on a corrige la requete.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+Le prix unitaire doit etre copie dans la ligne de commande, sinon le total des anciennes commandes change quand le prix du produit change.
 
 ---
 
@@ -259,10 +270,10 @@ Une ligne par séance de travail.
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Les fonctions principales du niveau 2 sont en place et le code est organise en routes, controleurs, repositories et vues.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** Manque de temps et quelques validations ou tests encore a documenter.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Lien entre les routes, les donnees recues, la base de donnees et l affichage, avec la verification cote serveur.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Contraintes sur les prix, regles de suppression et coherence des totaux du tableau de bord.
