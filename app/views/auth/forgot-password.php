@@ -44,7 +44,7 @@
 <?php if (!empty($resetLink)): ?>
     <?php
     $temporaryLinkToast = [
-        'title' => 'Mot de passe oublié',
+        'title' => 'Mot de passe oublié : ceci est un appercu de l email qui devrait etre envoye a l utilisateur pour reinitialiser son mot de passe',
         'url' => $resetLink['url'],
         'action' => 'Créer un nouveau mot de passe',
         'expires_at' => (int)$resetLink['expires_at'],

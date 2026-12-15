@@ -41,7 +41,7 @@ $title = $title ?? 'Gestion des catégories';
                             <td>
                                 <div class="management-actions">
                                     <a class="btn btn-outline-secondary btn-sm" href="/gestion/categories/<?= (int)$category['id_category'] ?>/modifier">Modifier</a>
-                                        <button class="btn btn-outline-danger btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#deleteAction" data-delete-url="/gestion/categories/<?= (int)$category['id_category'] ?>/supprimer" data-delete-name="<?= ProductPresentation::echapperHtml($category['nom_category']) ?>"<?= (int)$category['games_count'] > 0 ? ' disabled title="Cette catégorie contient des jeux."' : '' ?>>Supprimer</button>
+                                        <button class="btn btn-outline-danger btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#deleteAction" data-delete-url="/gestion/categories/<?= (int)$category['id_category'] ?>/supprimer" data-delete-name="<?= ProductPresentation::echapperHtml($category['nom_category']) ?>">Supprimer</button>
                                 </div>
                             </td>
                         </tr>

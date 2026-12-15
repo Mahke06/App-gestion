@@ -53,7 +53,7 @@
                             <td><?= (int)$platform['games_count'] ?></td>
                             <td><div class="management-actions">
                                 <a class="btn btn-outline-secondary btn-sm" href="/gestion/platformes/<?= (int)$platform['id_platforme'] ?>/modifier">Modifier</a>
-                                <button class="btn btn-outline-danger btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#deleteAction" data-delete-url="/gestion/platformes/<?= (int)$platform['id_platforme'] ?>/supprimer" data-delete-name="<?= ProductPresentation::echapperHtml($platform['nom_platforme']) ?>"<?= (int)$platform['games_count'] > 0 ? ' disabled title="Cette plateforme contient des jeux actifs."' : '' ?>>Supprimer</button>
+                                <button class="btn btn-outline-danger btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#deleteAction" data-delete-url="/gestion/platformes/<?= (int)$platform['id_platforme'] ?>/supprimer" data-delete-name="<?= ProductPresentation::echapperHtml($platform['nom_platforme']) ?>">Supprimer</button>
                             </div></td>
                         </tr>
                     <?php endforeach; ?>

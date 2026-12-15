@@ -55,7 +55,7 @@
 <?php if (!empty($confirmationLink)): ?>
     <?php
     $temporaryLinkToast = [
-        'title' => 'Inscription',
+        'title' => 'Inscription : ceci est un apercu de l email qui devrait etre envoye a l utilisateur pour creer son compte',
         'url' => $confirmationLink['url'],
         'action' => 'Confirmer mon inscription',
         'expires_at' => (int)$confirmationLink['expires_at'],
