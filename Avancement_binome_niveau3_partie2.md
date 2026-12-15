@@ -77,16 +77,15 @@ Oui, apres un delai raisonnable. Cela evite d'accumuler des donnees inutiles, ma
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : A definir.
-- Critere d'une commande en retard : A definir (24H le delai d'attente).
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : valeur fixe : 5 unites.
+- Critere d'une commande en retard : Une commande non paye en 24 h apres sa creation est indique `en retard` et risque d'etre annule.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-SELECT id_product, nom_product, quantite
-FROM stock s
-JOIN product p ON p.id_product = s.id_product
-WHERE s.quantite <= 5;
+SELECT p.id_product, p.nom_product, s.quantite
+FROM stock s JOIN product p ON p.id_product=s.id_product
+WHERE s.quantite <= ? AND p.id_statut=1 AND p.deleted_at IS NULL ORDER BY s.quantite, p.nom_product COLLATE NOCASE
 ```
 
 ---
