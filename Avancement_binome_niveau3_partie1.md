@@ -28,7 +28,7 @@
 - [x] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
 - [ ] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
 
-**Points du niveau 2 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 2 encore fragiles à corriger avant de continuer :** Quelques points du README et des tests de securite restent a verifier.
 
 ---
 
@@ -49,23 +49,25 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
+| Page de demande de réinitialisation | [x] | 11/12/2026 | ETU 2 |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 11/12/2026 | ETU 2  |
 | Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 11/12/2026 | les deux |
 | Page de saisie du nouveau mot de passe | [x] | 11/12/2026 | ETU 1 |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
+| Jeton à usage unique, invalidé après emploi | [x] | 11/12/2026 | ETU 2 |
 | Message identique que le compte existe ou non | [x] | 11/12/2026 | ETU 1 |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Limite du nombre de demandes par adresse ou par période | [x] | 11/12/2026 | ETU 2 |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Duree de validite du jeton et raison de ce choix : 30 secondes, pour limiter le risque si le lien est expose.
+- Jeton stocke en clair ou hache, avec la raison : hache (SHA-256), pour ne pas garder le vrai jeton en base.
+- Envoi reel d e-mail ou envoi simule (fichier de log, outil de test) : envoi simule, le lien est affiche en local pour les tests.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+- Le jeton donne acces au changement de mot de passe. 
+-  S'il dure trop longtemps ou s'il est reutilisable, quelqu un peut en abuser. 
+-  L expiration et l usage unique limitent ce risque.
 
 ---
 
@@ -82,7 +84,7 @@
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+Le compte est cree apres confirmation du lien. Tant que l'email n'est pas confirme, la creation du compte n'est pas finalisee. Cela evite les comptes avec une mauvaise adresse.
 
 ---
 
@@ -90,19 +92,22 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [x] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | 11/12/2026 | les deux |
+| Connexions échouées enregistrées | [ ] | A faire | … |
+| Suppressions (logiques et définitives) enregistrées | [x] | 11/12/2026 | les deux |
+| Changements de rôle enregistrés | [x] | 11/12/2026 | les deux |
+| Écran `/admin/journal` réservé à l'administrateur | [ ] | A faire | … |
+| Liste paginée avec filtre par action, utilisateur et date | [ ] | A faire | … |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 11/12/2026 | les deux |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| Connexion echouee | Voir les tentatives suspectes |
+| Suppression / restauration / suppression definitive | Garder une trace des actions importantes |
+| Changement de role | Controler les changements de droits |
+| Reinitialisation de mot de passe | Suivre une action sensible sur le compte |
 
 ---
 
@@ -110,16 +115,18 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | … | … |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 11/12/2026 |  ETU 2 |
+| Enregistrement automatique à chaque changement de statut | [x] | 11/12/2026 | ETU 2 |
+| Affichage chronologique dans le détail d'une commande | [x] | 11/12/2026 | ETU 2 |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 11/12/2026 | les deux |
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| En attente | Payee, Annulee | Utilisateur (sa commande) / Gestionnaire / Admin selon le cas |
+| Payee | Aucun | Aucun |
+| Annulee | Aucun | Aucun |
 
 ---
 
@@ -127,14 +134,14 @@
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | A tester |
+| Jeton de réinitialisation déjà utilisé | Refusé | A tester |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | A tester |
+| Plusieurs demandes rapprochées | Limite appliquée | A tester |
+| Accès au journal avec un compte non administrateur | Refus (403) | A tester |
+| Changement de statut non autorisé par un utilisateur | Refus | A tester |
 
-**Autres tests réalisés :** …
+**Autres tests réalisés :** Aucun autre test note pour le moment.
 
 ---
 
@@ -145,7 +152,7 @@
 - [ ] `schema.sql` et `seed.sql` à jour
 - [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : A completer**
 
 ---
 
@@ -155,11 +162,11 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Suivi du projet | IA (assistant) | Comparer les fichiers d avancement et le code | Verifier les routes, le schema et les vues | Cocher seulement les fonctions reellement presentes |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+L'IA a propose de stocker le jeton de reinitialisation en clair dans la base. En relisant PasswordResetRepository, on a vu que le code garde un hash SHA-256, donc on n a pas suivi cette proposition.
 
 ---
 
@@ -169,7 +176,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 11/12/2026 | 3 heures | Mot de passe oublie et historique des statuts | Journal admin et verification email | Manque de temps |
+| 12/12/2026 | 2 heures | Mise a jour du suivi et verification du code | Tests de securite et alertes | Aucun |
 
 ---
 
@@ -177,17 +185,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Mot de passe oublie, historique des statuts et verification du code. |
+| Membre 2 (ETU 2) | Verification de l'email, journal des actions et suivi des fichiers. |
 
 ---
 
 ## Bilan de la partie 1
 
-**Points réussis :** …
+**Points réussis :** Les fonctions principales de securite sont en place dans le code.
 
-**Difficultés principales :** …
+**Difficultés principales :** Manque de temps et quelques points encore a tester.
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** Il faut verifier les actions cote serveur et ne pas faire confiance aux donnees envoyees par l utilisateur.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** La verification email complete et les tests de securite.

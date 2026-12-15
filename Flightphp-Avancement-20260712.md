@@ -173,7 +173,7 @@ On a separe les routes, la logique, le SQL et l'affichage pour garder un code li
 Les erreurs sont centralises pour renvoyer le bon statut (404, 403, 409, 503). 
 La validation est cote serveur car la HTML se contourne, le CSRF bloque les actions forges, et la transaction garde les donnees coherentes. 
 La pagination limite à 25 lignes pour ne pas surcharger le select.
-…
+Ces choix sont verifies en relisant le code et en testant les cas d erreur.
 
 ---
 
@@ -219,7 +219,7 @@ La pagination limite à 25 lignes pour ne pas surcharger le select.
 - [x] Base SQLite créée par script
 - [x] Liste des clients affichée depuis la base
 
-**Adresse du dernier commit :** 
+**Adresse du dernier commit :** A completer
 
 ---
 

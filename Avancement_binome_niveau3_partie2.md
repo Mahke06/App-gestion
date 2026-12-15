@@ -24,11 +24,11 @@
 
 - [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
 - [x] Vérification de l'adresse e-mail fonctionnelle
-- [x] Journal des actions sensibles consultable par l'administrateur
+- [ ] Journal des actions sensibles consultable par l'administrateur
 - [x] Historique des changements de statut visible dans le détail d'une commande
 - [ ] Les tests de sécurité de la partie 1 sont réussis
 
-**Points de la partie 1 encore fragiles à corriger avant de continuer :** …
+**Points de la partie 1 encore fragiles à corriger avant de continuer :** Ecran journal admin et verification email complete restent a finir.
 
 ---
 
@@ -36,10 +36,10 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | Terminé | … |
+| 1 | Corbeille et restauration | Terminé | 11/12/2026 |
 | 2 | Alertes du tableau de bord | À faire | … |
 | 3 | Préférences de l'utilisateur | En cours | … |
-| 4 | Gestion de la perte de connexion | À faire | … |
+| 4 | Gestion de la perte de connexion | En cours | … |
 | 5 | Contrôle qualité final | En cours | … |
 | 6 | Jalon final du niveau 3 et démonstration | En cours | … |
 
@@ -49,11 +49,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | … | … |
-| Restauration d'un élément | [x] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [x] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [x] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 11/12/2026 | ETU 2 |
+| Restauration d'un élément | [x] | 11/12/2026 | ETU 2 |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 11/12/2026 | ETU 1 |
+| Restauration et suppression définitive écrites dans le journal | [x] | 11/12/2026 | ETU 1 |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 11/12/2026 | les deux |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
@@ -61,7 +61,7 @@ La restauration ne reactive que l’element choisi. Un jeu ne peut etre restaure
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
+Oui, apres un delai raisonnable. Cela evite d'accumuler des donnees inutiles, mais il faut garder un temps suffisant pour restaurer en cas d'erreur.
 
 ---
 
@@ -69,21 +69,23 @@ La restauration ne reactive que l’element choisi. Un jeu ne peut etre restaure
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] | 15/12/2026 | ETU 2 |
+| Alerte de commandes en retard | [x] | 15/12/2026 | ETU 2 |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 15/12/2026 | ETU 2 |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 15/12/2026 | ETU 2 |
+| Calcul des alertes réalisé côté base de données | [x] | 15/12/2026 | ETU 2 |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : valeur fixe : 5 unites.
+- Critere d'une commande en retard : Une commande non paye en 24 h apres sa creation est indique `en retard` et risque d'etre annule.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+SELECT p.id_product, p.nom_product, s.quantite
+FROM stock s JOIN product p ON p.id_product=s.id_product
+WHERE s.quantite <= ? AND p.id_statut=1 AND p.deleted_at IS NULL ORDER BY s.quantite, p.nom_product COLLATE NOCASE
 ```
 
 ---
@@ -92,15 +94,15 @@ La restauration ne reactive que l’element choisi. Un jeu ne peut etre restaure
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 11/12/2026 | ETU 1 |
 | Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [x] | … | … |
-| Préférences enregistrées côté serveur | [x] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | … | … |
+| Activation et désactivation des notifications | [x] | 11/12/2026 | ETU 1 |
+| Préférences enregistrées côté serveur | [x] | 11/12/2026 | ETU 1 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 11/12/2026 | ETU 1 |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+L'idee est d'utiliser des fichiers de langue simples pour separer les textes du code.
 
 ---
 
@@ -108,19 +110,19 @@ La restauration ne reactive que l’element choisi. Un jeu ne peut etre restaure
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 12/12/2026 | ETU 1 |
+| Saisie du formulaire conservée après l'échec | [x] | 12/12/2026 | ETU 1 |
+| Bouton pour réessayer | [x] | 12/12/2026 | ETU 1 |
+| Détection de l'état en ligne ou hors ligne | [x] | 12/12/2026 | les deux |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 13/12/2026 | ETU 1 |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-…
+Couper le reseau dans les outils du navigateur puis envoyer un formulaire. Le message d erreur s'affiche et la saisie reste en place. Test a refaire et noter proprement.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-…
+Si le serveur a deja traite la demande mais que la reponse est perdue, un nouvel envoi peut creer deux actions. On evite cela avec un identifiant de requete cote client et une verification cote serveur.
 
 ---
 
@@ -133,7 +135,7 @@ La restauration ne reactive que l’element choisi. Un jeu ne peut etre restaure
 - [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [x] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** …
+**Faiblesses connues du projet, expliquées honnêtement :** Alertes du tableau de bord et journal admin pas termines, verification email complete et tests de securite pas encore notes.
 
 ---
 
@@ -155,7 +157,7 @@ La restauration ne reactive que l’element choisi. Un jeu ne peut etre restaure
 - [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
 - [ ] Simuler une perte de connexion pendant un envoi de formulaire
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : A completer**
 
 ---
 
@@ -165,15 +167,15 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Suivi du projet | IA (assistant) | Comparer les fichiers d avancement et le code | Verifier les routes, le schema et les vues | Cocher seulement les fonctions reellement presentes |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+L IA a dit que l ecran /admin/journal existait dans le projet. En cherchant dans app/routes.php, aucune route de ce nom n etait presente, donc on l a laisse non coche.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+Une fonction peut etre en place dans le code mais pas finie pour le cahier des charges, par exemple la langue qui est stockee sans traduire les libelles.
 
 ---
 
@@ -183,7 +185,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 11/12/2026 | 3 heures | Corbeille, preferences et perte de connexion | Alertes et journal admin | Manque de temps |
+| 15/12/2026 | 2 heures | Verification du code et mise a jour des fichiers de suivi | Tests et demonstration finale | Aucun |
 
 ---
 
@@ -191,19 +194,19 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | Remplir les fichiers md et faire le point de ce qui n'est pas encore fait. |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Remplir les fichiers md et faire le point de ce qui n'est pas encore fait,  preferences  |
+| Membre 2 (ETU 2) | Corbeille et verification des routes. |
 
 ---
 
 ## Bilan final du projet
 
-**Points réussis :** …
+**Points réussis :** Les fonctions principales du projet marchent et la structure du code est plus claire.
 
-**Difficultés principales du projet :** Probleme d'ordinateur du membre ETU 1.
+**Difficultés principales du projet :** Probleme d'ordinateur du membre ETU 1. Les fonctionnalites pousses demande par le md par exemple la perte de connexion.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** On comprend mieux le lien entre route, controleur, base de donnees et affichage, et pourquoi il faut controler les donnees recues.
 
-**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** …
+**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** On utilise l'IA pour aider, mais on verifie plus le code et les tests avant de garder une solution.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Verification email complete, journal admin, alertes et tests de securite.
