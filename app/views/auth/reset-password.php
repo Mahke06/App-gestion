@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/css/bootstrap.min.css">
     <link rel="stylesheet" href="/css/auth.css">
     <script src="/js/bootstrap.min.js" defer></script>
+    <script src="/js/password-byte-limit.js" defer></script>
 </head>
 <body class="auth-page">
 <?php require __DIR__ . '/../partials/navigation.php'; ?>
@@ -29,13 +30,13 @@
                         <input type="hidden" name="token" value="<?= $escape($token) ?>">
                         <div class="mb-3">
                             <label for="password" class="form-label">Nouveau mot de passe</label>
-                            <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72"
+                            <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" data-max-bytes="72"
                                    class="form-control <?= isset($errors['password']) ? 'is-invalid' : '' ?>">
                             <div class="invalid-feedback"><?= $escape($errors['password'] ?? '') ?></div>
                         </div>
                         <div class="mb-3">
                             <label for="confirmation" class="form-label">Confirmer le mot de passe</label>
-                            <input id="confirmation" name="confirmation" type="password" autocomplete="new-password" required minlength="8" maxlength="72"
+                            <input id="confirmation" name="confirmation" type="password" autocomplete="new-password" required minlength="8" maxlength="72" data-max-bytes="72"
                                    class="form-control <?= isset($errors['confirmation']) ? 'is-invalid' : '' ?>">
                             <div class="invalid-feedback"><?= $escape($errors['confirmation'] ?? '') ?></div>
                         </div>

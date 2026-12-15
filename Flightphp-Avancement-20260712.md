@@ -86,44 +86,45 @@ La vue est rendue dans le layout, puis la reponse HTML est donne au navigateur.
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| Consulter le catalogue et les fiches des jeux en vente | Oui | Oui | Oui | Oui |
+| Consulter le catalogue, les jeux, les catégories et les plateformes | Oui | Oui | Oui | Oui |
 | Rechercher, filtrer et trier les jeux | Oui | Oui | Oui | Oui |
-| Consulter les catégories et les plateformes | Oui | Oui | Oui | Oui |
-| S'inscrire (route publique) | Oui | Oui | Oui | Oui |
-| Se connecter (route publique) | Oui | Oui | Oui | Oui |
-| Consulter et modifier son propre profil | Non | Oui | Oui | Oui |
-| Changer son propre mot de passe | Non | Oui | Oui | Oui |
+| Créer un compte (le nouveau compte reçoit le rôle Utilisateur) | Oui | Non | Non | Non |
+| Se connecter | Oui | Non | Non | Non |
+| Consulter et modifier son profil, ses préférences et son mot de passe | Non | Oui | Oui | Oui |
 | Se déconnecter avec confirmation | Non | Oui | Oui | Oui |
-| Utiliser le panier flottant : ajouter, retirer, changer les quantités | Non | Oui | Non | Non |
-| Valider le panier et créer une commande en attente | Non | Oui | Non | Non |
-| Payer une commande en attente | Non | Oui, la sienne | Non | Non |
-| Consulter les commandes et leurs détails | Non | Oui, les siennes | Oui, toutes | Oui, toutes |
-| Modifier une commande en attente | Non | Oui, la sienne | Oui, toutes | Oui, toutes |
-| Annuler une commande en attente avec confirmation | Non | Oui, la sienne | Oui, toutes | Oui, toutes |
-| Modifier ou annuler une commande déjà payée ou annulée | Non | Non | Non | Non |
-| Supprimer définitivement une commande | Non | Non | Non | Non |
-| Consulter sa bibliothèque et les jeux déjà achetés | Non | Oui | Oui, accès direct | Oui, accès direct |
-| Accéder à Gestion des ressources | Non | Non | Oui | Oui |
-| Consulter les clients et leurs détails | Non | Non | Oui | Oui |
-| Ajouter ou modifier un client | Non | Non | Oui | Oui |
-| Supprimer logiquement un client avec confirmation | Non | Non | Oui | Oui |
-| Ajouter ou modifier un jeu | Non | Non | Oui | Oui |
-| Supprimer logiquement un jeu avec confirmation | Non | Non | Oui | Oui |
+| Utiliser le panier : ajouter, retirer et changer les quantités | Non | Oui | Non | Non |
+| Confirmer une commande en attente de paiement | Non | Oui | Non | Non |
+| Payer ou annuler une commande en attente | Non | Oui, les siennes | Non | Non |
+| Consulter les commandes | Non | Oui, les siennes | Oui, toutes | Oui, toutes |
+| Consulter le détail d'une commande | Non | Oui, les siennes | Oui, toutes | Oui, toutes |
+| Modifier une commande en attente | Non | Oui, les siennes | Oui, toutes | Oui, toutes |
+| Modifier, payer ou annuler une commande payée, en retard ou annulée | Non | Non | Non | Non |
+| Supprimer une commande | Non | Non | Non | Non |
+| Consulter la bibliothèque de son compte | Non | Oui | Oui | Oui |
+| Accéder au tableau de bord | Non | Non | Oui | Oui |
+| Consulter les alertes de stock bas et de commandes en retard | Non | Non | Oui | Oui |
+| Consulter les commandes récentes et les activités récentes du profil | Non | Non | Oui | Oui |
+| Accéder à la gestion des ressources | Non | Non | Oui | Oui |
+| Consulter, créer et modifier des clients | Non | Non | Oui | Oui |
+| Supprimer logiquement un client | Non | Non | Oui | Oui |
+| Ajouter ou modifier un jeu et ajouter du stock | Non | Non | Oui | Oui |
+| Supprimer logiquement un jeu | Non | Non | Oui | Oui |
 | Ajouter ou modifier une catégorie | Non | Non | Oui | Oui |
-| Supprimer logiquement une catégorie sans jeux actifs | Non | Non | Oui | Oui |
-| Modifier une plateforme | Non | Non | Oui | Oui |
-| Supprimer logiquement une plateforme sans jeux actifs | Non | Non | Oui | Oui |
-| Ajouter une plateforme (non développé) | Non | Non | Non | Non |
-| Consulter le tableau de bord et le journal des actions | Non | Non | Oui | Oui |
-| Voir les 3 dernières commandes et les 4 dernières activités sur son profil | Non | Non | Oui | Oui |
-| Gérer les comptes d'autres utilisateurs (non développé) | Non | Non | Non | Non |
-| Attribuer un rôle ou modifier les droits depuis le site (non développé) | Non | Non | Non | Non |
-| Restaurer ou supprimer définitivement depuis une corbeille (non développé) | Non | Non | Non | Non |
+| Supprimer logiquement une catégorie sans jeu actif associé | Non | Non | Oui | Oui |
+| Ajouter ou modifier une plateforme | Non | Non | Oui | Oui |
+| Supprimer logiquement une plateforme sans jeu actif associé | Non | Non | Oui | Oui |
+| Gérer les comptes et attribuer les rôles d'autres comptes | Non | Non | Non | Oui |
+| Supprimer logiquement un autre compte | Non | Non | Non | Oui |
+| Modifier son propre rôle | Non | Non | Non | Non |
+| Consulter le journal des actions | Non | Non | Non | Oui |
+| Consulter la corbeille et restaurer un jeu, une catégorie, une plateforme ou un client | Non | Non | Oui | Oui |
+| Restaurer un compte supprimé | Non | Non | Non | Oui |
+| Supprimer définitivement un élément de la corbeille | Non | Non | Non | Oui |
 
-Un visiteur est une personne non connectée. L'inscription crée toujours un compte Utilisateur.
-Les routes d'inscription et de connexion sont publiques, même si elles servent normalement aux visiteurs.
-La route de la bibliothèque reste accessible aux trois rôles connectés, mais les achats et la bibliothèque sont affichés uniquement sur le profil Utilisateur.
-Une suppression logique garde la ligne en base avec un statut Supprimé et une date `deleted_at`. Elle ne supprime pas les anciennes commandes.
+Un visiteur est une personne non connectée. L'inscription crée toujours un compte Utilisateur. Les pages d'inscription et de connexion redirigent les comptes déjà connectés.
+Les gestionnaires et administrateurs peuvent consulter la page de bibliothèque, mais seuls les utilisateurs peuvent acheter des jeux dans l'application.
+Les commandes sont accessibles aux trois rôles connectés : l'utilisateur voit les siennes, le gestionnaire et l'administrateur voient toutes les commandes. Les modifications, paiements et annulations manuels sont possibles seulement quand la commande est en attente; les statuts en retard et annulée sont gérés automatiquement.
+Une suppression logique garde la ligne en base avec un statut Supprimé et une date `deleted_at`. Les gestionnaires et administrateurs peuvent restaurer un élément; seul l'administrateur peut le supprimer définitivement.
 
 **Pistes de recherche traitées :**
 

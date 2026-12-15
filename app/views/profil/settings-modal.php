@@ -12,7 +12,7 @@
                 <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
                 <div>
                     <label class="form-label" for="profileName">Nom d’utilisateur</label>
-                    <input class="form-control<?= isset($profileErrors['nom_user']) ? ' is-invalid' : '' ?>" id="profileName" name="nom_user" required minlength="2" maxlength="100" value="<?= ProductPresentation::echapperHtml($profileValues['nom_user']) ?>">
+                    <input class="form-control<?= isset($profileErrors['nom_user']) ? ' is-invalid' : '' ?>" id="profileName" name="nom_user" required pattern=".*\S.*" minlength="2" maxlength="100" value="<?= ProductPresentation::echapperHtml($profileValues['nom_user']) ?>">
                     <div class="invalid-feedback"><?= ProductPresentation::echapperHtml($profileErrors['nom_user'] ?? '') ?></div>
                 </div>
                 <div>
@@ -57,12 +57,12 @@
                 </div>
                 <div>
                     <label class="form-label" for="newPassword">Nouveau mot de passe</label>
-                    <input class="form-control<?= isset($passwordErrors['nouveau_mot_de_passe']) ? ' is-invalid' : '' ?>" id="newPassword" name="nouveau_mot_de_passe" type="password" autocomplete="new-password" required minlength="8" maxlength="72">
+                    <input class="form-control<?= isset($passwordErrors['nouveau_mot_de_passe']) ? ' is-invalid' : '' ?>" id="newPassword" name="nouveau_mot_de_passe" type="password" autocomplete="new-password" required minlength="8" maxlength="72" data-max-bytes="72">
                     <div class="invalid-feedback"><?= ProductPresentation::echapperHtml($passwordErrors['nouveau_mot_de_passe'] ?? '') ?></div>
                 </div>
                 <div>
                     <label class="form-label" for="confirmPassword">Confirmer le nouveau mot de passe</label>
-                    <input class="form-control<?= isset($passwordErrors['confirmation_mot_de_passe']) ? ' is-invalid' : '' ?>" id="confirmPassword" name="confirmation_mot_de_passe" type="password" autocomplete="new-password" required minlength="8" maxlength="72">
+                    <input class="form-control<?= isset($passwordErrors['confirmation_mot_de_passe']) ? ' is-invalid' : '' ?>" id="confirmPassword" name="confirmation_mot_de_passe" type="password" autocomplete="new-password" required minlength="8" maxlength="72" data-max-bytes="72">
                     <div class="invalid-feedback"><?= ProductPresentation::echapperHtml($passwordErrors['confirmation_mot_de_passe'] ?? '') ?></div>
                 </div>
                 <button class="btn btn-primary" type="submit">Modifier le mot de passe</button>

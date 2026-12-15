@@ -20,7 +20,7 @@ $image = ProductPresentation::productImage($product['img'] ?? null);
             <div class="management-form-grid">
                 <div class="management-field">
                     <label class="form-label" for="productName">Nom du jeu</label>
-                    <input class="form-control<?= isset($errors['nom_product']) ? ' is-invalid' : '' ?>" id="productName" name="nom_product" required minlength="2" maxlength="150" value="<?= ProductPresentation::echapperHtml($product['nom_product'] ?? '') ?>">
+                    <input class="form-control<?= isset($errors['nom_product']) ? ' is-invalid' : '' ?>" id="productName" name="nom_product" required pattern=".*\S.*" minlength="2" maxlength="150" value="<?= ProductPresentation::echapperHtml($product['nom_product'] ?? '') ?>">
                     <div class="invalid-feedback"><?= ProductPresentation::echapperHtml($errors['nom_product'] ?? '') ?></div>
                 </div>
                 <div class="management-field">
