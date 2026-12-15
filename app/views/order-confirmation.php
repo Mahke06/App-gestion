@@ -43,6 +43,9 @@ $articleCount = array_sum(array_column($lines, 'quantity'));
             </div>
             <div class="confirmation-subtotal"><span>Articles</span><span><?= (int)$articleCount ?></span></div>
             <p class="confirmation-total"><span>Total</span><strong><?= ProductPresentation::formaterPrix($total) ?></strong></p>
+            <?php if ($order['statut'] === 'En attente' && $canPay): ?>
+                <p class="cart-delivery-note">Après paiement, les jeux seront accessibles dans votre bibliothèque.</p>
+            <?php endif; ?>
             <?php if ($order['statut'] === 'En attente'): ?>
                 <div class="confirmation-actions">
                     <div class="confirmation-secondary-actions">
