@@ -1,5 +1,9 @@
 <?php
-class PasswordResetRepository {
+class PasswordResetModel {
+    public const DUREE_JETON = 30;
+    public const FENETRE_LIMITE = 30;
+    public const MAX_DEMANDES = 1;
+    public const DUREE_FORMULAIRE = 300;
     private PDO $pdo;
 
     public function __construct(PDO $pdo) { $this->pdo = $pdo; }
@@ -37,16 +41,27 @@ class PasswordResetRepository {
 
     public function trouverValide(string $token): ?array {
         if (!preg_match('/^[a-f0-9]{64}$/D', $token)) return null;
-
         $query = $this->pdo->prepare('SELECT pr.id_reset, pr.id_user
-            FROM password_reset pr
-            JOIN user u ON u.id_user = pr.id_user
+            FROM password_reset pr JOIN user u ON u.id_user = pr.id_user
             WHERE pr.token_hash = ? AND pr.used_at IS NULL AND pr.expires_at > ?
-                AND u.id_statut = 1 AND u.deleted_at IS NULL
-            LIMIT 1');
+                AND u.id_statut = 1 AND u.deleted_at IS NULL LIMIT 1');
         $query->execute([hash('sha256', $token), gmdate('Y-m-d H:i:s')]);
         $row = $query->fetch();
         return $row ?: null;
+    }
+
+    public function demanderReinitialisation(string $email): ?array {
+        $users = new UserModel($this->pdo);
+        $user = $users->findByEmail(strtolower(trim($email)));
+        if (!$user) return null;
+        $since = gmdate('Y-m-d H:i:s', time() - self::FENETRE_LIMITE);
+        if ($this->compterDemandesDepuis((int)$user['id_user'], $since) >= self::MAX_DEMANDES) return null;
+        $token = $this->creerJeton((int)$user['id_user'], self::DUREE_JETON);
+        return ['url' => '/reset-password?token=' . rawurlencode($token), 'expires_at' => time() + self::DUREE_JETON];
+    }
+
+    public function jetonValide(string $token): bool {
+        return $this->trouverValide($token) !== null;
     }
 
     public function reinitialiser(string $token, string $hashMotDePasse, bool $formulaireOuvertAvantExpiration = false): void {
@@ -85,7 +100,7 @@ class PasswordResetRepository {
             $query = $this->pdo->prepare('UPDATE password_reset SET used_at = ? WHERE id_user = ? AND used_at IS NULL');
             $query->execute([$date, $reset['id_user']]);
 
-            (new AuditLogRepository($this->pdo))->enregistrer(
+            (new AuditLogModel($this->pdo))->enregistrer(
                 new AuditLog((int)$reset['id_user'], 'A réinitialisé son mot de passe')
             );
             $this->pdo->commit();

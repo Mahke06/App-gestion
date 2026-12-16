@@ -7,18 +7,18 @@
 <main class="catalogue-container">
     <?php require __DIR__ . '/partials/fil-ariane.php'; ?>
     <div class="catalogue-section-heading"><h1 class="catalogue-title">Clients <span class="catalogue-count">(<?= (int)$total ?>)</span></h1><a class="btn btn-primary" href="/customers/new">Ajouter un client</a></div>
-    <?php if ($notice): ?><div class="alert alert-success" role="status"><?= ProductPresentation::echapperHtml($notice) ?></div><?php endif; ?>
+    <?php if ($notice): ?><div class="alert alert-success" role="status"><?= Helper::e($notice) ?></div><?php endif; ?>
     <?php if ($customers): ?>
         <div class="table-responsive orders-panel"><table class="table orders-table">
             <thead><tr><th scope="col">Nom</th><th scope="col">Email du compte</th><th scope="col">Commandes</th><th scope="col">Actions</th></tr></thead>
             <tbody><?php foreach ($customers as $customer): ?><tr>
-                <td><?= ProductPresentation::echapperHtml($customer['nom_customer']) ?></td>
-                <td class="order-customer"><?= ProductPresentation::echapperHtml($customer['email']) ?></td>
+                <td><?= Helper::e($customer['nom_customer']) ?></td>
+                <td class="order-customer"><?= Helper::e($customer['email']) ?></td>
                 <td><?= (int)$customer['orders_count'] ?></td>
                 <td><div class="customer-actions">
                     <a class="btn btn-outline-secondary" href="/customers/<?= (int)$customer['id_customer'] ?>">Détail</a>
                     <a class="btn btn-outline-secondary" href="/customers/<?= (int)$customer['id_customer'] ?>/edit">Modifier</a>
-                    <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteAction" data-delete-url="/customers/<?= (int)$customer['id_customer'] ?>/delete" data-delete-name="<?= ProductPresentation::echapperHtml($customer['nom_customer']) ?>">Supprimer</button>
+                    <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteAction" data-delete-url="/customers/<?= (int)$customer['id_customer'] ?>/delete" data-delete-name="<?= Helper::e($customer['nom_customer']) ?>">Supprimer</button>
                 </div></td>
             </tr><?php endforeach; ?></tbody>
         </table></div>

@@ -7,7 +7,7 @@ class AlertController {
         if (!in_array($tab, ['stock', 'commandes'], true)) $tab = 'stock';
 
         try {
-            $repository = new AlertRepository(Flight::db());
+            $repository = new AlertModel(Flight::db());
             $stockBas = $repository->stockBas();
             $commandesEnRetard = $repository->commandesEnRetard();
             Flight::render('alerts', [
@@ -15,7 +15,7 @@ class AlertController {
                 'tab' => $tab,
                 'stockBas' => $stockBas,
                 'commandesEnRetard' => $commandesEnRetard,
-                'stockSeuil' => AlertRepository::STOCK_BAS,
+                'stockSeuil' => AlertModel::STOCK_BAS,
             ]);
         } catch (PDOException $e) {
             error_log($e->getMessage());

@@ -7,7 +7,7 @@
     <?php require __DIR__ . '/../partials/fil-ariane.php'; ?>
     <a class="catalogue-back" href="/platformes">‹ Toutes les plateformes</a>
     <div class="catalogue-section-heading">
-        <h1 class="catalogue-title"><?= ProductPresentation::echapperHtml($platform['nom_platforme']) ?></h1>
+        <h1 class="catalogue-title"><?= Helper::e($platform['nom_platforme']) ?></h1>
         <span class="catalogue-count"><?= (int)$total ?> jeu<?= $total > 1 ? 'x' : '' ?></span>
     </div>
 
@@ -28,7 +28,7 @@
     </form>
 
     <?php if ($products): ?>
-        <section class="games-grid" aria-label="Jeux sur <?= ProductPresentation::echapperHtml($platform['nom_platforme']) ?>">
+        <section class="games-grid" aria-label="Jeux sur <?= Helper::e($platform['nom_platforme']) ?>">
             <?php foreach ($products as $game): ?>
                 <?php $compact = false; require __DIR__ . '/../partials/product-card.php'; ?>
             <?php endforeach; ?>
@@ -42,7 +42,7 @@
             <?php for ($number = 1; $number <= $pages; $number++): ?>
                 <?php $pageUrl = '/platformes/' . (int)$platform['id_platforme'] . '?' . http_build_query(['q' => $search, 'sort' => $sort, 'page' => $number]); ?>
                 <a class="btn <?= $number === $page ? 'btn-primary' : 'btn-outline-secondary' ?>"
-                   href="<?= ProductPresentation::echapperHtml($pageUrl) ?>"
+                   href="<?= Helper::e($pageUrl) ?>"
                    <?= $number === $page ? 'aria-current="page"' : '' ?>><?= $number ?></a>
             <?php endfor; ?>
         </nav>

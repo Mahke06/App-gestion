@@ -9,8 +9,8 @@ $articleCount = array_sum(array_column($lines, 'quantity'));
 <?php require __DIR__ . '/partials/navigation.php'; ?>
 <main class="catalogue-container cart-container confirmation-container">
     <?php require __DIR__ . '/partials/fil-ariane.php'; ?>
-    <h1 class="catalogue-title"><?= ProductPresentation::echapperHtml($title) ?></h1>
-    <?php if ($notice): ?><div class="alert alert-success" role="status"><?= ProductPresentation::echapperHtml($notice) ?></div><?php endif; ?>
+    <h1 class="catalogue-title"><?= Helper::e($title) ?></h1>
+    <?php if ($notice): ?><div class="alert alert-success" role="status"><?= Helper::e($notice) ?></div><?php endif; ?>
     <div class="confirmation-layout">
         <section class="card confirmation-panel" aria-labelledby="confirmationArticles">
             <header class="confirmation-heading">
@@ -19,19 +19,19 @@ $articleCount = array_sum(array_column($lines, 'quantity'));
             </header>
             <ul class="confirmation-products">
                 <?php foreach ($lines as $line): ?>
-                    <?php $image = ProductPresentation::productImage($line['img']); ?>
+                    <?php $image = Helper::productImage($line['img']); ?>
                     <li class="confirmation-product">
-                        <a class="confirmation-cover" href="/product/<?= (int)$line['id_product'] ?>" aria-label="<?= ProductPresentation::echapperHtml($line['nom_product']) ?>">
-                            <?php if ($image): ?><img src="<?= ProductPresentation::echapperHtml($image) ?>" alt="" width="72" height="92"><?php endif; ?>
+                        <a class="confirmation-cover" href="/product/<?= (int)$line['id_product'] ?>" aria-label="<?= Helper::e($line['nom_product']) ?>">
+                            <?php if ($image): ?><img src="<?= Helper::e($image) ?>" alt="" width="72" height="92"><?php endif; ?>
                         </a>
                         <div class="confirmation-info">
-                            <a class="confirmation-name" href="/product/<?= (int)$line['id_product'] ?>"><?= ProductPresentation::echapperHtml($line['nom_product']) ?></a>
-                            <span class="badge confirmation-platform"><?= ProductPresentation::echapperHtml($line['nom_platforme']) ?></span>
+                            <a class="confirmation-name" href="/product/<?= (int)$line['id_product'] ?>"><?= Helper::e($line['nom_product']) ?></a>
+                            <span class="badge confirmation-platform"><?= Helper::e($line['nom_platforme']) ?></span>
                             <?php if (!$line['disponible']): ?><span class="text-muted">Indisponible à la vente</span><?php endif; ?>
                             <?php if ($order['statut'] === 'En attente' && $line['disponible'] && (int)$line['quantity'] > (int)$line['stock']): ?><span class="text-danger">Stock disponible : <?= (int)$line['stock'] ?>. Modifiez la commande.</span><?php endif; ?>
-                            <span class="confirmation-unit"><?= (int)$line['quantity'] ?> × <?= ProductPresentation::formaterPrix($line['prix']) ?></span>
+                            <span class="confirmation-unit"><?= (int)$line['quantity'] ?> × <?= Helper::prix($line['prix']) ?></span>
                         </div>
-                        <strong class="confirmation-amount"><?= ProductPresentation::formaterPrix($line['subtotal']) ?></strong>
+                        <strong class="confirmation-amount"><?= Helper::prix($line['subtotal']) ?></strong>
                     </li>
                 <?php endforeach; ?>
             </ul>
@@ -39,10 +39,10 @@ $articleCount = array_sum(array_column($lines, 'quantity'));
         <aside class="card confirmation-panel confirmation-summary" aria-labelledby="confirmationSummary">
             <div class="confirmation-heading">
                 <h2 id="confirmationSummary">Récapitulatif</h2>
-                <span class="confirmation-status<?= $order['statut'] === 'Payée' ? ' is-paid' : ($order['statut'] === 'Annulée' ? ' is-cancelled' : ($order['statut'] === 'En retard' ? ' is-overdue' : '')) ?>"><?= ProductPresentation::echapperHtml($order['statut']) ?></span>
+                <span class="confirmation-status<?= $order['statut'] === 'Payée' ? ' is-paid' : ($order['statut'] === 'Annulée' ? ' is-cancelled' : ($order['statut'] === 'En retard' ? ' is-overdue' : '')) ?>"><?= Helper::e($order['statut']) ?></span>
             </div>
             <div class="confirmation-subtotal"><span>Articles</span><span><?= (int)$articleCount ?></span></div>
-            <p class="confirmation-total"><span>Total</span><strong><?= ProductPresentation::formaterPrix($total) ?></strong></p>
+            <p class="confirmation-total"><span>Total</span><strong><?= Helper::prix($total) ?></strong></p>
             <?php if ($order['statut'] === 'En attente' && $canPay): ?>
                 <p class="cart-delivery-note">Après paiement, les jeux seront accessibles dans votre bibliothèque.</p>
             <?php endif; ?>
@@ -51,14 +51,14 @@ $articleCount = array_sum(array_column($lines, 'quantity'));
                     <div class="confirmation-secondary-actions">
                         <a href="/orders/<?= (int)$order['id_order'] ?>/edit" class="btn btn-outline-secondary">Modifier</a>
                         <form method="post" action="/orders/<?= (int)$order['id_order'] ?>/cancel" data-confirm-order="cancel">
-                            <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
+                            <input type="hidden" name="csrf_token" value="<?= Helper::e($_SESSION['csrf_token']) ?>">
                             <input type="hidden" name="confirmation" value="1">
                             <button class="btn btn-outline-danger" type="submit">Annuler</button>
                         </form>
                     </div>
                     <?php if ($canPay): ?>
                         <form method="post" action="/orders/<?= (int)$order['id_order'] ?>/pay" data-confirm-order="pay" data-checkout data-network-resilience-custom="1">
-                            <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
+                            <input type="hidden" name="csrf_token" value="<?= Helper::e($_SESSION['csrf_token']) ?>">
                             <input type="hidden" name="confirmation" value="1">
                             <button class="btn btn-primary" type="submit" data-checkout-button>Payer</button>
                         </form>
@@ -83,13 +83,13 @@ $articleCount = array_sum(array_column($lines, 'quantity'));
                     <li>
                         <strong>
                             <?php if ($entry['ancien_statut'] === null): ?>
-                                Commande créée — <?= ProductPresentation::echapperHtml($entry['nouveau_statut']) ?>
+                                Commande créée — <?= Helper::e($entry['nouveau_statut']) ?>
                             <?php else: ?>
-                                <?= ProductPresentation::echapperHtml($entry['ancien_statut']) ?>
-                                → <?= ProductPresentation::echapperHtml($entry['nouveau_statut']) ?>
+                                <?= Helper::e($entry['ancien_statut']) ?>
+                                → <?= Helper::e($entry['nouveau_statut']) ?>
                             <?php endif; ?>
                         </strong>
-                        <span><?= ProductPresentation::echapperHtml($changedAt) ?> · <?= ProductPresentation::echapperHtml($entry['utilisateur']) ?></span>
+                        <span><?= Helper::e($changedAt) ?> · <?= Helper::e($entry['utilisateur']) ?></span>
                     </li>
                 <?php endforeach; ?>
             </ol>
@@ -98,7 +98,7 @@ $articleCount = array_sum(array_column($lines, 'quantity'));
         <?php endif; ?>
     </section>
 </main>
-<div class="modal fade order-modal" id="orderActionConfirmation" tabindex="-1" aria-labelledby="orderActionTitle" aria-hidden="true" data-reference="<?= ProductPresentation::echapperHtml($reference) ?>" data-total="<?= ProductPresentation::echapperHtml(ProductPresentation::formaterPrix($total)) ?>">
+<div class="modal fade order-modal" id="orderActionConfirmation" tabindex="-1" aria-labelledby="orderActionTitle" aria-hidden="true" data-reference="<?= Helper::e($reference) ?>" data-total="<?= Helper::e(Helper::prix($total)) ?>">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header"><h2 class="modal-title" id="orderActionTitle"></h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Fermer"></button></div>

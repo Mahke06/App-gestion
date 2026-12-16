@@ -1,10 +1,10 @@
 <section class="management-panel management-add-panel" aria-labelledby="newCategoryTitle">
     <h2 id="newCategoryTitle">Nouvelle catégorie</h2>
     <form class="management-inline-form" method="post" action="/gestion/categories">
-        <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
+        <input type="hidden" name="csrf_token" value="<?= Helper::e($_SESSION['csrf_token']) ?>">
         <div class="management-field">
-            <input class="form-control<?= isset($errors['nom_category']) ? ' is-invalid' : '' ?>" id="newCategoryName" name="nom_category" required pattern=".*\S.*" minlength="2" maxlength="100" placeholder="Nom de catégorie" value="<?= ProductPresentation::echapperHtml($categoryName) ?>">
-            <div class="invalid-feedback"><?= ProductPresentation::echapperHtml($errors['nom_category'] ?? '') ?></div>
+            <input class="form-control<?= isset($errors['nom_category']) ? ' is-invalid' : '' ?>" id="newCategoryName" name="nom_category" required pattern=".*\S.*" minlength="2" maxlength="100" placeholder="Nom de catégorie" value="<?= Helper::e($categoryName) ?>">
+            <div class="invalid-feedback"><?= Helper::e($errors['nom_category'] ?? '') ?></div>
         </div>
         <button class="btn btn-primary" type="submit">+ Ajouter</button>
     </form>

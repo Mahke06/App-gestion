@@ -26,7 +26,7 @@ class DashboardController {
         $from = $start->setTimezone($utc)->format('Y-m-d H:i:s');
         $until = $end->modify('+1 day')->setTimezone($utc)->format('Y-m-d H:i:s');
         try {
-            $repository = new DashboardRepository(Flight::db());
+            $repository = new DashboardModel(Flight::db());
             $summary = $repository->summary($from, $until, $today->setTimezone($utc)->format('Y-m-d H:i:s'), $today->modify('+1 day')->setTimezone($utc)->format('Y-m-d H:i:s'));
             $revenueByDay = array_column($repository->revenueByDay($from, $until), 'revenue', 'day');
             $history = [];

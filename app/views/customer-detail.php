@@ -11,14 +11,14 @@
         <header class="customer-detail-heading">
             <div>
                 <p class="customer-detail-label">Client n° <?= (int)$customer['id_customer'] ?></p>
-                <h1 class="catalogue-title"><?= ProductPresentation::echapperHtml($customer['nom_customer']) ?></h1>
+                <h1 class="catalogue-title"><?= Helper::e($customer['nom_customer']) ?></h1>
             </div>
             <a class="btn btn-outline-secondary" href="/customers/<?= (int)$customer['id_customer'] ?>/edit">Modifier</a>
         </header>
 
         <dl class="customer-detail-facts">
-            <div><dt>Compte associé</dt><dd><?= ProductPresentation::echapperHtml($customer['nom_user']) ?></dd></div>
-            <div><dt>E-mail</dt><dd><?= ProductPresentation::echapperHtml($customer['email']) ?></dd></div>
+            <div><dt>Compte associé</dt><dd><?= Helper::e($customer['nom_user']) ?></dd></div>
+            <div><dt>E-mail</dt><dd><?= Helper::e($customer['email']) ?></dd></div>
             <div><dt>Nombre de commandes</dt><dd><?= (int)$customer['orders_count'] ?></dd></div>
         </dl>
 
@@ -32,7 +32,7 @@
                         <tr>
                             <td><a class="order-trigger" href="/orders/<?= (int)$order['id_order'] ?>">CMD-<?= str_pad((string)$order['id_order'], 5, '0', STR_PAD_LEFT) ?></a></td>
                             <td><?= (int)$order['articles'] ?></td>
-                            <td><?= ProductPresentation::formaterPrix($order['total']) ?></td>
+                            <td><?= Helper::prix($order['total']) ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>

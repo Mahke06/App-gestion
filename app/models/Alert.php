@@ -1,5 +1,5 @@
 <?php
-class AlertRepository {
+class AlertModel {
     public const STOCK_BAS = 5;
 
     private PDO $pdo;

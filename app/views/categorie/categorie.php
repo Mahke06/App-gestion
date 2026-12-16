@@ -13,13 +13,13 @@
     <?php if ($categories): ?>
         <nav class="category-grid category-tiles" aria-label="Catégories de jeux">
             <?php foreach ($categories as $item): ?>
-                <?php $image = ProductPresentation::image($item['img'] ?? null, 'categories'); ?>
+                <?php $image = Helper::image($item['img'] ?? null, 'categories'); ?>
                 <article class="category-tile-wrap">
                     <a class="category-tile" href="/categories/<?= (int)$item['id_category'] ?>">
                         <?php if ($image !== null): ?>
-                            <img src="<?= ProductPresentation::echapperHtml($image) ?>" alt="" loading="lazy">
+                            <img src="<?= Helper::e($image) ?>" alt="" loading="lazy">
                         <?php endif; ?>
-                        <span><?= ProductPresentation::echapperHtml($item['nom_category']) ?></span>
+                        <span><?= Helper::e($item['nom_category']) ?></span>
                     </a>
                 </article>
             <?php endforeach; ?>

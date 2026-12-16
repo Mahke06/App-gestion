@@ -1,26 +1,26 @@
 <?php
 class AdminUserController {
     private static function run(callable $action): void {
-        try { $action(new UserRepository(Flight::db()));
+        try { $action(new UserModel(Flight::db()));
         } catch (DomainException $e) {
-            OutilsCrud::afficherErreur(409, 'Action impossible', $e->getMessage());
+            Helper::error(409, 'Action impossible', $e->getMessage());
         } catch (PDOException $e) {
             error_log($e->getMessage());
-            OutilsCrud::afficherErreur(503, 'Comptes indisponibles', 'Action non enregistrée. Réessayez.');
+            Helper::error(503, 'Comptes indisponibles', 'Action non enregistrée. Réessayez.');
         }
     }
 
     public static function index(): void {
         self::run(function ($repo) {
             $input = Flight::request()->query->getData();
-            $search = OutilsCrud::texte($input['q'] ?? '');
+            $search = Helper::text($input['q'] ?? '');
             $roles = $repo->roles();
-            $roleId = OutilsCrud::entierPositif($input['role'] ?? null);
+            $roleId = Helper::id($input['role'] ?? null);
             if (!in_array($roleId, array_map('intval', array_column($roles, 'id_role')), true)) $roleId = null;
-            $result = $repo->listingAdmin($search, $roleId, OutilsCrud::entierPositif($input['page'] ?? 1) ?: 1);
+            $result = $repo->listingAdmin($search, $roleId, Helper::id($input['page'] ?? 1) ?: 1);
             Flight::render('admin/users', array_merge($result, [
                 'title' => 'Gestion des comptes', 'search' => $search, 'roleId' => $roleId, 'roles' => $roles,
-                'notice' => OutilsCrud::recupererNotification('account_notice'),
+                'notice' => Helper::flash('account_notice'),
                 'actorId' => (int)Flight::get('auth.user')['id_user'],
             ]));
         });
@@ -39,9 +39,9 @@ class AdminUserController {
         self::run(function ($repo) use ($id) {
             $account = ['nom_user' => '', 'email' => '', 'id_role' => ''];
             if ($id !== null) {
-                $id = OutilsCrud::entierPositif($id);
+                $id = Helper::id($id);
                 $account = $id ? $repo->findById($id) : false;
-                if (!$account) { OutilsCrud::afficherErreur(404, 'Compte introuvable', 'Ce compte n’existe pas.'); return; }
+                if (!$account) { Helper::error(404, 'Compte introuvable', 'Ce compte n’existe pas.'); return; }
             }
             self::renderForm($repo, $account);
         });
@@ -49,14 +49,14 @@ class AdminUserController {
 
     public static function save($id = null): void {
         self::run(function ($repo) use ($id) {
-            if (!OutilsCrud::verifierJetonCsrf('Formulaire expiré', 'Rechargez la page avant de réessayer.')) return;
+            if (!Helper::csrfOk('Formulaire expiré', 'Rechargez la page avant de réessayer.')) return;
             $editing = $id !== null;
-            $id = $editing ? OutilsCrud::entierPositif($id) : null;
-            if ($editing && (!$id || !$repo->findById($id))) { OutilsCrud::afficherErreur(404, 'Compte introuvable', 'Ce compte n’existe pas.'); return; }
+            $id = $editing ? Helper::id($id) : null;
+            if ($editing && (!$id || !$repo->findById($id))) { Helper::error(404, 'Compte introuvable', 'Ce compte n’existe pas.'); return; }
             $input = Flight::request()->data->getData();
-            $name = OutilsCrud::texte($input['nom_user'] ?? '');
-            $email = strtolower(OutilsCrud::texte($input['email'] ?? ''));
-            $roleId = OutilsCrud::entierPositif($input['id_role'] ?? null);
+            $name = Helper::text($input['nom_user'] ?? '');
+            $email = strtolower(Helper::text($input['email'] ?? ''));
+            $roleId = Helper::id($input['id_role'] ?? null);
             $password = is_string($input['password'] ?? null) ? $input['password'] : '';
             $errors = [];
             if (mb_strlen($name) < 2 || mb_strlen($name) > 100) $errors['nom_user'] = 'Le nom doit contenir entre 2 et 100 caractères.';
@@ -76,11 +76,11 @@ class AdminUserController {
 
     public static function delete($id): void {
         self::run(function ($repo) use ($id) {
-            if (!OutilsCrud::verifierJetonCsrf('Formulaire expiré', 'Rechargez la page avant de réessayer.')) return;
-            $id = OutilsCrud::entierPositif($id);
-            if (!$id || !$repo->findById($id)) { OutilsCrud::afficherErreur(404, 'Compte introuvable', 'Ce compte n’existe pas.'); return; }
+            if (!Helper::csrfOk('Formulaire expiré', 'Rechargez la page avant de réessayer.')) return;
+            $id = Helper::id($id);
+            if (!$id || !$repo->findById($id)) { Helper::error(404, 'Compte introuvable', 'Ce compte n’existe pas.'); return; }
             $input = Flight::request()->data->getData();
-            if (($input['confirm'] ?? null) !== '1') { OutilsCrud::afficherErreur(422, 'Suppression refusée', 'Confirmez la suppression du compte.'); return; }
+            if (($input['confirm'] ?? null) !== '1') { Helper::error(422, 'Suppression refusée', 'Confirmez la suppression du compte.'); return; }
             $repo->deleteByAdmin($id, (int)Flight::get('auth.user')['id_user'], AuditLog::validerCommentaire($input['commentaire'] ?? null));
             $_SESSION['account_notice'] = 'Compte supprimé.';
             Flight::redirect('/gestion/comptes', 303);

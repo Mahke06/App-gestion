@@ -1,6 +1,6 @@
 <?php
 $title = $product['nom_product'];
-$image = ProductPresentation::productImage($product['img']);
+$image = Helper::productImage($product['img']);
 $canPurchase = ($_SESSION['user']['role'] ?? null) === 'Utilisateur' && empty($unavailable);
 $isVisitor = empty($_SESSION['user']);
 ?>
@@ -16,23 +16,23 @@ $isVisitor = empty($_SESSION['user']);
         <div class="product-overview">
             <div class="product-cover">
                 <?php if ($image): ?>
-                    <img src="<?= ProductPresentation::echapperHtml($image) ?>" alt="<?= ProductPresentation::echapperHtml($product['nom_product']) ?>" width="360" height="450">
+                    <img src="<?= Helper::e($image) ?>" alt="<?= Helper::e($product['nom_product']) ?>" width="360" height="450">
                 <?php endif; ?>
             </div>
             <div class="product-summary">
-                <a class="product-category" href="/games?category=<?= (int)$product['id_category'] ?>"><?= ProductPresentation::echapperHtml($product['nom_category']) ?></a>
-                <h1><?= ProductPresentation::echapperHtml($product['nom_product']) ?></h1>
+                <a class="product-category" href="/games?category=<?= (int)$product['id_category'] ?>"><?= Helper::e($product['nom_category']) ?></a>
+                <h1><?= Helper::e($product['nom_product']) ?></h1>
                 <dl class="product-facts">
-                    <div><dt>Plateforme</dt><dd><?= ProductPresentation::echapperHtml($product['nom_platforme']) ?></dd></div>
-                    <div><dt>Catégorie</dt><dd><?= ProductPresentation::echapperHtml($product['nom_category']) ?></dd></div>
+                    <div><dt>Plateforme</dt><dd><?= Helper::e($product['nom_platforme']) ?></dd></div>
+                    <div><dt>Catégorie</dt><dd><?= Helper::e($product['nom_category']) ?></dd></div>
                 </dl>
-                <p class="product-price"><?= ProductPresentation::formaterPrix($product['prix']) ?></p>
+                <p class="product-price"><?= Helper::prix($product['prix']) ?></p>
                 <?php if (!empty($unavailable)): ?><p class="text-muted">Indisponible à la vente</p><?php endif; ?>
                 <?php if (empty($unavailable) && (int)$product['stock'] === 0): ?>
                     <button class="btn btn-outline-secondary product-cart-form" type="button" disabled>Rupture de stock</button>
                 <?php elseif ($canPurchase): ?>
                     <form class="product-cart-form" method="post" action="/cart/add" data-network-resilience-custom="1">
-                        <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
+                        <input type="hidden" name="csrf_token" value="<?= Helper::e($_SESSION['csrf_token']) ?>">
                         <input type="hidden" name="product_id" value="<?= (int)$product['id_product'] ?>">
                         <button class="btn btn-primary" type="submit">Ajouter au panier</button>
                     </form>
@@ -46,7 +46,7 @@ $isVisitor = empty($_SESSION['user']);
             <?php $description = trim((string)($product['description_product'] ?? '')); ?>
             <?php if ($description !== ''): ?>
                 <?php foreach (preg_split('/\R\s*\R/u', $description) as $paragraph): ?>
-                    <p><?= nl2br(ProductPresentation::echapperHtml($paragraph), false) ?></p>
+                    <p><?= nl2br(Helper::e($paragraph), false) ?></p>
                 <?php endforeach; ?>
             <?php else: ?>
                 <p>Aucune description disponible.</p>

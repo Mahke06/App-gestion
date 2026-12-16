@@ -18,11 +18,11 @@ $formatDate = static function ($value, $format) {
     </header>
 
     <form class="dashboard-period" method="get" data-auto-filters action="/dashboard">
-        <div><label class="form-label" for="dashboardStart">Du</label><input class="form-control" id="dashboardStart" name="start" type="date" required value="<?= ProductPresentation::echapperHtml($startValue) ?>"></div>
-        <div><label class="form-label" for="dashboardEnd">Au</label><input class="form-control" id="dashboardEnd" name="end" type="date" required value="<?= ProductPresentation::echapperHtml($endValue) ?>"></div>
+        <div><label class="form-label" for="dashboardStart">Du</label><input class="form-control" id="dashboardStart" name="start" type="date" required value="<?= Helper::e($startValue) ?>"></div>
+        <div><label class="form-label" for="dashboardEnd">Au</label><input class="form-control" id="dashboardEnd" name="end" type="date" required value="<?= Helper::e($endValue) ?>"></div>
         <a href="/dashboard">7 derniers jours</a>
     </form>
-    <?php if ($periodError): ?><p class="alert alert-danger" role="alert"><?= ProductPresentation::echapperHtml($periodError) ?></p><?php endif; ?>
+    <?php if ($periodError): ?><p class="alert alert-danger" role="alert"><?= Helper::e($periodError) ?></p><?php endif; ?>
     <section class="dashboard-alerts" aria-label="Alertes du magasin">
         <a class="dashboard-alert-link<?= (int)$summary['low_stock_count'] ? ' has-alert' : '' ?>" href="/alertes?onglet=stock">
             <span class="dashboard-alert-icon" aria-hidden="true">&#9888;&#65038;</span><strong><?= (int)$summary['low_stock_count'] ?></strong><span>Jeux en stock bas</span><span class="dashboard-alert-open">Voir</span>
@@ -38,7 +38,7 @@ $formatDate = static function ($value, $format) {
             <span>Commandes sur la période</span>
         </article>
         <article class="dashboard-stat">
-            <strong><?= ProductPresentation::echapperHtml(ProductPresentation::formaterPrix($summary['revenue'])) ?></strong>
+            <strong><?= Helper::e(Helper::prix($summary['revenue'])) ?></strong>
             <span>Chiffre d’affaires</span>
         </article>
         <article class="dashboard-stat">
@@ -64,17 +64,17 @@ $formatDate = static function ($value, $format) {
                     <line x1="20" y1="166" x2="620" y2="166"></line>
                     <line x1="20" y1="207" x2="620" y2="207"></line>
                 </g>
-                <polyline class="dashboard-chart-line" points="<?= ProductPresentation::echapperHtml($chartPoints) ?>"></polyline>
+                <polyline class="dashboard-chart-line" points="<?= Helper::e($chartPoints) ?>"></polyline>
                 <?php foreach ($chartData as $point): ?>
-                    <circle class="dashboard-chart-point" cx="<?= ProductPresentation::echapperHtml($point['x']) ?>" cy="<?= ProductPresentation::echapperHtml($point['y']) ?>" r="3">
-                        <title><?= ProductPresentation::echapperHtml($formatDate($point['day'], 'd/m')) ?> : <?= ProductPresentation::echapperHtml(ProductPresentation::formaterPrix($point['revenue'])) ?></title>
+                    <circle class="dashboard-chart-point" cx="<?= Helper::e($point['x']) ?>" cy="<?= Helper::e($point['y']) ?>" r="3">
+                        <title><?= Helper::e($formatDate($point['day'], 'd/m')) ?> : <?= Helper::e(Helper::prix($point['revenue'])) ?></title>
                     </circle>
                 <?php endforeach; ?>
             </svg>
             <div class="dashboard-chart-labels" aria-hidden="true">
                 <?php foreach ($labelIndices as $labelIndex): ?>
                     <?php $point = $chartData[$labelIndex]; ?>
-                    <span><?= ProductPresentation::echapperHtml($formatDate($point['day'], 'd/m')) ?></span>
+                    <span><?= Helper::e($formatDate($point['day'], 'd/m')) ?></span>
                 <?php endforeach; ?>
             </div>
         </section>
@@ -90,10 +90,10 @@ $formatDate = static function ($value, $format) {
                             <?php $orderDate = $order['date_creation'] !== '' ? $formatDate($order['date_creation'], 'd/m/Y') : '—'; ?>
                             <tr class="order-row">
                                 <td><a class="order-trigger" href="/orders/<?= (int)$order['id_order'] ?>" aria-label="Voir la commande <?= (int)$order['id_order'] ?>">#<?= (int)$order['id_order'] ?></a></td>
-                                <td><?= ProductPresentation::echapperHtml($order['nom_customer']) ?></td>
-                                <td><?= ProductPresentation::echapperHtml($orderDate) ?></td>
-                                <td><?= ProductPresentation::echapperHtml($order['statut']) ?></td>
-                                <td><?= ProductPresentation::echapperHtml(ProductPresentation::formaterPrix($order['total'])) ?></td>
+                                <td><?= Helper::e($order['nom_customer']) ?></td>
+                                <td><?= Helper::e($orderDate) ?></td>
+                                <td><?= Helper::e($order['statut']) ?></td>
+                                <td><?= Helper::e(Helper::prix($order['total'])) ?></td>
                             </tr>
                         <?php endforeach; ?>
                         </tbody>
@@ -117,10 +117,10 @@ $formatDate = static function ($value, $format) {
                     <tbody>
                     <?php foreach ($recentActivity as $activity): ?>
                         <tr>
-                            <td><?= ProductPresentation::echapperHtml($formatDate($activity['date_creation'], 'd/m/Y H:i')) ?></td>
-                            <td><?= ProductPresentation::echapperHtml($activity['activite']) ?></td>
-                            <td><?= ProductPresentation::echapperHtml($activity['nom_user']) ?></td>
-                            <td><?= ProductPresentation::echapperHtml($activity['commentaire'] ?? '—') ?></td>
+                            <td><?= Helper::e($formatDate($activity['date_creation'], 'd/m/Y H:i')) ?></td>
+                            <td><?= Helper::e($activity['activite']) ?></td>
+                            <td><?= Helper::e($activity['nom_user']) ?></td>
+                            <td><?= Helper::e($activity['commentaire'] ?? '—') ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>

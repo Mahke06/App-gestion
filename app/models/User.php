@@ -1,5 +1,5 @@
 <?php
-class UserRepository {
+class UserModel {
     private $pdo;
 
     public function __construct(PDO $pdo) { $this->pdo = $pdo; }
@@ -66,6 +66,29 @@ class UserRepository {
         return (int)$this->pdo->lastInsertId();
     }
 
+    public function login($email, $password) {
+        $user = $this->findByEmail($email);
+        if (!$user || !password_verify($password, $user['mdp'])) return false;
+        unset($user['mdp']);
+        return $user;
+    }
+
+    public static function validateRegister(array $input, $repo = null) {
+        $values = [
+            'nom_user' => is_string($input['nom_user'] ?? null) ? trim($input['nom_user']) : '',
+            'email' => is_string($input['email'] ?? null) ? strtolower(trim($input['email'])) : '',
+        ];
+        $errors = [];
+        $password = is_string($input['password'] ?? null) ? $input['password'] : '';
+        if (mb_strlen($values['nom_user']) < 2 || mb_strlen($values['nom_user']) > 100) $errors['nom_user'] = 'Le nom doit contenir entre 2 et 100 caractères.';
+        if (!filter_var($values['email'], FILTER_VALIDATE_EMAIL) || strlen($values['email']) > 254) $errors['email'] = 'Saisissez une adresse email valide.';
+        if (strlen($password) < 8 || strlen($password) > 72) $errors['password'] = 'Le mot de passe doit contenir entre 8 et 72 octets.';
+        if ($repo && !isset($errors['email']) && $repo->emailExists($values['email'])) $errors['email'] = 'Cet email est déjà utilisé.';
+        if ($repo && !isset($errors['nom_user']) && $repo->nameExists($values['nom_user'])) $errors['nom_user'] = 'Ce nom est déjà utilisé.';
+        return ['ok' => !$errors, 'errors' => $errors, 'values' => $values];
+    }
+
+
     public function roles() {
         return $this->pdo->query("SELECT id_role,libelle FROM roles WHERE libelle IN ('Utilisateur','Gestionnaire','Admin') ORDER BY id_role")->fetchAll();
     }
@@ -102,7 +125,7 @@ class UserRepository {
     }
 
     public function saveByAdmin($id, string $name, string $email, int $roleId, ?string $password, int $actorId): int {
-        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $name, $email, $roleId, $password, $actorId) {
+        return (new AuditLogModel($this->pdo))->transaction(function ($audit) use ($id, $name, $email, $roleId, $password, $actorId) {
             $this->requireAdmin($actorId);
             $before = $id === null ? null : $this->findById($id);
             if ($id !== null && !$before) throw new DomainException('Compte introuvable.');
@@ -132,7 +155,7 @@ class UserRepository {
     }
 
     public function deleteByAdmin(int $id, int $actorId, ?string $comment): void {
-        (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $actorId, $comment) {
+        (new AuditLogModel($this->pdo))->transaction(function ($audit) use ($id, $actorId, $comment) {
             $this->requireAdmin($actorId);
             $account = $this->findById($id);
             if (!$account) throw new DomainException('Compte introuvable.');

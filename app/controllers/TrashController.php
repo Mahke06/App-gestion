@@ -2,12 +2,12 @@
 class TrashController {
     private static function run(callable $action): void {
         try {
-            $action(new TrashRepository(Flight::db()));
+            $action(new TrashModel(Flight::db()));
         } catch (DomainException $e) {
-            OutilsCrud::afficherErreur(409, 'Action impossible', $e->getMessage());
+            Helper::error(409, 'Action impossible', $e->getMessage());
         } catch (PDOException $e) {
             error_log($e->getMessage());
-            OutilsCrud::afficherErreur(503, 'Corbeille indisponible', 'Action non enregistrée. Réessayez.');
+            Helper::error(503, 'Corbeille indisponible', 'Action non enregistrée. Réessayez.');
         }
     }
 
@@ -38,8 +38,8 @@ class TrashController {
                 'counts' => $counts,
                 'activeTab' => $activeTab,
                 'isAdmin' => $isAdmin,
-                'notice' => OutilsCrud::recupererNotification('trash_notice'),
-                'noticeType' => OutilsCrud::recupererNotification('trash_notice_type') ?: 'success',
+                'notice' => Helper::flash('trash_notice'),
+                'noticeType' => Helper::flash('trash_notice_type') ?: 'success',
             ]);
         });
     }
@@ -54,10 +54,10 @@ class TrashController {
 
     public static function empty(): void {
         self::run(function ($repo) {
-            if (!OutilsCrud::verifierJetonCsrf('Formulaire expiré', 'Rechargez la page avant de réessayer.')) return;
+            if (!Helper::csrfOk('Formulaire expiré', 'Rechargez la page avant de réessayer.')) return;
             $input = Flight::request()->data->getData();
             if (($input['confirm'] ?? null) !== '1') {
-                OutilsCrud::afficherErreur(422, 'Confirmation requise', 'Confirmez le vidage de la corbeille.');
+                Helper::error(422, 'Confirmation requise', 'Confirmez le vidage de la corbeille.');
                 return;
             }
             $result = $repo->viderCorbeille((int)Flight::get('auth.user')['id_user']);
@@ -74,15 +74,15 @@ class TrashController {
 
     private static function change(string $type, string $id, bool $permanent): void {
         self::run(function ($repo) use ($type, $id, $permanent) {
-            if (!OutilsCrud::verifierJetonCsrf('Formulaire expiré', 'Rechargez la page avant de réessayer.')) return;
-            $id = OutilsCrud::entierPositif($id);
+            if (!Helper::csrfOk('Formulaire expiré', 'Rechargez la page avant de réessayer.')) return;
+            $id = Helper::id($id);
             if (!$id) {
-                OutilsCrud::afficherErreur(404, 'Élément introuvable', 'Cet élément n’existe pas.');
+                Helper::error(404, 'Élément introuvable', 'Cet élément n’existe pas.');
                 return;
             }
             $input = Flight::request()->data->getData();
             if (($input['confirm'] ?? null) !== '1') {
-                OutilsCrud::afficherErreur(422, 'Confirmation requise', 'Confirmez cette action.');
+                Helper::error(422, 'Confirmation requise', 'Confirmez cette action.');
                 return;
             }
 

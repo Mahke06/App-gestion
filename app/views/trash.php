@@ -15,17 +15,17 @@
         <?php endif; ?>
     </header>
 
-    <?php if ($notice): ?><div class="alert alert-<?= $noticeType === 'warning' ? 'warning' : 'success' ?>" role="status"><?= ProductPresentation::echapperHtml($notice) ?></div><?php endif; ?>
+    <?php if ($notice): ?><div class="alert alert-<?= $noticeType === 'warning' ? 'warning' : 'success' ?>" role="status"><?= Helper::e($notice) ?></div><?php endif; ?>
 
     <nav class="nav nav-tabs trash-tabs" aria-label="Types d’éléments dans la corbeille">
         <?php foreach ($tabs as $key => $tab): ?>
-            <a class="nav-link<?= $activeTab === $key ? ' active' : '' ?>" href="/corbeille?onglet=<?= ProductPresentation::echapperHtml($key) ?>"<?= $activeTab === $key ? ' aria-current="page"' : '' ?>>
-                <?= ProductPresentation::echapperHtml($tab['label']) ?> <span class="badge text-bg-secondary ms-1"><?= (int)$counts[$key] ?></span>
+            <a class="nav-link<?= $activeTab === $key ? ' active' : '' ?>" href="/corbeille?onglet=<?= Helper::e($key) ?>"<?= $activeTab === $key ? ' aria-current="page"' : '' ?>>
+                <?= Helper::e($tab['label']) ?> <span class="badge text-bg-secondary ms-1"><?= (int)$counts[$key] ?></span>
             </a>
         <?php endforeach; ?>
     </nav>
 
-    <section class="management-panel" aria-label="<?= ProductPresentation::echapperHtml($tabs[$activeTab]['label']) ?> supprimés">
+    <section class="management-panel" aria-label="<?= Helper::e($tabs[$activeTab]['label']) ?> supprimés">
         <?php if ($items): ?>
             <div class="table-responsive">
                 <table class="table orders-table management-table">
@@ -34,20 +34,20 @@
                     <?php foreach ($items as $item): ?>
                         <?php $deletedAt = (new DateTimeImmutable($item['deleted_at'], new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Indian/Antananarivo'))->format('d/m/Y H:i'); ?>
                         <tr>
-                            <td><?= ProductPresentation::echapperHtml($item['label']) ?></td>
-                            <?php if ($activeTab === 'utilisateurs' || $activeTab === 'clients'): ?><td><?= ProductPresentation::echapperHtml($item['detail'] ?? '') ?></td><?php endif; ?>
-                            <td><?= ProductPresentation::echapperHtml($deletedAt) ?></td>
+                            <td><?= Helper::e($item['label']) ?></td>
+                            <?php if ($activeTab === 'utilisateurs' || $activeTab === 'clients'): ?><td><?= Helper::e($item['detail'] ?? '') ?></td><?php endif; ?>
+                            <td><?= Helper::e($deletedAt) ?></td>
                             <td>
                                 <div class="management-actions">
-                                    <form method="post" action="/corbeille/<?= ProductPresentation::echapperHtml($item['type']) ?>/<?= (int)$item['id'] ?>/restaurer">
-                                        <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
+                                    <form method="post" action="/corbeille/<?= Helper::e($item['type']) ?>/<?= (int)$item['id'] ?>/restaurer">
+                                        <input type="hidden" name="csrf_token" value="<?= Helper::e($_SESSION['csrf_token']) ?>">
                                         <input type="hidden" name="confirm" value="1">
                                         <button class="btn btn-outline-primary btn-sm" type="submit">Restaurer</button>
                                     </form>
                                     <?php if ($isAdmin): ?>
                                         <button class="btn btn-outline-danger btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#trashDeleteModal"
-                                            data-delete-url="/corbeille/<?= ProductPresentation::echapperHtml($item['type']) ?>/<?= (int)$item['id'] ?>/supprimer-definitivement"
-                                            data-delete-name="<?= ProductPresentation::echapperHtml($item['label']) ?>">Supprimer définitivement</button>
+                                            data-delete-url="/corbeille/<?= Helper::e($item['type']) ?>/<?= (int)$item['id'] ?>/supprimer-definitivement"
+                                            data-delete-name="<?= Helper::e($item['label']) ?>">Supprimer définitivement</button>
                                     <?php endif; ?>
                                 </div>
                             </td>
@@ -72,7 +72,7 @@
                 </div>
                 <div class="modal-body">
                     <p class="mb-0">Cette action est irréversible : <strong id="trashDeleteName"></strong></p>
-                    <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
+                    <input type="hidden" name="csrf_token" value="<?= Helper::e($_SESSION['csrf_token']) ?>">
                     <input type="hidden" name="confirm" value="1">
                 </div>
                 <div class="modal-footer">
@@ -91,7 +91,7 @@
                 </div>
                 <div class="modal-body">
                     <p class="mb-0">Les éléments sans lien historique seront supprimés définitivement.</p>
-                    <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
+                    <input type="hidden" name="csrf_token" value="<?= Helper::e($_SESSION['csrf_token']) ?>">
                     <input type="hidden" name="confirm" value="1">
                 </div>
                 <div class="modal-footer">

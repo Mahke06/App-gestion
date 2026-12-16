@@ -8,9 +8,9 @@
     <h1 class="catalogue-title">Gestion des ressources</h1>
     <nav class="resource-grid" aria-label="Gestion des ressources">
         <?php foreach ($resources as $resource): ?>
-            <a class="card resource-card" href="<?= ProductPresentation::echapperHtml($resource['url']) ?>">
+            <a class="card resource-card" href="<?= Helper::e($resource['url']) ?>">
                 <div class="card-body">
-                    <h2><?= ProductPresentation::echapperHtml($resource['label']) ?></h2>
+                    <h2><?= Helper::e($resource['label']) ?></h2>
                     <strong class="resource-count"><?= (int)$resource['count'] ?></strong>
                     <span class="resource-open">Gérer  </span>
                 </div>

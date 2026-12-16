@@ -8,7 +8,7 @@
             <p id="deleteActionName"></p>
             <label class="form-label" for="deleteActionComment">Commentaire (facultatif)</label>
             <textarea class="form-control" id="deleteActionComment" name="commentaire" rows="3" maxlength="1000"></textarea>
-            <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
+            <input type="hidden" name="csrf_token" value="<?= Helper::e($_SESSION['csrf_token']) ?>">
             <input type="hidden" name="confirm" value="1">
         </div>
         <div class="modal-footer">

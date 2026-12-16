@@ -28,32 +28,17 @@ class ManagementController {
     }
 
     private static function error($status, $title, $message) {
-        OutilsCrud::afficherErreur($status, $title, $message);
+        Helper::error($status, $title, $message);
+    }
+
+    private static function actorId() {
+        return (int)Flight::get('auth.user')['id_user'];
     }
 
     private static function run($action) {
         Flight::response()->header('Cache-Control', 'no-store');
-        $id = filter_var($_SESSION['user']['id_user'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        if (!$id) {
-            Flight::redirect('/login');
-            return;
-        }
-
         try {
-            $users = new UserRepository(Flight::db());
-            $user = $users->findById($id);
-            if (!$user) {
-                unset($_SESSION['user']);
-                Flight::redirect('/login');
-                return;
-            }
-            $_SESSION['user'] = $user;
-            if (!in_array($user['role'], ['Gestionnaire', 'Admin'], true)) {
-                self::error(403, 'Accès refusé', 'Ce compte ne peut pas gérer le catalogue.');
-                return;
-            }
-            $products = new ProductRepository(Flight::db());
-            $action($products);
+            $action(new ProductModel(Flight::db()));
         } catch (DomainException $e) {
             self::error(409, 'Modification impossible', $e->getMessage());
         } catch (PDOException $e) {
@@ -68,10 +53,10 @@ class ManagementController {
     public static function games() {
         self::run(function ($repo) {
             $input = Flight::request()->query->getData();
-            $search = mb_substr(OutilsCrud::texte($input['q'] ?? ''), 0, 100);
-            $categoryId = OutilsCrud::entierPositif($input['category'] ?? null);
-            $platformId = OutilsCrud::entierPositif($input['platform'] ?? null);
-            $page = OutilsCrud::entierPositif($input['page'] ?? 1) ?: 1;
+            $search = mb_substr(Helper::text($input['q'] ?? ''), 0, 100);
+            $categoryId = Helper::id($input['category'] ?? null);
+            $platformId = Helper::id($input['platform'] ?? null);
+            $page = Helper::id($input['page'] ?? 1) ?: 1;
             $result = $repo->catalogue($search, $categoryId, $platformId, $page);
             Flight::render('product/gestion/gestion_product', array_merge($result, [
                 'title' => 'Gestion des jeux',
@@ -80,7 +65,7 @@ class ManagementController {
                 'platformId' => $platformId,
                 'categories' => $repo->categories(),
                 'platforms' => $repo->platforms(),
-                'notice' => OutilsCrud::recupererNotification('management_notice'),
+                'notice' => Helper::flash('management_notice'),
             ]));
         });
     }
@@ -101,7 +86,7 @@ class ManagementController {
 
     public static function editGame($id) {
         self::run(function ($repo) use ($id) {
-            $id = OutilsCrud::entierPositif($id);
+            $id = Helper::id($id);
             $product = $id ? $repo->find($id) : false;
             if (!$product) {
                 self::error(404, 'Jeu introuvable', 'Ce jeu ne figure pas dans le catalogue.');
@@ -132,11 +117,11 @@ class ManagementController {
 
     private static function saveGame($id) {
         self::run(function ($repo) use ($id) {
-            if (!OutilsCrud::verifierJetonCsrf('Formulaire expiré', 'Rechargez la page avant de réessayer.')) {
+            if (!Helper::csrfOk('Formulaire expiré', 'Rechargez la page avant de réessayer.')) {
                 return;
             }
             $isUpdate = $id !== null;
-            $id = $isUpdate ? OutilsCrud::entierPositif($id) : null;
+            $id = $isUpdate ? Helper::id($id) : null;
             if ($isUpdate && !$id) {
                 self::error(404, 'Jeu introuvable', 'Ce jeu ne figure pas dans le catalogue.');
                 return;
@@ -148,15 +133,15 @@ class ManagementController {
             }
 
             $input = Flight::request()->data->getData();
-            $name = OutilsCrud::texte($input['nom_product'] ?? '');
-            $price = OutilsCrud::texte($input['prix'] ?? '');
-            $description = OutilsCrud::texte($input['description_product'] ?? '');
-            $categoryId = OutilsCrud::entierPositif($input['id_category'] ?? null);
-            $platformId = OutilsCrud::entierPositif($input['id_platforme'] ?? null);
+            $name = Helper::text($input['nom_product'] ?? '');
+            $price = Helper::text($input['prix'] ?? '');
+            $description = Helper::text($input['description_product'] ?? '');
+            $categoryId = Helper::id($input['id_category'] ?? null);
+            $platformId = Helper::id($input['id_platforme'] ?? null);
             $errors = [];
             $stock = $input[$isUpdate ? 'stock_ajout' : 'stock'] ?? null;
             try {
-                $stock = StockRepository::validerQuantite($stock);
+                $stock = StockModel::validerQuantite($stock);
             } catch (DomainException $e) {
                 $errors['stock'] = $e->getMessage();
             }
@@ -198,7 +183,7 @@ class ManagementController {
             $storedImage = $extension === null ? null : self::storeUploadedImage($file, $extension);
             $image = $storedImage ?? ($existing ? $existing['img'] : null);
             try {
-                $repo->saveProduct($id, $name, $categoryId, $image, $description, (float)$price, $platformId, (int)$_SESSION['user']['id_user'], $stock);
+                $repo->saveProduct($id, $name, $categoryId, $image, $description, (float)$price, $platformId, self::actorId(), $stock);
             } catch (DomainException | PDOException $e) {
                 if ($storedImage !== null) {
                     self::removeStoredImage($storedImage);
@@ -269,13 +254,13 @@ class ManagementController {
             'editingCategory' => $editingCategory,
             'categoryName' => $name,
             'errors' => $errors,
-            'notice' => OutilsCrud::recupererNotification('management_notice'),
+            'notice' => Helper::flash('management_notice'),
         ]);
     }
 
     public static function editCategory($id) {
         self::run(function ($repo) use ($id) {
-            $id = OutilsCrud::entierPositif($id);
+            $id = Helper::id($id);
             $category = $id ? $repo->findCategory($id) : false;
             if (!$category) {
                 self::error(404, 'Catégorie introuvable', 'Cette catégorie n’existe pas.');
@@ -295,18 +280,18 @@ class ManagementController {
 
     private static function saveCategory($id) {
         self::run(function ($repo) use ($id) {
-            if (!OutilsCrud::verifierJetonCsrf('Formulaire expiré', 'Rechargez la page avant de réessayer.')) {
+            if (!Helper::csrfOk('Formulaire expiré', 'Rechargez la page avant de réessayer.')) {
                 return;
             }
             $isUpdate = $id !== null;
-            $id = $isUpdate ? OutilsCrud::entierPositif($id) : null;
+            $id = $isUpdate ? Helper::id($id) : null;
             $category = $isUpdate && $id ? $repo->findCategory($id) : null;
             if ($isUpdate && !$category) {
                 self::error(404, 'Catégorie introuvable', 'Cette catégorie n’existe pas.');
                 return;
             }
             $input = Flight::request()->data->getData();
-            $name = OutilsCrud::texte($input['nom_category'] ?? '');
+            $name = Helper::text($input['nom_category'] ?? '');
             $errors = [];
             if (mb_strlen($name) < 2 || mb_strlen($name) > 100) {
                 $errors['nom_category'] = 'Le nom doit contenir entre 2 et 100 caractères.';
@@ -317,7 +302,7 @@ class ManagementController {
                 self::afficherCategories($repo, $category, $name, $errors, 422);
                 return;
             }
-            $repo->saveCategory($id, $name, (int)$_SESSION['user']['id_user']);
+            $repo->saveCategory($id, $name, self::actorId());
             $_SESSION['management_notice'] = $isUpdate ? 'Catégorie modifiée.' : 'Catégorie ajoutée.';
             Flight::redirect('/gestion/categories', 303);
         });
@@ -337,13 +322,13 @@ class ManagementController {
             'editingPlatform' => $editingPlatform,
             'platformName' => $name,
             'errors' => $errors,
-            'notice' => OutilsCrud::recupererNotification('management_notice'),
+            'notice' => Helper::flash('management_notice'),
         ]);
     }
 
     public static function editPlatform($id) {
         self::run(function ($repo) use ($id) {
-            $id = OutilsCrud::entierPositif($id);
+            $id = Helper::id($id);
             $platform = $id ? $repo->findPlatform($id) : false;
             if (!$platform) {
                 self::error(404, 'Plateforme introuvable', 'Cette plateforme n’existe pas.');
@@ -359,18 +344,18 @@ class ManagementController {
 
     private static function savePlatform($id) {
         self::run(function ($repo) use ($id) {
-            if (!OutilsCrud::verifierJetonCsrf('Formulaire expiré', 'Rechargez la page avant de réessayer.')) {
+            if (!Helper::csrfOk('Formulaire expiré', 'Rechargez la page avant de réessayer.')) {
                 return;
             }
             $isUpdate = $id !== null;
-            $id = $isUpdate ? OutilsCrud::entierPositif($id) : null;
+            $id = $isUpdate ? Helper::id($id) : null;
             $platform = $id ? $repo->findPlatform($id) : null;
             if ($isUpdate && !$platform) {
                 self::error(404, 'Plateforme introuvable', 'Cette plateforme n’existe pas.');
                 return;
             }
             $input = Flight::request()->data->getData();
-            $name = OutilsCrud::texte($input['nom_platforme'] ?? '');
+            $name = Helper::text($input['nom_platforme'] ?? '');
             $errors = [];
             if (mb_strlen($name) < 2 || mb_strlen($name) > 100) {
                 $errors['nom_platforme'] = 'Le nom doit contenir entre 2 et 100 caractères.';
@@ -381,7 +366,7 @@ class ManagementController {
                 self::afficherPlatforms($repo, $platform, $name, $errors, 422);
                 return;
             }
-            $repo->savePlatform($id, $name, (int)$_SESSION['user']['id_user']);
+            $repo->savePlatform($id, $name, self::actorId());
             $_SESSION['management_notice'] = $isUpdate ? 'Plateforme modifiée.' : 'Plateforme ajoutée.';
             Flight::redirect('/gestion/platformes', 303);
         });
@@ -389,11 +374,10 @@ class ManagementController {
 
     public static function deleteGame($id) {
         self::run(function ($repo) use ($id) {
-            $user = $_SESSION['user'];
-            if (!OutilsCrud::verifierJetonCsrf('Formulaire expiré', 'Rechargez la page avant de réessayer.')) {
+            if (!Helper::csrfOk('Formulaire expiré', 'Rechargez la page avant de réessayer.')) {
                 return;
             }
-            $id = OutilsCrud::entierPositif($id);
+            $id = Helper::id($id);
             if (!$id) {
                 self::error(404, 'Jeu introuvable', 'Ce jeu ne figure pas dans le catalogue.');
                 return;
@@ -401,7 +385,7 @@ class ManagementController {
             $input = Flight::request()->data->getData();
             if (($input['confirm'] ?? null) !== '1') { self::error(400, 'Suppression refusée', 'Confirmez la suppression du jeu.'); return; }
             $comment = AuditLog::validerCommentaire($input['commentaire'] ?? null);
-            $repo->deleteProduct($id, (int)$user['id_user'], $comment);
+            $repo->deleteProduct($id, self::actorId(), $comment);
             $_SESSION['management_notice'] = 'Jeu supprimé.';
             Flight::redirect('/gestion/jeux', 303);
         });
@@ -409,11 +393,10 @@ class ManagementController {
 
     public static function deleteCategory($id) {
         self::run(function ($repo) use ($id) {
-            $user = $_SESSION['user'];
-            if (!OutilsCrud::verifierJetonCsrf('Formulaire expiré', 'Rechargez la page avant de réessayer.')) {
+            if (!Helper::csrfOk('Formulaire expiré', 'Rechargez la page avant de réessayer.')) {
                 return;
             }
-            $id = OutilsCrud::entierPositif($id);
+            $id = Helper::id($id);
             if (!$id) {
                 self::error(404, 'Catégorie introuvable', 'Cette catégorie n’existe pas.');
                 return;
@@ -421,7 +404,7 @@ class ManagementController {
             $input = Flight::request()->data->getData();
             if (($input['confirm'] ?? null) !== '1') { self::error(400, 'Suppression refusée', 'Confirmez la suppression de la catégorie.'); return; }
             $comment = AuditLog::validerCommentaire($input['commentaire'] ?? null);
-            $repo->deleteCategory($id, (int)$user['id_user'], $comment);
+            $repo->deleteCategory($id, self::actorId(), $comment);
             $_SESSION['management_notice'] = 'Catégorie supprimée.';
             Flight::redirect('/gestion/categories', 303);
         });
@@ -429,13 +412,13 @@ class ManagementController {
 
     public static function deletePlatform($id) {
         self::run(function ($repo) use ($id) {
-            if (!OutilsCrud::verifierJetonCsrf('Formulaire expiré', 'Rechargez la page avant de réessayer.')) return;
-            $id = OutilsCrud::entierPositif($id);
+            if (!Helper::csrfOk('Formulaire expiré', 'Rechargez la page avant de réessayer.')) return;
+            $id = Helper::id($id);
             if (!$id) { self::error(404, 'Plateforme introuvable', 'Cette plateforme n’existe pas.'); return; }
             $input = Flight::request()->data->getData();
             if (($input['confirm'] ?? null) !== '1') { self::error(400, 'Suppression refusée', 'Confirmez la suppression de la plateforme.'); return; }
             $comment = AuditLog::validerCommentaire($input['commentaire'] ?? null);
-            $repo->deletePlatform($id, (int)$_SESSION['user']['id_user'], $comment);
+            $repo->deletePlatform($id, self::actorId(), $comment);
             $_SESSION['management_notice'] = 'Plateforme supprimée.';
             Flight::redirect('/gestion/platformes', 303);
         });

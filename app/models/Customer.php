@@ -1,5 +1,5 @@
 <?php
-class CustomerRepository {
+class CustomerModel {
     private $pdo;
     public function __construct(PDO $pdo) { $this->pdo = $pdo; }
     public function users() {
@@ -44,7 +44,7 @@ class CustomerRepository {
         return $row;
     }
     public function save($id, $name, $userId, int $actorId) {
-        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $name, $userId, $actorId) {
+        return (new AuditLogModel($this->pdo))->transaction(function ($audit) use ($id, $name, $userId, $actorId) {
             if ($id) {
                 $customer = $this->find($id);
                 if (!$customer) throw new DomainException('Ce client n’existe plus.');
@@ -63,7 +63,7 @@ class CustomerRepository {
         });
     }
     public function delete($id, int $actorId, ?string $comment = null) {
-        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $actorId, $comment) {
+        return (new AuditLogModel($this->pdo))->transaction(function ($audit) use ($id, $actorId, $comment) {
             $customer = $this->find($id);
             if (!$customer) throw new DomainException('Ce client n’existe plus.');
             $reference = $this->pdo->prepare('SELECT 1 FROM orders WHERE id_customer=? LIMIT 1');

@@ -1,5 +1,5 @@
 <?php
-class ProductRepository {
+class ProductModel {
     private $pdo;
     private const SELECT = 'SELECT p.*, c.nom_category, pl.nom_platforme, COALESCE(st.quantite, 0) AS stock
         FROM product p
@@ -141,7 +141,7 @@ class ProductRepository {
     }
 
     public function saveCategory($id, $name, int $actorId) {
-        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $name, $actorId) {
+        return (new AuditLogModel($this->pdo))->transaction(function ($audit) use ($id, $name, $actorId) {
             if ($this->categoryNameExists($name, $id)) throw new DomainException('Une catégorie porte déjà ce nom.');
             if ($id === null) {
                 $query = $this->pdo->prepare('INSERT INTO category (nom_category) VALUES (?)');
@@ -162,7 +162,7 @@ class ProductRepository {
     public function savePlatform($id, $name, int $actorId) {
         $name = trim($name);
         if (mb_strlen($name) < 2 || mb_strlen($name) > 100) throw new DomainException('Le nom doit contenir entre 2 et 100 caractères.');
-        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $name, $actorId) {
+        return (new AuditLogModel($this->pdo))->transaction(function ($audit) use ($id, $name, $actorId) {
             if ($this->platformNameExists($name, $id)) throw new DomainException('Une plateforme porte déjà ce nom.');
             if ($id === null) {
                 $query = $this->pdo->prepare('INSERT INTO platforme(nom_platforme) VALUES (?)');
@@ -182,17 +182,17 @@ class ProductRepository {
 
     // À la création : stock initial. À la modification : quantité à ajouter.
     public function saveProduct($id, $name, $categoryId, $image, $description, $price, $platformId, int $actorId, $stock) {
-        $stock = StockRepository::validerQuantite($stock);
+        $stock = StockModel::validerQuantite($stock);
         $price = is_numeric($price) ? (float)$price : NAN;
         if (!is_finite($price) || $price <= 0 || abs(($price * 100) - round($price * 100)) > 0.0000001) {
             throw new DomainException('Saisissez un prix positif avec deux décimales maximum.');
         }
-        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $name, $categoryId, $image, $description, $price, $platformId, $actorId, $stock) {
+        return (new AuditLogModel($this->pdo))->transaction(function ($audit) use ($id, $name, $categoryId, $image, $description, $price, $platformId, $actorId, $stock) {
             if (!$this->findCategory($categoryId) || !$this->findPlatform($platformId)) throw new DomainException('Choisissez une catégorie et une plateforme disponibles.');
             $before = $id !== null ? $this->find($id) : null;
             if ($id !== null && !$before) throw new DomainException('Ce jeu n’existe plus.');
             $newStock = ($before ? (int)$before['stock'] : 0) + $stock;
-            if ($newStock > StockRepository::MAX) throw new DomainException('La quantité ajoutée dépasse la limite de stock.');
+            if ($newStock > StockModel::MAX) throw new DomainException('La quantité ajoutée dépasse la limite de stock.');
             if ($id === null) {
                 $query = $this->pdo->prepare('INSERT INTO product (nom_product, id_category, img, description_product, prix, id_platforme) VALUES (?, ?, ?, ?, ?, ?)');
                 $query->execute([$name, $categoryId, $image, $description, $price, $platformId]);
@@ -212,7 +212,7 @@ class ProductRepository {
             }
             $query = $this->pdo->prepare('INSERT INTO stock(id_product, quantite) VALUES (?, ?)
                 ON CONFLICT(id_product) DO UPDATE SET quantite=stock.quantite+excluded.quantite
-                WHERE stock.quantite <= ' . StockRepository::MAX . '-excluded.quantite');
+                WHERE stock.quantite <= ' . StockModel::MAX . '-excluded.quantite');
             $query->execute([$id, $stock]);
             if ($query->rowCount() !== 1) throw new DomainException('La quantité ajoutée dépasse la limite de stock.');
             return $id;
@@ -220,7 +220,7 @@ class ProductRepository {
     }
 
     public function deleteProduct($id, int $actorId, ?string $comment = null) {
-        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $actorId, $comment) {
+        return (new AuditLogModel($this->pdo))->transaction(function ($audit) use ($id, $actorId, $comment) {
             $product = $this->find($id);
             if (!$product) throw new DomainException('Ce jeu n’existe plus.');
             $reference = $this->pdo->prepare('SELECT 1 FROM orderline WHERE id_product=? LIMIT 1');
@@ -234,7 +234,7 @@ class ProductRepository {
     }
 
     public function deleteCategory($id, int $actorId, ?string $comment = null) {
-        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $actorId, $comment) {
+        return (new AuditLogModel($this->pdo))->transaction(function ($audit) use ($id, $actorId, $comment) {
             $category = $this->findCategory($id);
             if (!$category) throw new DomainException('Cette catégorie n’existe plus.');
             $query = $this->pdo->prepare('SELECT 1 FROM product WHERE id_category = ? LIMIT 1');
@@ -248,7 +248,7 @@ class ProductRepository {
     }
 
     public function deletePlatform($id, int $actorId, ?string $comment = null) {
-        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($id, $actorId, $comment) {
+        return (new AuditLogModel($this->pdo))->transaction(function ($audit) use ($id, $actorId, $comment) {
             $platform = $this->findPlatform($id);
             if (!$platform) throw new DomainException('Cette plateforme n’existe plus.');
             $query = $this->pdo->prepare('SELECT 1 FROM product WHERE id_platforme=? LIMIT 1');

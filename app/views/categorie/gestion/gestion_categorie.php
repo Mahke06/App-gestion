@@ -9,16 +9,16 @@ $title = $title ?? 'Gestion des catégories';
 <main class="catalogue-container">
     <?php require __DIR__ . '/../../partials/fil-ariane.php'; ?>
     <header class="management-heading"><div><h1 class="catalogue-title">Gestion des catégories</h1></div></header>
-    <?php if ($notice): ?><div class="alert alert-success" role="status"><?= ProductPresentation::echapperHtml($notice) ?></div><?php endif; ?>
+    <?php if ($notice): ?><div class="alert alert-success" role="status"><?= Helper::e($notice) ?></div><?php endif; ?>
 
     <?php if ($editingCategory): ?>
         <section class="management-panel management-add-panel" aria-labelledby="editCategoryTitle">
             <h2 id="editCategoryTitle">Nom de catégorie</h2>
             <form class="management-inline-form" method="post" action="/gestion/categories/<?= (int)$editingCategory['id_category'] ?>/modifier">
-                <input type="hidden" name="csrf_token" value="<?= ProductPresentation::echapperHtml($_SESSION['csrf_token']) ?>">
+                <input type="hidden" name="csrf_token" value="<?= Helper::e($_SESSION['csrf_token']) ?>">
                 <div class="management-field">
-                    <input class="form-control<?= isset($errors['nom_category']) ? ' is-invalid' : '' ?>" id="editCategoryName" name="nom_category" required pattern=".*\S.*" minlength="2" maxlength="100" value="<?= ProductPresentation::echapperHtml($categoryName) ?>">
-                    <div class="invalid-feedback"><?= ProductPresentation::echapperHtml($errors['nom_category'] ?? '') ?></div>
+                    <input class="form-control<?= isset($errors['nom_category']) ? ' is-invalid' : '' ?>" id="editCategoryName" name="nom_category" required pattern=".*\S.*" minlength="2" maxlength="100" value="<?= Helper::e($categoryName) ?>">
+                    <div class="invalid-feedback"><?= Helper::e($errors['nom_category'] ?? '') ?></div>
                 </div>
                 <button class="btn btn-primary" type="submit">Enregistrer</button>
                 <a class="btn btn-outline-secondary" href="/gestion/categories">Annuler</a>
@@ -36,12 +36,12 @@ $title = $title ?? 'Gestion des catégories';
                     <tbody>
                     <?php foreach ($categories as $category): ?>
                         <tr>
-                            <td><?= ProductPresentation::echapperHtml($category['nom_category']) ?></td>
+                            <td><?= Helper::e($category['nom_category']) ?></td>
                             <td><?= (int)$category['games_count'] ?></td>
                             <td>
                                 <div class="management-actions">
                                     <a class="btn btn-outline-secondary btn-sm" href="/gestion/categories/<?= (int)$category['id_category'] ?>/modifier">Modifier</a>
-                                        <button class="btn btn-outline-danger btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#deleteAction" data-delete-url="/gestion/categories/<?= (int)$category['id_category'] ?>/supprimer" data-delete-name="<?= ProductPresentation::echapperHtml($category['nom_category']) ?>">Supprimer</button>
+                                        <button class="btn btn-outline-danger btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#deleteAction" data-delete-url="/gestion/categories/<?= (int)$category['id_category'] ?>/supprimer" data-delete-name="<?= Helper::e($category['nom_category']) ?>">Supprimer</button>
                                 </div>
                             </td>
                         </tr>

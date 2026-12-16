@@ -1,5 +1,37 @@
 <?php
-class AuditLogRepository {
+class AuditLog {
+    public ?int $id_auditlog = null;
+    public ?string $date_creation = null;
+    public int $id_user;
+    public string $activite;
+    public ?string $commentaire;
+
+    public function __construct(int $idUser, string $activite, ?string $commentaire = null) {
+        if ($idUser < 1 || trim($activite) === '') throw new DomainException('Action ou auteur invalide.');
+        $this->id_user = $idUser;
+        $this->activite = trim($activite);
+        $this->commentaire = self::validerCommentaire($commentaire);
+    }
+
+    public static function validerCommentaire($value): ?string {
+        if ($value !== null && !is_string($value)) throw new DomainException('Commentaire invalide.');
+        $value = trim($value ?? '');
+        if (mb_strlen($value) > 1000) throw new DomainException('Le commentaire ne peut pas dépasser 1 000 caractères.');
+        return $value === '' ? null : $value;
+    }
+
+    public static function creation(int $auteur, string $element, ?string $details = null): self {
+        return new self($auteur, 'A créé ' . $element, $details);
+    }
+    public static function modification(int $auteur, string $element, ?string $details = null): self {
+        return new self($auteur, 'A modifié ' . $element, $details);
+    }
+    public static function suppression(int $auteur, string $element, ?string $commentaire = null): self {
+        return new self($auteur, 'A supprimé ' . $element, $commentaire);
+    }
+}
+
+class AuditLogModel {
     public const ACTIONS = ['creation' => 'Création', 'modification' => 'Modification', 'suppression' => 'Suppression'];
     private PDO $pdo;
     public function __construct(PDO $pdo) { $this->pdo = $pdo; }
@@ -11,7 +43,6 @@ class AuditLogRepository {
     }
 
     public function authors(): array {
-        // Les auteurs supprimés restent visibles dans les anciennes actions.
         return $this->pdo->query('SELECT u.id_user,u.nom_user,u.deleted_at FROM user u
             WHERE EXISTS(SELECT 1 FROM auditlog a WHERE a.id_user=u.id_user)
             ORDER BY u.nom_user COLLATE NOCASE,u.id_user')->fetchAll();
@@ -44,7 +75,6 @@ class AuditLogRepository {
         return ['activities' => $query->fetchAll(), 'total' => $total, 'page' => $page, 'pages' => $pages];
     }
 
-    // Si le journal échoue, l'action est annulée aussi.
     public function transaction(callable $operation) {
         $this->pdo->beginTransaction();
         try {

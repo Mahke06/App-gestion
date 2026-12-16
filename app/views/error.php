@@ -6,8 +6,8 @@
 <main class="catalogue-container">
     <?php require __DIR__ . '/partials/fil-ariane.php'; ?>
     <section class="catalogue-empty">
-        <h1 class="catalogue-title"><?= ProductPresentation::echapperHtml($title) ?></h1>
-        <p><?= ProductPresentation::echapperHtml($message) ?></p>
+        <h1 class="catalogue-title"><?= Helper::e($title) ?></h1>
+        <p><?= Helper::e($message) ?></p>
         <a class="btn btn-primary" href="/">Retour à l’accueil</a>
     </section>
 </main>

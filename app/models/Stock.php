@@ -1,5 +1,5 @@
 <?php
-class StockRepository {
+class StockModel {
     public const MAX = 2147483647;
     private PDO $pdo;
 

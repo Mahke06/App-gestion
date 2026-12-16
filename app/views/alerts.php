@@ -27,7 +27,7 @@
                     <tbody>
                     <?php foreach ($stockBas as $product): ?>
                         <tr>
-                            <td><?= ProductPresentation::echapperHtml($product['nom_product']) ?></td>
+                            <td><?= Helper::e($product['nom_product']) ?></td>
                             <td><?= (int)$product['quantite'] ?><?= (int)$product['quantite'] === 0 ? ' · Rupture' : '' ?></td>
                             <td><a class="btn btn-outline-primary btn-sm" href="/gestion/jeux/<?= (int)$product['id_product'] ?>/modifier">Voir le jeu</a></td>
                         </tr>
@@ -44,9 +44,9 @@
                         <?php $createdAt = (new DateTimeImmutable($order['created_at'], new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Indian/Antananarivo'))->format('d/m/Y H:i'); ?>
                         <tr>
                             <td>CMD-<?= str_pad((string)$order['id_order'], 5, '0', STR_PAD_LEFT) ?></td>
-                            <td><?= ProductPresentation::echapperHtml($order['nom_customer']) ?></td>
-                            <td><?= ProductPresentation::echapperHtml($createdAt) ?></td>
-                            <td><?= ProductPresentation::formaterPrix($order['total']) ?></td>
+                            <td><?= Helper::e($order['nom_customer']) ?></td>
+                            <td><?= Helper::e($createdAt) ?></td>
+                            <td><?= Helper::prix($order['total']) ?></td>
                             <td><a class="btn btn-outline-primary btn-sm" href="/orders/<?= (int)$order['id_order'] ?>">Voir la commande</a></td>
                         </tr>
                     <?php endforeach; ?>

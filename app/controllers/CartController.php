@@ -32,7 +32,7 @@ class CartController {
 
     private static function instantanePanier() {
         $cart = $_SESSION['cart'] ?? [];
-        $products = (new ProductRepository(Flight::db()))->findMany(array_keys($cart));
+        $products = (new ProductModel(Flight::db()))->findMany(array_keys($cart));
         $lines = [];
         $missing = [];
         $total = 0;
@@ -71,7 +71,7 @@ class CartController {
         if (!self::token()) return;
         $id = filter_var(Flight::request()->data->product_id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         try {
-            $product = $id ? (new ProductRepository(Flight::db()))->find($id) : false;
+            $product = $id ? (new ProductModel(Flight::db()))->find($id) : false;
             if (!$product) {
                 if (self::ajax()) Flight::json(['success' => false, 'error' => 'Ce jeu ne peut pas être ajouté au panier.'], 404);
                 else {
@@ -110,7 +110,7 @@ class CartController {
             $_SESSION['cart_error'] = 'Choisissez une quantité entre 1 et 99.';
         } else {
             try {
-                $product = (new ProductRepository(Flight::db()))->find($id);
+                $product = (new ProductModel(Flight::db()))->find($id);
                 if (!$product || $quantity > (int)$product['stock']) {
                     self::stockError('Quantité indisponible. Actualisez le panier.');
                     return;
@@ -138,7 +138,7 @@ class CartController {
         Flight::response()->header('Cache-Control', 'no-store');
         $csrf = Flight::request()->data->csrf_token;
         if (!is_string($csrf) || !hash_equals($_SESSION['csrf_token'], $csrf)) {
-            OutilsCrud::afficherErreur(403, 'Commande non confirmée', 'Formulaire expiré. Rechargez le panier.');
+            Helper::error(403, 'Commande non confirmée', 'Formulaire expiré. Rechargez le panier.');
             return;
         }
         try {
@@ -151,20 +151,20 @@ class CartController {
             }
             $cart = $_SESSION['cart'] ?? [];
             if (!$cart) {
-                OutilsCrud::afficherErreur(422, 'Commande non confirmée', 'Votre panier est vide.');
+                Helper::error(422, 'Commande non confirmée', 'Votre panier est vide.');
                 return;
             }
             if (!is_string($token) || !isset($_SESSION['checkout_token']) || !hash_equals($_SESSION['checkout_token'], $token)) {
-                OutilsCrud::afficherErreur(409, 'Commande non confirmée', 'Le panier a changé. Rechargez la page.');
+                Helper::error(409, 'Commande non confirmée', 'Le panier a changé. Rechargez la page.');
                 return;
             }
-            $order = (new OrderRepository(Flight::db()))->createFromCart($user, $cart);
+            $order = (new OrderModel(Flight::db()))->createFromCart($user, $cart);
             $response = [
                 'success' => true,
                 'payment' => false,
                 'order_id' => $order['id'],
                 'reference' => 'CMD-' . str_pad((string)$order['id'], 5, '0', STR_PAD_LEFT),
-                'total' => ProductPresentation::formaterPrix($order['total']),
+                'total' => Helper::prix($order['total']),
                 'url' => '/orders/' . $order['id'],
             ];
             $_SESSION['cart'] = [];
@@ -173,10 +173,10 @@ class CartController {
             $_SESSION['checkout_results'] = array_slice($_SESSION['checkout_results'], -5, null, true);
             Flight::redirect($response['url'], 303);
         } catch (DomainException $e) {
-            OutilsCrud::afficherErreur(409, 'Commande non confirmée', $e->getMessage());
+            Helper::error(409, 'Commande non confirmée', $e->getMessage());
         } catch (PDOException $e) {
             error_log($e->getMessage());
-            OutilsCrud::afficherErreur(503, 'Commande non confirmée', 'La commande a échoué. Votre panier est conservé.');
+            Helper::error(503, 'Commande non confirmée', 'La commande a échoué. Votre panier est conservé.');
         }
     }
 }

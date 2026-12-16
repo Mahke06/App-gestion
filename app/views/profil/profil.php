@@ -6,7 +6,7 @@
 <main class="catalogue-container profile-container">
     <?php require __DIR__ . '/../partials/fil-ariane.php'; ?>
     <h1 class="catalogue-title profile-title">Mon profil</h1>
-    <?php if (!empty($notice)): ?><div class="alert alert-success" role="status"><?= ProductPresentation::echapperHtml($notice) ?></div><?php endif; ?>
+    <?php if (!empty($notice)): ?><div class="alert alert-success" role="status"><?= Helper::e($notice) ?></div><?php endif; ?>
 
     <section class="profile-summary<?= $isStaff ? ' profile-summary-staff' : '' ?>" aria-label="Résumé du profil">
         <div class="profile-avatar" aria-hidden="true">
@@ -16,9 +16,9 @@
             </svg>
         </div>
         <div class="profile-identity">
-            <h2><?= ProductPresentation::echapperHtml($user['nom_user']) ?></h2>
-            <p><?= ProductPresentation::echapperHtml($user['email']) ?></p>
-            <span class="profile-role"><?= ProductPresentation::echapperHtml($user['role']) ?></span>
+            <h2><?= Helper::e($user['nom_user']) ?></h2>
+            <p><?= Helper::e($user['email']) ?></p>
+            <span class="profile-role"><?= Helper::e($user['role']) ?></span>
         </div>
         <?php if (!$isStaff): ?>
         <div class="profile-game-count">
@@ -33,9 +33,9 @@
         <section class="profile-panel profile-personal">
             <h2>Informations personnelles</h2>
             <dl>
-                <div><dt>Nom d’utilisateur</dt><dd><?= ProductPresentation::echapperHtml($user['nom_user']) ?></dd></div>
-                <div><dt>E-mail</dt><dd><?= ProductPresentation::echapperHtml($user['email']) ?></dd></div>
-                <div><dt>Type de compte</dt><dd><?= ProductPresentation::echapperHtml($user['role']) ?></dd></div>
+                <div><dt>Nom d’utilisateur</dt><dd><?= Helper::e($user['nom_user']) ?></dd></div>
+                <div><dt>E-mail</dt><dd><?= Helper::e($user['email']) ?></dd></div>
+                <div><dt>Type de compte</dt><dd><?= Helper::e($user['role']) ?></dd></div>
             </dl>
             <div class="profile-actions">
                 <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#profileSettings">Modifier les paramètres</button>
@@ -57,10 +57,10 @@
                                 <a class="profile-order-entry" href="/orders/<?= (int)$order['id_order'] ?>">
                                     <span class="profile-purchase-info">
                                         <strong>CMD-<?= str_pad((string)$order['id_order'], 5, '0', STR_PAD_LEFT) ?></strong>
-                                        <span><?= ProductPresentation::echapperHtml($order['nom_customer']) ?> · <?= ProductPresentation::echapperHtml($order['statut']) ?></span>
-                                        <span><?= ProductPresentation::echapperHtml($formatDate($order['date_creation'])) ?></span>
+                                        <span><?= Helper::e($order['nom_customer']) ?> · <?= Helper::e($order['statut']) ?></span>
+                                        <span><?= Helper::e($formatDate($order['date_creation'])) ?></span>
                                     </span>
-                                    <strong class="profile-order-total"><?= ProductPresentation::formaterPrix($order['total']) ?></strong>
+                                    <strong class="profile-order-total"><?= Helper::prix($order['total']) ?></strong>
                                 </a>
                             </li>
                         <?php endforeach; ?>
@@ -78,10 +78,10 @@
                             <tbody>
                                 <?php foreach ($recentActivity as $activity): ?>
                                     <tr>
-                                        <td><?= ProductPresentation::echapperHtml($formatDate($activity['date_creation'])) ?></td>
-                                        <td><?= ProductPresentation::echapperHtml($activity['activite']) ?></td>
-                                        <td><?= ProductPresentation::echapperHtml($activity['nom_user']) ?></td>
-                                        <td><?= ProductPresentation::echapperHtml(mb_strimwidth((string)($activity['commentaire'] ?? '—'), 0, 120, '…')) ?></td>
+                                        <td><?= Helper::e($formatDate($activity['date_creation'])) ?></td>
+                                        <td><?= Helper::e($activity['activite']) ?></td>
+                                        <td><?= Helper::e($activity['nom_user']) ?></td>
+                                        <td><?= Helper::e(mb_strimwidth((string)($activity['commentaire'] ?? '—'), 0, 120, '…')) ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -100,19 +100,19 @@
             <?php if ($achats_recents): ?>
                 <ul class="profile-purchase-list">
                     <?php foreach ($achats_recents as $purchase): ?>
-                        <?php $image = ProductPresentation::productImage($purchase['img']); ?>
+                        <?php $image = Helper::productImage($purchase['img']); ?>
                         <li>
                             <a class="profile-order-entry" href="/orders/<?= (int)$purchase['id_order'] ?>">
                                 <span class="profile-purchase-image">
-                                    <?php if ($image): ?><img src="<?= ProductPresentation::echapperHtml($image) ?>" alt="" loading="lazy"><?php endif; ?>
+                                    <?php if ($image): ?><img src="<?= Helper::e($image) ?>" alt="" loading="lazy"><?php endif; ?>
                                 </span>
                                 <span class="profile-purchase-info">
-                                    <strong><?= ProductPresentation::echapperHtml($purchase['first_game'] ?? 'Commande sans article') ?></strong>
+                                    <strong><?= Helper::e($purchase['first_game'] ?? 'Commande sans article') ?></strong>
                                     <?php $others = max(0, (int)$purchase['games_count'] - 1); ?>
                                     <?php if ($others): ?><span>+ <?= $others ?> autre<?= $others > 1 ? 's' : '' ?> jeu<?= $others > 1 ? 'x' : '' ?></span><?php endif; ?>
                                     <span>CMD-<?= str_pad((string)$purchase['id_order'], 5, '0', STR_PAD_LEFT) ?></span>
                                 </span>
-                                <strong class="profile-order-total"><?= ProductPresentation::formaterPrix($purchase['total']) ?></strong>
+                                <strong class="profile-order-total"><?= Helper::prix($purchase['total']) ?></strong>
                             </a>
                         </li>
                     <?php endforeach; ?>

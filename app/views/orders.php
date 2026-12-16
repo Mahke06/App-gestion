@@ -10,24 +10,24 @@
 <main class="catalogue-container orders-container">
     <?php require __DIR__ . '/partials/fil-ariane.php'; ?>
     <div class="catalogue-section-heading">
-        <h1 class="catalogue-title"><?= ProductPresentation::echapperHtml($title) ?></h1>
+        <h1 class="catalogue-title"><?= Helper::e($title) ?></h1>
         <span class="catalogue-count"><?= (int)$total ?> commande<?= $total > 1 ? 's' : '' ?></span>
     </div>
     <form class="catalogue-filters orders-filters<?= $manager ? ' orders-filters-staff' : '' ?>" method="get" action="/orders" data-auto-filters aria-label="Filtrer et trier les commandes">
         <div>
             <label class="form-label" for="orderStart">Du</label>
-            <input class="form-control" id="orderStart" type="date" name="start" value="<?= ProductPresentation::echapperHtml($filters['start']) ?>">
+            <input class="form-control" id="orderStart" type="date" name="start" value="<?= Helper::e($filters['start']) ?>">
         </div>
         <div>
             <label class="form-label" for="orderEnd">Au</label>
-            <input class="form-control" id="orderEnd" type="date" name="end" value="<?= ProductPresentation::echapperHtml($filters['end']) ?>">
+            <input class="form-control" id="orderEnd" type="date" name="end" value="<?= Helper::e($filters['end']) ?>">
         </div>
         <div>
             <label class="form-label" for="orderStatus">Statut</label>
             <select class="form-select" id="orderStatus" name="status">
                 <option value="">Tous les statuts</option>
                 <?php foreach ($statuses as $status): ?>
-                    <option value="<?= (int)$status['id_statut'] ?>"<?= (int)$filters['status'] === (int)$status['id_statut'] ? ' selected' : '' ?>><?= ProductPresentation::echapperHtml($status['libelle']) ?></option>
+                    <option value="<?= (int)$status['id_statut'] ?>"<?= (int)$filters['status'] === (int)$status['id_statut'] ? ' selected' : '' ?>><?= Helper::e($status['libelle']) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
@@ -37,7 +37,7 @@
                 <select class="form-select" id="orderClient" name="client">
                     <option value="">Tous les clients</option>
                     <?php foreach ($clients as $client): ?>
-                        <option value="<?= (int)$client['id_customer'] ?>"<?= (int)$filters['client'] === (int)$client['id_customer'] ? ' selected' : '' ?>><?= ProductPresentation::echapperHtml($client['nom_customer']) ?> (#<?= (int)$client['id_customer'] ?>)<?= $client['deleted_at'] ? ' · Supprimé' : '' ?></option>
+                        <option value="<?= (int)$client['id_customer'] ?>"<?= (int)$filters['client'] === (int)$client['id_customer'] ? ' selected' : '' ?>><?= Helper::e($client['nom_customer']) ?> (#<?= (int)$client['id_customer'] ?>)<?= $client['deleted_at'] ? ' · Supprimé' : '' ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -53,9 +53,9 @@
         </div>
         <a class="filter-reset" href="/orders">Réinitialiser</a>
     </form>
-    <?php if ($filterError): ?><div class="alert alert-danger" role="alert"><?= ProductPresentation::echapperHtml($filterError) ?></div><?php endif; ?>
-    <?php $notice = OutilsCrud::recupererNotification('order_notice'); ?>
-    <?php if ($notice): ?><div class="alert alert-success" role="status"><?= ProductPresentation::echapperHtml($notice) ?></div><?php endif; ?>
+    <?php if ($filterError): ?><div class="alert alert-danger" role="alert"><?= Helper::e($filterError) ?></div><?php endif; ?>
+    <?php $notice = Helper::flash('order_notice'); ?>
+    <?php if ($notice): ?><div class="alert alert-success" role="status"><?= Helper::e($notice) ?></div><?php endif; ?>
     <?php if ($orders): ?>
         <div class="table-responsive orders-panel">
             <table class="table orders-table">
@@ -76,11 +76,11 @@
                                     CMD-<?= str_pad((string)$order['id_order'], 5, '0', STR_PAD_LEFT) ?>
                                 </a>
                             </td>
-                            <?php if ($manager): ?><td class="order-customer"><?= ProductPresentation::echapperHtml($order['nom_customer']) ?></td><?php endif; ?>
-                            <td><?= ProductPresentation::echapperHtml((new DateTimeImmutable($order['created_at'], new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Indian/Antananarivo'))->format('d/m/Y H:i')) ?></td>
-                            <td><span class="badge order-status <?= $order['statut'] === 'Payée' ? 'text-bg-success' : ($order['statut'] === 'Annulée' ? 'text-bg-secondary' : ($order['statut'] === 'En retard' ? 'text-bg-danger' : 'text-bg-warning')) ?>"><?= ProductPresentation::echapperHtml($order['statut']) ?></span></td>
+                            <?php if ($manager): ?><td class="order-customer"><?= Helper::e($order['nom_customer']) ?></td><?php endif; ?>
+                            <td><?= Helper::e((new DateTimeImmutable($order['created_at'], new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Indian/Antananarivo'))->format('d/m/Y H:i')) ?></td>
+                            <td><span class="badge order-status <?= $order['statut'] === 'Payée' ? 'text-bg-success' : ($order['statut'] === 'Annulée' ? 'text-bg-secondary' : ($order['statut'] === 'En retard' ? 'text-bg-danger' : 'text-bg-warning')) ?>"><?= Helper::e($order['statut']) ?></span></td>
                             <td class="order-quantity"><?= (int)$order['articles'] ?></td>
-                            <td class="order-amount"><?= ProductPresentation::formaterPrix($order['total']) ?></td>
+                            <td class="order-amount"><?= Helper::prix($order['total']) ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -91,7 +91,7 @@
                 <?php $paginationFilters = array_filter($filters, static fn($value) => $value !== '' && $value !== null); ?>
                 <?php for ($number = 1; $number <= $pages; $number++): ?>
                     <?php $pageUrl = '/orders?' . http_build_query(array_merge($paginationFilters, ['page' => $number])); ?>
-                    <a class="btn <?= $number === $page ? 'btn-primary' : 'btn-outline-secondary' ?>" href="<?= ProductPresentation::echapperHtml($pageUrl) ?>"<?= $number === $page ? ' aria-current="page"' : '' ?>><?= $number ?></a>
+                    <a class="btn <?= $number === $page ? 'btn-primary' : 'btn-outline-secondary' ?>" href="<?= Helper::e($pageUrl) ?>"<?= $number === $page ? ' aria-current="page"' : '' ?>><?= $number ?></a>
                 <?php endfor; ?>
             </nav>
         <?php endif; ?>

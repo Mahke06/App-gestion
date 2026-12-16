@@ -8,7 +8,7 @@ class AuditLogController {
 
     public static function index(): void {
         try {
-            $repo = new AuditLogRepository(Flight::db());
+            $repo = new AuditLogModel(Flight::db());
             $authors = $repo->authors();
             $input = Flight::request()->query->getData();
             $timezone = new DateTimeZone('Indian/Antananarivo');
@@ -22,13 +22,13 @@ class AuditLogController {
             }
             if ($dates['start'] && $dates['end'] && $dates['start'] > $dates['end']) $errors[] = 'La date de début doit être avant la date de fin.';
             $action = $input['action'] ?? '';
-            if (!is_string($action) || ($action !== '' && !isset(AuditLogRepository::ACTIONS[$action]))) {
+            if (!is_string($action) || ($action !== '' && !isset(AuditLogModel::ACTIONS[$action]))) {
                 $errors[] = 'Choisissez une action de la liste.';
                 $action = '';
             }
             $author = null;
             if (($input['author'] ?? '') !== '') {
-                $author = OutilsCrud::entierPositif($input['author']);
+                $author = Helper::id($input['author']);
                 if (!$author || !in_array($author, array_map('intval', array_column($authors, 'id_user')), true)) $errors[] = 'Choisissez un auteur de la liste.';
             }
             $filters = [
@@ -44,15 +44,15 @@ class AuditLogController {
                     'from' => $dates['start'] ? $dates['start']->setTimezone($utc)->format('Y-m-d H:i:s') : null,
                     'until' => $dates['end'] ? $dates['end']->modify('+1 day')->setTimezone($utc)->format('Y-m-d H:i:s') : null,
                     'action' => $action, 'author' => $author,
-                ], OutilsCrud::entierPositif($input['page'] ?? 1) ?: 1);
+                ], Helper::id($input['page'] ?? 1) ?: 1);
             }
             Flight::render('admin/journal', array_merge($result, [
-                'title' => 'Journal des actions', 'authors' => $authors, 'actions' => AuditLogRepository::ACTIONS,
+                'title' => 'Journal des actions', 'authors' => $authors, 'actions' => AuditLogModel::ACTIONS,
                 'filters' => $filters, 'filterError' => implode(' ', array_unique($errors)),
             ]));
         } catch (PDOException $e) {
             error_log($e->getMessage());
-            OutilsCrud::afficherErreur(503, 'Journal indisponible', 'Réessayez dans quelques instants.');
+            Helper::error(503, 'Journal indisponible', 'Réessayez dans quelques instants.');
         }
     }
 }

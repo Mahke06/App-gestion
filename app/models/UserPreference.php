@@ -1,5 +1,5 @@
 <?php
-class UserPreferenceRepository {
+class UserPreferenceModel {
     public const LANGUES = ['fr', 'en'];
 
     private PDO $pdo;

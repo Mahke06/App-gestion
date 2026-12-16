@@ -34,7 +34,7 @@ class AuthMiddleware {
         }
         try {
             // Le rôle est relu en base : une ancienne session ne conserve pas des droits retirés.
-            $user = (new UserRepository(Flight::db()))->findById($id);
+            $user = (new UserModel(Flight::db()))->findById($id);
         } catch (PDOException $e) {
             error_log($e->getMessage());
             $this->deny(503, 'Vérification du compte indisponible. Réessayez plus tard.');

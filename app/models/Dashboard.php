@@ -1,5 +1,5 @@
 <?php
-class DashboardRepository {
+class DashboardModel {
     private $pdo;
     public function __construct(PDO $pdo) { $this->pdo = $pdo; }
 
@@ -12,7 +12,7 @@ class DashboardRepository {
             (SELECT COUNT(*) FROM orders overdue JOIN statut_commande overdue_status
                 ON overdue_status.id_statut=overdue.id_statut WHERE overdue_status.libelle='En retard') AS overdue_count,
             (SELECT COUNT(*) FROM stock low_stock JOIN product low_product ON low_product.id_product=low_stock.id_product
-                WHERE low_stock.quantite <= " . AlertRepository::STOCK_BAS . " AND low_product.id_statut=1 AND low_product.deleted_at IS NULL) AS low_stock_count,
+                WHERE low_stock.quantite <= " . AlertModel::STOCK_BAS . " AND low_product.id_statut=1 AND low_product.deleted_at IS NULL) AS low_stock_count,
             (SELECT COUNT(*) FROM orders WHERE created_at >= ? AND created_at < ?) AS today_count
             FROM orders o JOIN statut_commande s ON s.id_statut=o.id_statut
             WHERE o.created_at >= ? AND o.created_at < ?");

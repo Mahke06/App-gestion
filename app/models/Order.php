@@ -1,5 +1,5 @@
 <?php
-class OrderRepository {
+class OrderModel {
     private $pdo;
 
     public function __construct(PDO $pdo) { $this->pdo = $pdo; }
@@ -48,7 +48,7 @@ class OrderRepository {
         $this->pdo->beginTransaction();
         try {
             if (!$cart) throw new DomainException('Votre panier est vide.');
-            $products = (new ProductRepository($this->pdo))->findMany(array_keys($cart));
+            $products = (new ProductModel($this->pdo))->findMany(array_keys($cart));
             if (count($products) !== count($cart)) {
                 throw new DomainException('Un jeu est devenu indisponible. Actualisez votre panier.');
             }
@@ -135,7 +135,7 @@ class OrderRepository {
                     throw new DomainException('Un jeu de cette commande est indisponible. Modifiez ou annulez la commande.');
                 }
                 if ($action === 'payer') {
-                    $stocks = new StockRepository($this->pdo);
+                    $stocks = new StockModel($this->pdo);
                     foreach ($order['lines'] as $line) {
                         if ((int)$line['qte'] > (int)$line['stock']) {
                             throw new DomainException('Stock insuffisant pour « ' . $line['nom_product'] . ' ». Modifiez la commande avant de payer.');

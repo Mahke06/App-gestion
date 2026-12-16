@@ -1,5 +1,5 @@
 <?php
-class TrashRepository {
+class TrashModel {
     private PDO $pdo;
 
     private const TABLES = [
@@ -71,7 +71,7 @@ class TrashRepository {
     }
 
     public function restaurer(string $type, int $id, int $actorId): void {
-        (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($type, $id, $actorId) {
+        (new AuditLogModel($this->pdo))->transaction(function ($audit) use ($type, $id, $actorId) {
             $actor = $this->requireStaff($actorId);
             if ($type === 'compte' && $actor['role'] !== 'Admin') {
                 throw new DomainException('La restauration d’un compte est réservée à l’administrateur.');
@@ -108,13 +108,13 @@ class TrashRepository {
     }
 
     public function supprimerDefinitivement(string $type, int $id, int $actorId): void {
-        (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($type, $id, $actorId) {
+        (new AuditLogModel($this->pdo))->transaction(function ($audit) use ($type, $id, $actorId) {
             $this->requireAdmin($actorId);
             $this->deleteInTransaction($type, $id, $actorId, $audit);
         });
     }
 
-    private function deleteInTransaction(string $type, int $id, int $actorId, AuditLogRepository $audit): void {
+    private function deleteInTransaction(string $type, int $id, int $actorId, AuditLogModel $audit): void {
         [$meta, $row] = $this->details($type, $id);
         $references = [
             'jeu' => ['orderline', 'id_product', 'Ce jeu ne peut pas être supprimé définitivement car une commande en dépend.'],
@@ -157,7 +157,7 @@ class TrashRepository {
     }
 
     public function viderCorbeille(int $actorId): array {
-        return (new AuditLogRepository($this->pdo))->transaction(function ($audit) use ($actorId) {
+        return (new AuditLogModel($this->pdo))->transaction(function ($audit) use ($actorId) {
             $this->requireAdmin($actorId);
             $remaining = $this->listing(true);
             $priority = ['jeu' => 0, 'client' => 1, 'categorie' => 2, 'plateforme' => 2, 'compte' => 3];

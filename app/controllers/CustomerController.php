@@ -1,12 +1,12 @@
 <?php
 class CustomerController {
     private static function error($status, $message) {
-        OutilsCrud::afficherErreur($status, 'Gestion des clients', $message);
+        Helper::error($status, 'Gestion des clients', $message);
     }
     private static function run($action) {
         Flight::response()->header('Cache-Control', 'no-store');
         try {
-            $action(new CustomerRepository(Flight::db()));
+            $action(new CustomerModel(Flight::db()));
         } catch (DomainException $e) {
             self::error(409, $e->getMessage());
         } catch (PDOException $e) {
@@ -15,7 +15,7 @@ class CustomerController {
         }
     }
     private static function customer($repo, $id) {
-        $id = OutilsCrud::entierPositif($id);
+        $id = Helper::id($id);
         $customer = $id ? $repo->find($id) : false;
         if (!$customer) self::error(404, 'Client introuvable.');
         return $customer;
@@ -24,7 +24,7 @@ class CustomerController {
         self::run(function ($repo) {
             $page = filter_var(Flight::request()->query->page ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
             Flight::render('customers', array_merge($repo->listing($page), [
-                'notice' => OutilsCrud::recupererNotification('customer_notice'),
+                'notice' => Helper::flash('customer_notice'),
             ]));
         });
     }
@@ -37,7 +37,7 @@ class CustomerController {
     }
     public static function detail($id) {
         self::run(function ($repo) use ($id) {
-            $id = OutilsCrud::entierPositif($id);
+            $id = Helper::id($id);
             $customer = $id ? $repo->detail($id) : null;
             if (!$customer) {
                 self::error(404, 'Client introuvable.');
@@ -48,15 +48,15 @@ class CustomerController {
     }
     public static function save($id = null) {
         self::run(function ($repo) use ($id) {
-            if (!OutilsCrud::verifierJetonCsrf('Gestion des clients', 'Formulaire expiré. Rechargez la page.')) return;
+            if (!Helper::csrfOk('Gestion des clients', 'Formulaire expiré. Rechargez la page.')) return;
             $customer = $id !== null ? self::customer($repo, $id) : ['orders_count' => 0];
             if (!$customer) return;
             $input = Flight::request()->data->getData();
-            $name = OutilsCrud::texte($input['nom_customer'] ?? null);
-            $userId = OutilsCrud::entierPositif($input['id_user'] ?? null);
+            $name = Helper::text($input['nom_customer'] ?? null);
+            $userId = Helper::id($input['id_user'] ?? null);
             $errors = [];
             if (mb_strlen($name) < 2 || mb_strlen($name) > 100) $errors['nom_customer'] = 'Le nom doit contenir entre 2 et 100 caractères.';
-            if (!$userId || !(new UserRepository(Flight::db()))->findById($userId)) $errors['id_user'] = 'Choisissez un compte existant.';
+            if (!$userId || !(new UserModel(Flight::db()))->findById($userId)) $errors['id_user'] = 'Choisissez un compte existant.';
             if ($errors) {
                 Flight::response()->status(422);
                 $customer['nom_customer'] = $name;
@@ -71,7 +71,7 @@ class CustomerController {
     }
     public static function delete($id) {
         self::run(function ($repo) use ($id) {
-            if (!OutilsCrud::verifierJetonCsrf('Gestion des clients', 'Formulaire expiré. Rechargez la page.')) return;
+            if (!Helper::csrfOk('Gestion des clients', 'Formulaire expiré. Rechargez la page.')) return;
             $customer = self::customer($repo, $id);
             if (!$customer) return;
             $input = Flight::request()->data->getData();

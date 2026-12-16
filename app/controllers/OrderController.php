@@ -11,9 +11,9 @@ class OrderController {
             $viewer = Flight::get('auth.user');
             $manager = in_array($viewer['role'], ['Gestionnaire', 'Admin'], true);
             $input = Flight::request()->query->getData();
-            $requestedOrder = OutilsCrud::entierPositif($input['order'] ?? null);
+            $requestedOrder = Helper::id($input['order'] ?? null);
             if ($requestedOrder) { Flight::redirect('/orders/' . $requestedOrder, 302); return; }
-            $repo = new OrderRepository(Flight::db());
+            $repo = new OrderModel(Flight::db());
             $statuses = $repo->statuses();
             $clients = $manager ? $repo->filterCustomers() : [];
             $errors = [];
@@ -30,12 +30,12 @@ class OrderController {
             if ($start && $end && $start > $end) $errors[] = 'La date de début doit être avant la date de fin.';
             $status = null;
             if (($input['status'] ?? '') !== '') {
-                $status = OutilsCrud::entierPositif($input['status']);
+                $status = Helper::id($input['status']);
                 if (!$status || !in_array($status, array_map('intval', array_column($statuses, 'id_statut')), true)) $errors[] = 'Choisissez un statut de la liste.';
             }
             $client = null;
             if ($manager && ($input['client'] ?? '') !== '') {
-                $client = OutilsCrud::entierPositif($input['client']);
+                $client = Helper::id($input['client']);
                 if (!$client || !in_array($client, array_map('intval', array_column($clients, 'id_customer')), true)) $errors[] = 'Choisissez un client de la liste.';
             }
             $sort = is_string($input['sort'] ?? null) ? $input['sort'] : 'date_desc';
@@ -45,7 +45,7 @@ class OrderController {
                 'end' => $end ? $end->format('Y-m-d') : '',
                 'status' => $status, 'client' => $client, 'sort' => $sort,
             ];
-            $page = OutilsCrud::entierPositif($input['page'] ?? 1) ?: 1;
+            $page = Helper::id($input['page'] ?? 1) ?: 1;
             if ($errors) {
                 Flight::response()->status(422);
                 $result = ['orders' => [], 'total' => 0, 'page' => 1, 'pages' => 1];
@@ -71,10 +71,10 @@ class OrderController {
 
     public static function show($id) {
         try {
-            $id = OutilsCrud::entierPositif($id);
-            $repo = new OrderRepository(Flight::db());
+            $id = Helper::id($id);
+            $repo = new OrderModel(Flight::db());
             $order = $id ? $repo->find($id, self::ownerScope()) : false;
-            if (!$order) { OutilsCrud::afficherErreur(404, 'Commande introuvable', 'Cette commande est indisponible.'); return; }
+            if (!$order) { Helper::error(404, 'Commande introuvable', 'Cette commande est indisponible.'); return; }
             $total = $order['total'];
             $lines = [];
             foreach ($order['lines'] as $line) {
@@ -88,11 +88,11 @@ class OrderController {
                 'statusHistory' => $repo->historiqueStatuts((int)$id),
                 'reference' => 'CMD-' . str_pad((string)$id, 5, '0', STR_PAD_LEFT),
                 'canPay' => Flight::get('auth.user')['role'] === 'Utilisateur',
-                'notice' => OutilsCrud::recupererNotification('order_notice'),
+                'notice' => Helper::flash('order_notice'),
             ]);
         } catch (PDOException $e) {
             error_log($e->getMessage());
-            OutilsCrud::afficherErreur(503, 'Commande indisponible', 'Réessayez dans quelques instants.');
+            Helper::error(503, 'Commande indisponible', 'Réessayez dans quelques instants.');
         }
     }
 
@@ -103,14 +103,14 @@ class OrderController {
 
     public static function edit($id) {
         try {
-            $id = OutilsCrud::entierPositif($id);
-            $order = $id ? (new OrderRepository(Flight::db()))->find($id, self::ownerScope()) : false;
-            if (!$order) { OutilsCrud::afficherErreur(404, 'Commande introuvable', 'Cette commande est indisponible.'); return; }
-            if ($order['statut'] !== 'En attente') { OutilsCrud::afficherErreur(409, 'Modification impossible', 'Cette commande ne peut plus être modifiée.'); return; }
+            $id = Helper::id($id);
+            $order = $id ? (new OrderModel(Flight::db()))->find($id, self::ownerScope()) : false;
+            if (!$order) { Helper::error(404, 'Commande introuvable', 'Cette commande est indisponible.'); return; }
+            if ($order['statut'] !== 'En attente') { Helper::error(409, 'Modification impossible', 'Cette commande ne peut plus être modifiée.'); return; }
             Flight::render('order-edit', ['order' => $order]);
         } catch (PDOException $e) {
             error_log($e->getMessage());
-            OutilsCrud::afficherErreur(503, 'Commande indisponible', 'Réessayez dans quelques instants.');
+            Helper::error(503, 'Commande indisponible', 'Réessayez dans quelques instants.');
         }
     }
 
@@ -122,9 +122,9 @@ class OrderController {
         $json = str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
         $fail = function ($message, $status) use ($json) {
             if ($json) Flight::json(['success' => false, 'error' => $message], $status);
-            else OutilsCrud::afficherErreur($status, 'Action impossible', $message);
+            else Helper::error($status, 'Action impossible', $message);
         };
-        $id = OutilsCrud::entierPositif($id);
+        $id = Helper::id($id);
         if (!$id) { $fail('Commande introuvable.', 404); return; }
         $input = Flight::request()->data->getData();
         $token = $input['csrf_token'] ?? null;
@@ -137,7 +137,7 @@ class OrderController {
         $quantities = $input['quantities'] ?? [];
         if (!is_array($quantities)) { $fail('Quantités invalides.', 422); return; }
         try {
-            $repo = new OrderRepository(Flight::db());
+            $repo = new OrderModel(Flight::db());
             $scope = self::ownerScope();
             if (!$repo->find((int)$id, $scope)) { $fail('Commande introuvable.', 404); return; }
             $actorId = (int)Flight::get('auth.user')['id_user'];
@@ -145,7 +145,7 @@ class OrderController {
             if ($json) {
                 Flight::json(['success' => true, 'payment' => $action === 'payer', 'order_id' => (int)$id,
                     'reference' => 'CMD-' . str_pad((string)$id, 5, '0', STR_PAD_LEFT),
-                    'total' => ProductPresentation::formaterPrix($result['total'])]);
+                    'total' => Helper::prix($result['total'])]);
             } else {
                 $_SESSION['order_notice'] = $action === 'annuler' ? 'Commande annulée.' : 'Commande modifiée.';
                 Flight::redirect('/orders/' . (int)$id, 303);
@@ -163,7 +163,7 @@ class OrderController {
             $viewer = Flight::get('auth.user');
             $id = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             $manager = in_array($viewer['role'], ['Gestionnaire', 'Admin'], true);
-            $repo = new OrderRepository(Flight::db());
+            $repo = new OrderModel(Flight::db());
             $order = $id ? $repo->find($id, $manager ? null : (int)$viewer['id_user']) : false;
             if (!$order) {
                 Flight::json(['error' => 'Commande introuvable.'], 404);
@@ -179,8 +179,8 @@ class OrderController {
                     'platform' => $line['nom_platforme'],
                     'quantity' => (int)$line['qte'],
                     'available' => (bool)$line['disponible'],
-                    'unit_price' => ProductPresentation::formaterPrix($line['prix_unitaire']),
-                    'total' => ProductPresentation::formaterPrix($amount),
+                    'unit_price' => Helper::prix($line['prix_unitaire']),
+                    'total' => Helper::prix($amount),
                 ];
             }
             $data = [
@@ -193,7 +193,7 @@ class OrderController {
                 'csrf_token' => $_SESSION['csrf_token'],
                 'lines' => $lines,
                 'status_history' => $repo->historiqueStatuts((int)$id),
-                'total' => ProductPresentation::formaterPrix($total),
+                'total' => Helper::prix($total),
             ];
             if ($manager) $data['customer'] = ['name' => $order['nom_customer'], 'email' => $order['email']];
             Flight::json($data);

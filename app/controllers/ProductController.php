@@ -2,7 +2,7 @@
 class ProductController {
     private const HOME_REFRESH_INTERVAL = 10;
     private static function repository() {
-        return new ProductRepository(Flight::db());
+        return new ProductModel(Flight::db());
     }
 
     private static function error($status, $title, $message) {
