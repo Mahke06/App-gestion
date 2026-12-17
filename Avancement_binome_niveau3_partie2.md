@@ -24,7 +24,7 @@
 
 - [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
 - [x] Vérification de l'adresse e-mail fonctionnelle
-- [ ] Journal des actions sensibles consultable par l'administrateur
+- [x] Journal des actions sensibles consultable par l'administrateur
 - [x] Historique des changements de statut visible dans le détail d'une commande
 - [ ] Les tests de sécurité de la partie 1 sont réussis
 
@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 11/12/2026 |
-| 2 | Alertes du tableau de bord | À faire | … |
+| 2 | Alertes du tableau de bord | Terminé | … |
 | 3 | Préférences de l'utilisateur | En cours | … |
 | 4 | Gestion de la perte de connexion | En cours | … |
 | 5 | Contrôle qualité final | En cours | … |
@@ -128,7 +128,7 @@ Si le serveur a deja traite la demande mais que la reponse est perdue, un nouvel
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
+- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
 - [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
 - [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
 - [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
