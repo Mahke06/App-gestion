@@ -23,3 +23,4 @@ Flight::before('start', function () {
 
 Flight::set('flight.views.path', __DIR__ . '/views');
 require_once __DIR__ . '/routes.php';
+require_once __DIR__ . '/api/routes.php';

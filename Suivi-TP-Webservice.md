@@ -14,8 +14,8 @@
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
 | 0 | Préparation | À faire | | |
-| 1 | Isoler le modèle | À faire | | |
-| 2 | Première route API v1 | À faire | | |
+| 1 | Isoler le modèle | Fait | Model deja present | |
+| 2 | Première route API v1 | En cours | | |
 | 3 | Codes HTTP et erreurs JSON | À faire | | |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
@@ -34,7 +34,14 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 ### Partie 2 — `GET /api/v1/commandes`
 
 ```
-(commande + réponse)
+curl -i http://localhost:8080/api/v1/commandes
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+[]
+
+curl -i http://localhost:8080/api/v1/commandes/1
+HTTP/1.1 500 Internal Server Error
 ```
 
 ### Partie 3 — 404 JSON
