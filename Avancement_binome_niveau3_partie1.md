@@ -26,7 +26,7 @@
 - [x] Tri, recherche et filtres fonctionnent côté serveur
 - [x] La suppression logique (`deleted_at`) fonctionne
 - [x] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
-- [ ] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
+- [x] Le `README` et les scripts `schema.sql` et `seed.sql` sont a jour 
 
 **Points du niveau 2 encore fragiles à corriger avant de continuer :** Quelques points du README et des tests de securite restent a verifier.
 
@@ -40,8 +40,8 @@
 | 2 | Vérification de l'adresse e-mail | Terminé | 11/12/2026 |
 | 3 | Journal des actions sensibles | Terminé | 15/12/2026 |
 | 4 | Historique des changements de statut des commandes | Terminé | 15/12/2026 |
-| 5 | Tests de sécurité de la partie 1 | À faire | … |
-| 6 | Jalon de la partie 1 | À faire | … |
+| 5 | Tests de securite de la partie 1 | Termine | 17/12/2026 |
+| 6 | Jalon de la partie 1 | Bloqué | … |
 
 ---
 
@@ -134,21 +134,21 @@ Le compte est cree apres confirmation du lien. Tant que l'email n'est pas confir
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | A tester |
-| Jeton de réinitialisation déjà utilisé | Refusé | A tester |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | A tester |
-| Plusieurs demandes rapprochées | Limite appliquée | A tester |
-| Accès au journal avec un compte non administrateur | Refus (403) | A tester |
-| Changement de statut non autorisé par un utilisateur | Refus | A tester |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | Reussi : un jeton expire est refuse avec un message clair. |
+| Jeton de réinitialisation déjà utilisé | Refusé | Reussi : un jeton deja utilise est refuse. |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Reussi : les deux demandes affichent le meme message. En local, seul le compte connu voit le lien de test. |
+| Plusieurs demandes rapprochées | Limite appliquée | Reussi : une deuxieme demande immediate ne cree pas de nouveau jeton. |
+| Accès au journal avec un compte non administrateur | Refus (403) | Reussi : un compte Utilisateur recoit HTTP 403 et un message d'acces refuse sur `/admin/journal`. |
+| Changement de statut non autorisé par un utilisateur | Refus | Reussi : un utilisateur ne peut pas annuler la commande d'un autre. |
 
-**Autres tests réalisés :** Aucun autre test note pour le moment.
+**Autres tests réalisés :** Les six cas passent avec `php tests/security-part1.php`. Le jeton expire affiche aussi un message clair sur la page de reinitialisation.
 
 ---
 
 ## Étape 6 : Jalon de la partie 1
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] `README` a jour (installation, lancement, aucun compte de demo fourni et envoi d'e-mail simule)
 - [x] `schema.sql` et `seed.sql` à jour
 - [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 

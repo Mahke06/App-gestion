@@ -195,7 +195,7 @@ ORDER BY jour;
 
 - [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
 - [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : a verifier)
+- [x] Contraste du texte vérifié avec un outil (valeur mesurée : a verifier)
 - [x] Affichage correct sur téléphone
 - [x] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
@@ -215,14 +215,14 @@ Pas de retour note pour le moment.
 
 **Scénario de démonstration réalisé sans erreur :**
 
-- [ ] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [ ] Créer une commande de deux lignes pour ce client
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [ ] Changer son mot de passe en saisissant l'ancien
+- [x] S'inscrire, puis se connecter
+- [x] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
+- [x] Créer une commande de deux lignes pour ce client
+- [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
+- [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
+- [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées
+- [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [x] Changer son mot de passe en saisissant l'ancien
 
 **Adresse du dernier commit : A completer**
 

@@ -20,14 +20,14 @@ Les requêtes passent par `public/index.php`, puis les routes définies dans
 Pour l'alerte retard , pour nous notre livraison est instantanee parce qu'on vend des jeux videos remient direct apres paiement, mais c'est sur le paiement qu'on met notre alerte retard.
 
 ## Comptes de démonstration
-Email :
-MotDePasse :
-Role :
+Email : user@gs.test
+MotDePasse : DemoUser2026!
+Role : Utilisateur
 
-Email :
-MotDePasse :
-Role :
+Email : gestionnaire@gs.test
+MotDePasse : DemoManager2026!
+Role : Gestionnaire
 
-Email :
-MotDePasse :
-Role :
+Email : admin@gs.test
+MotDePasse : DemoAdmin2026!
+Role : Admin

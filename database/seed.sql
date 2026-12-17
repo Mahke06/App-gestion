@@ -2,6 +2,12 @@ INSERT INTO statut(id_statut, libelle) VALUES (1, 'Actif'), (2, 'Supprimé');
 
 INSERT INTO roles(libelle) VALUES ('Utilisateur'),('Gestionnaire'),('Admin');
 
+-- Comptes de demonstration : un compte par role.
+INSERT INTO user(id_role, nom_user, email, mdp) VALUES
+  (1, 'demo_utilisateur', 'user@gs.test', '$2y$12$gi1Y5JQx81Hp.J7Q84Zy2u6.rlvYpZxkOqVxlMqyhz.q5lM2CBKE6'),
+  (2, 'demo_gestionnaire', 'gestionnaire@gs.test', '$2y$12$q89k7OLVUI4UJrW3a2p8C.vVlI/R9jIjymhQx17joyt0IM0HlAkK2'),
+  (3, 'demo_admin', 'admin@gs.test', '$2y$12$0yK0r5Q2G4lqeuur00xx3uExAtDchGwcXxWPYccyM1hRTbyYBUx6G');
+
 INSERT INTO statut_commande(id_statut, libelle) VALUES (1, 'En attente'), (2, 'Payée'), (3, 'Annulée'), (4, 'En retard');
 
 INSERT INTO category(nom_category,img) VALUES 

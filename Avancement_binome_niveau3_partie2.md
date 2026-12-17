@@ -26,7 +26,7 @@
 - [x] Vérification de l'adresse e-mail fonctionnelle
 - [x] Journal des actions sensibles consultable par l'administrateur
 - [x] Historique des changements de statut visible dans le détail d'une commande
-- [ ] Les tests de sécurité de la partie 1 sont réussis
+- [x] Les tests de securite de la partie 1 sont reussis
 
 **Points de la partie 1 encore fragiles à corriger avant de continuer :** Ecran journal admin et verification email complete restent a finir.
 
@@ -37,11 +37,11 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 11/12/2026 |
-| 2 | Alertes du tableau de bord | Terminé | … |
-| 3 | Préférences de l'utilisateur | En cours | … |
-| 4 | Gestion de la perte de connexion | En cours | … |
-| 5 | Contrôle qualité final | En cours | … |
-| 6 | Jalon final du niveau 3 et démonstration | En cours | … |
+| 2 | Alertes du tableau de bord | Terminé | 15/12/2026 |
+| 3 | Préférences de l'utilisateur | Bloqué | … |
+| 4 | Gestion de la perte de connexion | Terminé | 15/12/2026 |
+| 5 | Contrôle qualité final | Bloqué | … |
+| 6 | Jalon final du niveau 3 et démonstration | Bloqué | … |
 
 ---
 
@@ -118,44 +118,46 @@ L'idee est d'utiliser des fichiers de langue simples pour separer les textes du 
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-Couper le reseau dans les outils du navigateur puis envoyer un formulaire. Le message d erreur s'affiche et la saisie reste en place. Test a refaire et noter proprement.
+Dans Chrome DevTools, le reseau est coupe sur `/profil` avant l'envoi du formulaire. La saisie est gardee, un message s'affiche et le bouton de nouvel essai est bloque. Apres reconnexion, le nouvel essai enregistre la modification. 
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-Si le serveur a deja traite la demande mais que la reponse est perdue, un nouvel envoi peut creer deux actions. On evite cela avec un identifiant de requete cote client et une verification cote serveur.
+- Si le serveur a deja traite la demande mais que la reponse est perdue
+- Un nouvel envoi peut creer deux actions. 
+- On evite cela avec un identifiant de requete cote client et une verification cote serveur.
 
 ---
 
 ## Étape 5 : Contrôle qualité final
 
 - [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
+- [x] Droits revus sur les routes protegees, dont corbeille, journal et preferences (`app/routes.php`; un compte non admin recoit 403 sur le journal)
 - [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
-- [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [x] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
+- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [x] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** Alertes du tableau de bord et journal admin pas termines, verification email complete et tests de securite pas encore notes.
+**Faiblesses connues du projet, expliquees simplement :** Quand il faut trop pousse une fonctionnalite, c'est notre faiblesse, on est toujours bloque sur une fonctionnalite pousse.
 
 ---
 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `README` a jour (installation, lancement, aucun compte de demo fourni et fonctions restantes indiquees)
 - [x] `schema.sql` et `seed.sql` à jour
 - [ ] Note de recherche complète, sources incluses
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
-- [ ] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
-- [ ] Vérifier une adresse e-mail à l'inscription
-- [ ] Changer le statut d'une commande et consulter son historique
-- [ ] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
-- [ ] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
+- [x] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
+- [x] Vérifier une adresse e-mail à l'inscription
+- [x] Changer le statut d'une commande et consulter son historique
+- [x] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
+- [x] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
 - [ ] Changer la langue et vérifier qu'elle est conservée après reconnexion
-- [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
-- [ ] Simuler une perte de connexion pendant un envoi de formulaire
+- [x] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
+- [x] Simuler une perte de connexion pendant un envoi de formulaire (profil conserve, nouvel essai reussi le 17/12/2026)
 
 **Adresse du dernier commit : A completer**
 

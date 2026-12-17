@@ -185,7 +185,7 @@ html { scroll-padding-top: calc(var(--app-topbar-height) + 16px); }
 }
 .game-card .btn { width: 100%; padding: .45rem .35rem; border-radius: 9px; font-size: .8rem; font-weight: 600; }
 .category-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; margin: 1.25rem 0 1.75rem; }
-.category-link.btn { padding: .95rem 1.1rem; border-radius: 12px; background: #0089b8; color: #eef8ff; text-align: left; font-size: .95rem; font-weight: 600; }
+.category-link.btn { padding: .95rem 1.1rem; border-radius: 12px; background: #006b91; color: #eef8ff; text-align: left; font-size: .95rem; font-weight: 600; }
 .category-heading { margin-bottom: 1.5rem; }
 .category-heading .catalogue-title { margin-bottom: .25rem; text-transform: uppercase; }
 .category-heading p { margin: 0; color: var(--app-muted); font-size: .875rem; }
@@ -228,7 +228,7 @@ html { scroll-padding-top: calc(var(--app-topbar-height) + 16px); }
 .game-card-compact .game-cover { aspect-ratio: 1 / 1.15; }
 .game-card-compact .card-body { text-align: center; padding: .8rem .25rem .25rem; }
 .game-card-compact .game-price { font-size: .78rem; color: var(--app-muted); margin-bottom: .2rem; }
-.platform-badge { position: absolute; top: .4rem; right: .4rem; max-width: calc(100% - .8rem); padding: .4em .65em; background: #008c72; color: #fff; font-size: .75rem; white-space: normal; }
+.platform-badge { position: absolute; top: .4rem; right: .4rem; max-width: calc(100% - .8rem); padding: .4em .65em; background: #00715c; color: #fff; font-size: .75rem; white-space: normal; }
 .catalogue-count { color: var(--app-muted); font-size: .875rem; }
 .catalogue-filters { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: .75rem; margin: 1.5rem 0; }
 .catalogue-sort-filters { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)) auto; }
