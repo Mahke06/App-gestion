@@ -93,7 +93,7 @@ Le compte est cree apres confirmation du lien. Tant que l'email n'est pas confir
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Table `AuditLog` ajoutée au schéma | [x] | 11/12/2026 | les deux |
-| Connexions échouées enregistrées | [ ] | A faire | … |
+| Connexions échouées enregistrées | [x] | 17/12/2026 | ETU 1 |
 | Suppressions (logiques et définitives) enregistrées | [x] | 11/12/2026 | les deux |
 | Changements de rôle enregistrés | [x] | 11/12/2026 | les deux |
 | Écran `/admin/journal` réservé à l'administrateur | [x] | 15/12/2026 | ETU 2 |
