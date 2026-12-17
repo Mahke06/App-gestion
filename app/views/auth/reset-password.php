@@ -36,9 +36,9 @@
                         </div>
                         <div class="mb-3">
                             <label for="confirmation" class="form-label">Confirmer le mot de passe</label>
-                            <input id="confirmation" name="confirmation" type="password" autocomplete="new-password" required minlength="8" maxlength="72" data-max-bytes="72"
-                                   class="form-control <?= isset($errors['confirmation']) ? 'is-invalid' : '' ?>">
-                            <div class="invalid-feedback"><?= $escape($errors['confirmation'] ?? '') ?></div>
+                            <input id="confirmation" name="password_confirm" type="password" autocomplete="new-password" required minlength="8" maxlength="72" data-max-bytes="72"
+                                   class="form-control <?= isset($errors['password_confirm']) ? 'is-invalid' : '' ?>">
+                            <div class="invalid-feedback"><?= $escape($errors['password_confirm'] ?? '') ?></div>
                         </div>
                         <button class="btn btn-primary w-100" type="submit">Enregistrer le mot de passe</button>
                     </form>
