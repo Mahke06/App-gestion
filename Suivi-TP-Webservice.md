@@ -15,8 +15,8 @@
 |--------|----------|--------|-------------------|---------------------|
 | 0 | Préparation | À faire | | |
 | 1 | Isoler le modèle | Fait | Model deja present | |
-| 2 | Première route API v1 | En cours | | |
-| 3 | Codes HTTP et erreurs JSON | À faire | | |
+| 2 | Première route API v1 | Fait | 15 minutes | feat(api): GET /api/v1/commandes |
+| 3 | Codes HTTP et erreurs JSON | Fait | 10 minutes | feat(api): réponses d'erreur JSON |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
@@ -39,15 +39,22 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 []
-
-curl -i http://localhost:8080/api/v1/commandes/1
-HTTP/1.1 500 Internal Server Error
 ```
 
 ### Partie 3 — 404 JSON
 
 ```
-(commande + réponse)
+curl -i http://localhost:8080/api/v1/commandes/99999
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"erreur":"Commande introuvable"}
+
+curl -i http://localhost:8080/api/v1/inconnu
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"erreur":"Route introuvable"}
 ```
 
 ### Partie 4 — POST / PUT / DELETE
