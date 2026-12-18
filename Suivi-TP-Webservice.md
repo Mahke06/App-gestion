@@ -20,7 +20,7 @@
 | 4 | POST, PUT, DELETE | Fait | 1 h 15 | feat(api): création, modification, suppression |
 | 5 | Validation et format d'erreur v1 | Fait | 45 minutes | feat(api): validation partagée |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
-| 7 | Version 2 | À faire | | |
+| 7 | Version 2 | En cours | Préparation du test v1 | tests/v1.sh |
 | 8 | Dépréciation de la v1 | Fait | 5 minutes | feat(api): dépréciation de la v1 |
 | 9 | Documentation | En cours | | |
 | 10 | Facultatif | À faire | | |
@@ -89,6 +89,25 @@ Content-Type: application/json
 (commande + réponse)
 ```
 
+### Partie 7 — Référence de non-régression v1
+
+Le script `tests/v1.sh` enregistre les réponses actuelles de la v1 dans `tests/reference/v1/`.
+Les six appels ont été exécutés, puis comparés une seconde fois : les réponses correspondaient.
+La comparaison après les changements de la v2 reste à faire.
+
+```sh
+./tests/v1.sh record
+# Enregistre les six réponses de référence
+
+./tests/v1.sh compare
+# Les six réponses de la v1 correspondent aux références.
+```
+
+Réponses de référence obtenues : liste `200`, lecture `404`, identifiant absent `404`,
+création avec données manquantes `400`, client absent `400`, suppression d'un identifiant absent `404`.
+La base de test ne contient pas de client ou de commande utilisable : les réponses de création et
+de suppression réussies (`201` et `204`) restent à tester avec des données adaptées.
+
 ### Partie 8 — En-têtes de dépréciation sur la v1
 
 ```
@@ -108,14 +127,14 @@ Content-Type: application/json
 
 ## 3. Exercice de la partie 6 : classement des changements
 
-| # | Changement | Compatible ou cassant | Justification (1 phrase) |
-|---|------------|-----------------------|--------------------------|
-| 1 | Ajouter le champ `email` | | |
-| 2 | Renommer `date_cmd` en `date_commande` | | |
-| 3 | Passer `montant` à un objet `{valeur, devise}` | | |
-| 4 | Ajouter le paramètre facultatif `?statut=` | | |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }` | | |
-| 6 | Renvoyer 404 au lieu d'une liste vide | | |
+| # | Changement | Classement | Pourquoi |
+|---|---|---|---|
+| 1 | Ajouter le champ `email` | Compatible | Les anciens clients peuvent continuer à lire les champs qu’ils connaissent. |
+| 2 | Renommer `date_cmd` en `date_commande` | Cassant | Un client qui cherche `date_cmd` ne trouvera plus le champ. (Champs dans le schema : `created_at`)|
+| 3 | Transformer `montant` en objet `{valeur, devise}` | Cassant | Les clients qui attendent un nombre recevront un objet à la place. |
+| 4 | Ajouter le paramètre facultatif `?statut=` | Compatible | Les anciens appels fonctionnent toujours sans ce paramètre. |
+| 5 | Entourer la liste dans un objet `{ "data": [...] }` | Cassant | Les clients qui s’attendent à recevoir une liste directement ne pourront plus la lire de la même façon. |
+| 6 | Renvoyer `404` au lieu d’une liste vide | Cassant | Un client qui attend une réponse normale avec une liste vide recevra maintenant une erreur. |
 
 ---
 
@@ -143,12 +162,12 @@ Content-Type: application/json
 
 | Appel testé | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
 |-------------|-----------------------------------------------|-----------------------------|
-| Liste | | |
-| Un élément | | |
-| Élément inexistant (404) | | |
-| Création | | |
-| Validation (400) | | |
-| Suppression | | |
+| Liste | Référence enregistrée; comparaison après v2 à faire | |
+| Un élément | Référence enregistrée; comparaison après v2 à faire | |
+| Élément inexistant (404) | Référence enregistrée; comparaison après v2 à faire | |
+| Création | Référence enregistrée pour données manquantes (400); succès (201) à tester | |
+| Validation (400) | Référence enregistrée | |
+| Suppression | Référence enregistrée pour identifiant absent (404); succès (204) à tester | |
 
 ---
 
@@ -168,13 +187,15 @@ L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
-| | | | | |
+| 7 | ChatGPT | Préparer un script de comparaison des réponses v1 | Adapté aux routes et aux données réelles du projet | `./tests/v1.sh record`, puis `./tests/v1.sh compare` : six réponses identiques |
 | | | | | |
 | | | | | |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
-…
+Le premier exemple de création supposait qu'un client existait dans la base. Ce n'était pas le cas,
+donc il ne pouvait pas tester une création réussie. Les appels ont été adaptés pour vérifier des
+réponses d'erreur reproductibles sans modifier la base.
 
 ---
 
