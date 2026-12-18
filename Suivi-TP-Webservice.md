@@ -18,7 +18,7 @@
 | 2 | Première route API v1 | Fait | 15 minutes | feat(api): GET /api/v1/commandes |
 | 3 | Codes HTTP et erreurs JSON | Fait | 10 minutes | feat(api): réponses d'erreur JSON |
 | 4 | POST, PUT, DELETE | Fait | 1 h 15 | feat(api): création, modification, suppression |
-| 5 | Validation et format d'erreur v1 | À faire | | |
+| 5 | Validation et format d'erreur v1 | Fait | 45 minutes | feat(api): validation partagée |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
 | 8 | Dépréciation de la v1 | À faire | | |
@@ -60,12 +60,12 @@ Content-Type: application/json
 ### Partie 4 — POST / PUT / DELETE
 
 ```
-curl -i -X POST http://localhost:8081/api/v1/commandes -H 'Content-Type: application/json' -d '{"id_customer":1,"quantities":{"1":1}}'
+curl -i -X POST http://localhost:8080/api/v1/commandes -H 'Content-Type: application/json' -d '{"id_customer":1,"quantities":{"1":1}}'
 HTTP/1.1 201 Created
 Location: /api/v1/commandes/1
 {"id_order":1,"total":277000}
 
-curl -i -X PUT http://localhost:8081/api/v1/commandes/1 -H 'Content-Type: application/json' -d '{"quantities":{"1":2}}'
+curl -i -X PUT http://localhost:8080/api/v1/commandes/1 -H 'Content-Type: application/json' -d '{"quantities":{"1":2}}'
 HTTP/1.1 200 OK
 {"id_order":1,"statut":"En attente","total":554000,...}
 
@@ -76,7 +76,11 @@ HTTP/1.1 204 No Content
 ### Partie 5 — Validation (400)
 
 ```
-(commande + réponse)
+curl -i -X POST http://localhost:8080/api/v1/commandes -H 'Content-Type: application/json' -d '{"id_customer":1,"quantities":{"1":-5}}'
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"erreur":"Chaque quantite doit etre comprise entre 0 et 99."}
 ```
 
 ### Partie 7 — Liste v2 avec pagination et filtre

@@ -84,6 +84,11 @@ class OrderModel
             throw new Exception('Seuls les utilisateurs peuvent passer une commande.');
         }
 
+        $errors = self::valider(['quantities' => $cart]);
+        if ($errors) {
+            throw new InvalidArgumentException(reset($errors));
+        }
+
         $this->pdo->beginTransaction();
 
         try {
@@ -182,6 +187,11 @@ class OrderModel
             }
 
             if ($action === 'modifier') {
+                $errors = self::valider(['quantities' => $quantities]);
+                if ($errors) {
+                    throw new InvalidArgumentException(reset($errors));
+                }
+
                 $known = array_map('strval', array_column($order['lines'], 'id_product'));
                 $submitted = array_map('strval', array_keys($quantities));
 
@@ -652,4 +662,37 @@ class OrderModel
 
         return $query->fetchAll();
     }
+
+
+
+    
+    public static function valider(array $data): array
+    {
+        $erreurs = [];
+        $quantities = $data['quantities'] ?? null;
+
+        if (!is_array($quantities) || !$quantities) {
+            $erreurs['quantities'] = 'Ajoutez au moins un article.';
+            return $erreurs;
+        }
+
+        foreach ($quantities as $productId => $quantity) {
+            if (!filter_var($productId, FILTER_VALIDATE_INT) || (int) $productId < 1) {
+                $erreurs['quantities'] = 'Identifiant de produit invalide.';
+                break;
+            }
+
+            $validQuantity = filter_var($quantity, FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 0, 'max_range' => 99],
+            ]);
+            if ($validQuantity === false) {
+                $erreurs['quantities'] = 'Chaque quantite doit etre comprise entre 0 et 99.';
+                break;
+            }
+        }
+
+        // TODO : statut parmi une liste autorisee, date au format AAAA-MM-JJ
+        return $erreurs;
+    }
+
 }
