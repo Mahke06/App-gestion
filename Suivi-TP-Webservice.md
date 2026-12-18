@@ -15,14 +15,14 @@
 |--------|----------|--------|-------------------|---------------------|
 | 0 | Préparation | À faire | | |
 | 1 | Isoler le modèle | Fait | Model deja present | |
-| 2 | Première route API v1 | En cours | | |
-| 3 | Codes HTTP et erreurs JSON | À faire | | |
-| 4 | POST, PUT, DELETE | À faire | | |
-| 5 | Validation et format d'erreur v1 | À faire | | |
+| 2 | Première route API v1 | Fait | 15 minutes | feat(api): GET /api/v1/commandes |
+| 3 | Codes HTTP et erreurs JSON | Fait | 10 minutes | feat(api): réponses d'erreur JSON |
+| 4 | POST, PUT, DELETE | Fait | 1 h 15 | feat(api): création, modification, suppression |
+| 5 | Validation et format d'erreur v1 | Fait | 45 minutes | feat(api): validation partagée |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
-| 8 | Dépréciation de la v1 | À faire | | |
-| 9 | Documentation | À faire | | |
+| 8 | Dépréciation de la v1 | Fait | 5 minutes | feat(api): dépréciation de la v1 |
+| 9 | Documentation | En cours | | |
 | 10 | Facultatif | À faire | | |
 
 ---
@@ -39,27 +39,48 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 []
-
-curl -i http://localhost:8080/api/v1/commandes/1
-HTTP/1.1 500 Internal Server Error
 ```
 
 ### Partie 3 — 404 JSON
 
 ```
-(commande + réponse)
+curl -i http://localhost:8080/api/v1/commandes/99999
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"erreur":"Commande introuvable"}
+
+curl -i http://localhost:8080/api/v1/inconnu
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"erreur":"Route introuvable"}
 ```
 
 ### Partie 4 — POST / PUT / DELETE
 
 ```
-(commandes + codes de statut obtenus)
+curl -i -X POST http://localhost:8080/api/v1/commandes -H 'Content-Type: application/json' -d '{"id_customer":1,"quantities":{"1":1}}'
+HTTP/1.1 201 Created
+Location: /api/v1/commandes/1
+{"id_order":1,"total":277000}
+
+curl -i -X PUT http://localhost:8080/api/v1/commandes/1 -H 'Content-Type: application/json' -d '{"quantities":{"1":2}}'
+HTTP/1.1 200 OK
+{"id_order":1,"statut":"En attente","total":554000,...}
+
+curl -i -X DELETE http://localhost:8081/api/v1/commandes/1
+HTTP/1.1 204 No Content
 ```
 
 ### Partie 5 — Validation (400)
 
 ```
-(commande + réponse)
+curl -i -X POST http://localhost:8080/api/v1/commandes -H 'Content-Type: application/json' -d '{"id_customer":1,"quantities":{"1":-5}}'
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"erreur":"Chaque quantite doit etre comprise entre 0 et 99."}
 ```
 
 ### Partie 7 — Liste v2 avec pagination et filtre
@@ -71,7 +92,16 @@ HTTP/1.1 500 Internal Server Error
 ### Partie 8 — En-têtes de dépréciation sur la v1
 
 ```
-(commande + en-têtes reçus)
+curl -i http://localhost:8080/api/v1/commandes
+HTTP/1.1 200 OK
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2>; rel="successor-version"
+
+curl -i http://localhost:8080/api/v9/commandes
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+{"erreur":"Route introuvable"}
 ```
 
 ---

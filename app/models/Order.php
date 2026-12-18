@@ -84,6 +84,11 @@ class OrderModel
             throw new Exception('Seuls les utilisateurs peuvent passer une commande.');
         }
 
+        $errors = self::valider(['quantities' => $cart]);
+        if ($errors) {
+            throw new InvalidArgumentException(reset($errors));
+        }
+
         $this->pdo->beginTransaction();
 
         try {
@@ -182,6 +187,11 @@ class OrderModel
             }
 
             if ($action === 'modifier') {
+                $errors = self::valider(['quantities' => $quantities]);
+                if ($errors) {
+                    throw new InvalidArgumentException(reset($errors));
+                }
+
                 $known = array_map('strval', array_column($order['lines'], 'id_product'));
                 $submitted = array_map('strval', array_keys($quantities));
 
@@ -337,6 +347,55 @@ class OrderModel
                 WHEN 'Annulée' THEN 4
                 ELSE 5
             END")->fetchAll();
+    }
+
+    public function creerPourApi(array $data): array
+    {
+        $customerId = filter_var($data['id_customer'] ?? null, FILTER_VALIDATE_INT);
+        $quantities = $data['quantities'] ?? null;
+        if (!$customerId || !is_array($quantities) || !$quantities) {
+            throw new InvalidArgumentException('Envoyez id_customer et une liste quantities non vide.');
+        }
+
+        $query = $this->pdo->prepare('SELECT u.id_user, u.nom_user, r.libelle AS role
+            FROM customer c
+            JOIN user u ON u.id_user = c.id_user
+            JOIN roles r ON r.id_role = u.id_role
+            WHERE c.id_customer = ? AND c.id_statut = 1 AND c.deleted_at IS NULL');
+        $query->execute([$customerId]);
+        $user = $query->fetch();
+        if (!$user || $user['role'] !== 'Utilisateur') {
+            throw new InvalidArgumentException('Client introuvable.');
+        }
+
+        return $this->createFromCart($user, $quantities);
+    }
+
+    
+    public function modifierPourApi(int $id, array $data): bool
+    {
+        if (!$this->find($id, null)) {
+            return false;
+        }
+
+        $quantities = $data['quantities'] ?? null;
+        if (!is_array($quantities)) {
+            throw new InvalidArgumentException('Envoyez les nouvelles quantites dans quantities.');
+        }
+
+        $this->modifier($id, null, $quantities, 'modifier');
+        return true;
+    }
+
+   
+    public function supprimerPourApi(int $id): bool
+    {
+        if (!$this->find($id, null)) {
+            return false;
+        }
+
+        $this->modifier($id, null, [], 'annuler');
+        return true;
     }
 
     public function filterCustomers()
@@ -603,4 +662,37 @@ class OrderModel
 
         return $query->fetchAll();
     }
+
+
+
+    
+    public static function valider(array $data): array
+    {
+        $erreurs = [];
+        $quantities = $data['quantities'] ?? null;
+
+        if (!is_array($quantities) || !$quantities) {
+            $erreurs['quantities'] = 'Ajoutez au moins un article.';
+            return $erreurs;
+        }
+
+        foreach ($quantities as $productId => $quantity) {
+            if (!filter_var($productId, FILTER_VALIDATE_INT) || (int) $productId < 1) {
+                $erreurs['quantities'] = 'Identifiant de produit invalide.';
+                break;
+            }
+
+            $validQuantity = filter_var($quantity, FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 0, 'max_range' => 99],
+            ]);
+            if ($validQuantity === false) {
+                $erreurs['quantities'] = 'Chaque quantite doit etre comprise entre 0 et 99.';
+                break;
+            }
+        }
+
+        // TODO : statut parmi une liste autorisee, date au format AAAA-MM-JJ
+        return $erreurs;
+    }
+
 }
