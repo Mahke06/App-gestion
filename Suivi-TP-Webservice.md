@@ -17,7 +17,7 @@
 | 1 | Isoler le modèle | Fait | Model deja present | |
 | 2 | Première route API v1 | Fait | 15 minutes | feat(api): GET /api/v1/commandes |
 | 3 | Codes HTTP et erreurs JSON | Fait | 10 minutes | feat(api): réponses d'erreur JSON |
-| 4 | POST, PUT, DELETE | À faire | | |
+| 4 | POST, PUT, DELETE | Fait | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
@@ -60,7 +60,17 @@ Content-Type: application/json
 ### Partie 4 — POST / PUT / DELETE
 
 ```
-(commandes + codes de statut obtenus)
+curl -i -X POST http://localhost:8081/api/v1/commandes -H 'Content-Type: application/json' -d '{"id_customer":1,"quantities":{"1":1}}'
+HTTP/1.1 201 Created
+Location: /api/v1/commandes/1
+{"id_order":1,"total":277000}
+
+curl -i -X PUT http://localhost:8081/api/v1/commandes/1 -H 'Content-Type: application/json' -d '{"quantities":{"1":2}}'
+HTTP/1.1 200 OK
+{"id_order":1,"statut":"En attente","total":554000,...}
+
+curl -i -X DELETE http://localhost:8081/api/v1/commandes/1
+HTTP/1.1 204 No Content
 ```
 
 ### Partie 5 — Validation (400)

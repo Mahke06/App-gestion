@@ -339,6 +339,55 @@ class OrderModel
             END")->fetchAll();
     }
 
+    public function creerPourApi(array $data): array
+    {
+        $customerId = filter_var($data['id_customer'] ?? null, FILTER_VALIDATE_INT);
+        $quantities = $data['quantities'] ?? null;
+        if (!$customerId || !is_array($quantities) || !$quantities) {
+            throw new InvalidArgumentException('Envoyez id_customer et une liste quantities non vide.');
+        }
+
+        $query = $this->pdo->prepare('SELECT u.id_user, u.nom_user, r.libelle AS role
+            FROM customer c
+            JOIN user u ON u.id_user = c.id_user
+            JOIN roles r ON r.id_role = u.id_role
+            WHERE c.id_customer = ? AND c.id_statut = 1 AND c.deleted_at IS NULL');
+        $query->execute([$customerId]);
+        $user = $query->fetch();
+        if (!$user || $user['role'] !== 'Utilisateur') {
+            throw new InvalidArgumentException('Client introuvable.');
+        }
+
+        return $this->createFromCart($user, $quantities);
+    }
+
+    
+    public function modifierPourApi(int $id, array $data): bool
+    {
+        if (!$this->find($id, null)) {
+            return false;
+        }
+
+        $quantities = $data['quantities'] ?? null;
+        if (!is_array($quantities)) {
+            throw new InvalidArgumentException('Envoyez les nouvelles quantites dans quantities.');
+        }
+
+        $this->modifier($id, null, $quantities, 'modifier');
+        return true;
+    }
+
+   
+    public function supprimerPourApi(int $id): bool
+    {
+        if (!$this->find($id, null)) {
+            return false;
+        }
+
+        $this->modifier($id, null, [], 'annuler');
+        return true;
+    }
+
     public function filterCustomers()
     {
         // Les clients supprimés restent disponibles pour filtrer leurs anciennes commandes.
