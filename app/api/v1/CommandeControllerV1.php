@@ -5,7 +5,8 @@ class CommandeControllerV1
     public static function lister(): void
     {
         $liste = new OrderModel(Flight::db());
-        Reponse::ok($liste->listing(null, 1)['orders']);
+        $commandes = $liste->listing(null, 1)['orders'];
+        Reponse::ok(array_map([CommandePresenterV1::class, 'presenter'], $commandes));
     }
 
     public static function lire($id): void

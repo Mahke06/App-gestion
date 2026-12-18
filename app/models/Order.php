@@ -407,7 +407,7 @@ class OrderModel
             ORDER BY c.nom_customer COLLATE NOCASE, c.id_customer')->fetchAll();
     }
 
-    public function listing($userId, $page, array $filters = [])
+    public function listing($userId, $page, array $filters = [], ?int $limit = null, ?int $offset = null)
     {
         $conditions = [];
         $params = [];
@@ -432,6 +432,11 @@ class OrderModel
             $params[] = (int) $filters['status'];
         }
 
+        if (!empty($filters['statut'])) {
+            $conditions[] = 'o.id_statut = (SELECT id_statut FROM statut_commande WHERE libelle = ?)';
+            $params[] = $filters['statut'];
+        }
+
         // Le filtre client ne remplace jamais le contrôle du propriétaire.
         if ($userId === null && !empty($filters['client'])) {
             $conditions[] = 'o.id_customer = ?';
@@ -449,8 +454,15 @@ class OrderModel
         $count->execute($params);
 
         $total = (int) $count->fetchColumn();
-        $pages = max(1, (int) ceil($total / 25));
-        $page = min(max(1, $page), $pages);
+        $limit = $limit === null ? 25 : max(1, min(100, $limit));
+        $pages = max(1, (int) ceil($total / $limit));
+        if ($offset === null) {
+            $page = min(max(1, $page), $pages);
+            $offset = ($page - 1) * $limit;
+        } else {
+            $offset = max(0, $offset);
+            $page = (int) floor($offset / $limit) + 1;
+        }
 
         $sorts = [
             'date_desc' => 'o.created_at DESC, o.id_order DESC',
@@ -481,7 +493,7 @@ class OrderModel
             LEFT JOIN orderline ol ON ol.id_order = o.id_order" . $where . "
             GROUP BY o.id_order, o.id_statut, o.created_at, s.libelle, c.nom_customer
             ORDER BY " . $orderBy . '
-            LIMIT 25 OFFSET ?');
+            LIMIT ? OFFSET ?');
 
         foreach ($params as $index => $value) {
             $paramType = PDO::PARAM_STR;
@@ -492,7 +504,8 @@ class OrderModel
             $query->bindValue($index + 1, $value, $paramType);
         }
 
-        $query->bindValue(count($params) + 1, ($page - 1) * 25, PDO::PARAM_INT);
+        $query->bindValue(count($params) + 1, $limit, PDO::PARAM_INT);
+        $query->bindValue(count($params) + 2, $offset, PDO::PARAM_INT);
         $query->execute();
 
         return [
@@ -501,6 +514,30 @@ class OrderModel
             'page' => $page,
             'pages' => $pages,
         ];
+    }
+
+    public function listerPourApi(?string $statut = null, ?int $limite = null, int $decalage = 0): array
+    {
+        $limite = $limite === null ? 10 : max(1, min(100, $limite));
+        $decalage = max(0, $decalage);
+        $page = (int) floor($decalage / $limite) + 1;
+        $resultat = $this->listing(null, $page, ['statut' => $statut], $limite, $decalage);
+
+        return $resultat['orders'];
+    }
+
+    public function compter(?string $statut = null): int
+    {
+        if ($statut === null || $statut === '') {
+            return (int) $this->pdo->query('SELECT COUNT(*) FROM orders')->fetchColumn();
+        }
+
+        $query = $this->pdo->prepare('SELECT COUNT(*)
+            FROM orders o
+            WHERE o.id_statut = (SELECT id_statut FROM statut_commande WHERE libelle = ?)');
+        $query->execute([$statut]);
+
+        return (int) $query->fetchColumn();
     }
 
     public function bibliothequeUtilisateur($userId, $page = 1, $limit = 24)

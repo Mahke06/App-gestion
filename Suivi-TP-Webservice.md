@@ -19,8 +19,8 @@
 | 3 | Codes HTTP et erreurs JSON | Fait | 10 minutes | feat(api): réponses d'erreur JSON |
 | 4 | POST, PUT, DELETE | Fait | 1 h 15 | feat(api): création, modification, suppression |
 | 5 | Validation et format d'erreur v1 | Fait | 45 minutes | feat(api): validation partagée |
-| 6 | Pourquoi versionner (exercice) | À faire | | |
-| 7 | Version 2 | En cours | Préparation du test v1 | tests/v1.sh |
+| 6 | Pourquoi versionner (exercice) | Fait | | |
+| 7 | Version 2 | En cours | | |
 | 8 | Dépréciation de la v1 | Fait | 5 minutes | feat(api): dépréciation de la v1 |
 | 9 | Documentation | En cours | | |
 | 10 | Facultatif | À faire | | |
@@ -93,7 +93,8 @@ Content-Type: application/json
 
 Le script `tests/v1.sh` enregistre les réponses actuelles de la v1 dans `tests/reference/v1/`.
 Les six appels ont été exécutés, puis comparés une seconde fois : les réponses correspondaient.
-La comparaison après les changements de la v2 reste à faire.
+Après les changements du modèle et l'ajout du présentateur v1, les six réponses correspondent
+toujours aux références.
 
 ```sh
 ./tests/v1.sh record
@@ -107,6 +108,33 @@ Réponses de référence obtenues : liste `200`, lecture `404`, identifiant abse
 création avec données manquantes `400`, client absent `400`, suppression d'un identifiant absent `404`.
 La base de test ne contient pas de client ou de commande utilisable : les réponses de création et
 de suppression réussies (`201` et `204`) restent à tester avec des données adaptées.
+
+### Partie 7 — API v2
+
+```sh
+BASE_URL=http://localhost:8081 ./tests/v2.sh
+liste : 200
+pagination : 200
+filtre : 200
+lecture_absente : 404
+creation_invalide : 400
+suppression_absente : 404
+route_inconnue : 404
+Les sept appels v2 ont reçu le code attendu et une réponse JSON valide.
+```
+
+Les opérations d'écriture ont aussi été vérifiées avec une copie temporaire de la base contenant
+un client de test : création `201`, modification `200`, suppression `204`.
+
+Exemple de liste avec filtre et pagination :
+
+```sh
+curl -i 'http://localhost:8081/api/v2/commandes?page=1&limite=5&statut=En%20attente'
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"data":[],"meta":{"page":1,"limite":5,"total":0}}
+```
 
 ### Partie 8 — En-têtes de dépréciation sur la v1
 
@@ -146,15 +174,19 @@ Content-Type: application/json
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
-…
+Les deux versions lisent les commandes avec `OrderModel`. Seuls les présentateurs changent la forme
+des données renvoyées.
 
 **Partie 7 — Où modifier le code si une nouvelle règle de validation apparaît ? Combien de fichiers sont concernés ?**
 
-…
+La règle se modifie dans `OrderModel::valider()`, donc dans un seul fichier. Les contrôleurs
+réutilisent déjà cette validation.
 
 **Partie 7 — Quel changement du cahier aurait pu être ajouté à la v1 sans la casser ? Pourquoi ne l'a-t-on pas fait ?**
 
-…
+Le filtre facultatif `?statut=` aurait pu être ajouté à la v1 : les anciens appels auraient
+continué à fonctionner sans lui. On le garde pour la v2 afin de montrer les deux versions côte
+à côte et de laisser la v1 stable.
 
 ---
 
@@ -162,12 +194,12 @@ Content-Type: application/json
 
 | Appel testé | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
 |-------------|-----------------------------------------------|-----------------------------|
-| Liste | Référence enregistrée; comparaison après v2 à faire | |
-| Un élément | Référence enregistrée; comparaison après v2 à faire | |
-| Élément inexistant (404) | Référence enregistrée; comparaison après v2 à faire | |
-| Création | Référence enregistrée pour données manquantes (400); succès (201) à tester | |
-| Validation (400) | Référence enregistrée | |
-| Suppression | Référence enregistrée pour identifiant absent (404); succès (204) à tester | |
+| Liste | Oui | |
+| Un élément | Oui (l'identifiant testé est absent) | |
+| Élément inexistant (404) | Oui | |
+| Création | Oui (cas invalide 400; succès 201 à tester avec un client existant) | |
+| Validation (400) | Oui | |
+| Suppression | Oui (identifiant absent 404; succès 204 à tester) | |
 
 ---
 
@@ -187,7 +219,7 @@ L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
-| 7 | ChatGPT | Préparer un script de comparaison des réponses v1 | Adapté aux routes et aux données réelles du projet | `./tests/v1.sh record`, puis `./tests/v1.sh compare` : six réponses identiques |
+| 7 | ChatGPT | Aide sur les tests v1 et l'ajout de l'API v2 | Adaptée au modèle et aux routes du projet | Vérification PHP, `tests/v1.sh` et `tests/v2.sh` |
 | | | | | |
 | | | | | |
 
