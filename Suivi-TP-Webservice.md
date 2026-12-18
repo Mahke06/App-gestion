@@ -21,7 +21,7 @@
 | 5 | Validation et format d'erreur v1 | Fait | 45 minutes | feat(api): validation partagée |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
-| 8 | Dépréciation de la v1 | À faire | | |
+| 8 | Dépréciation de la v1 | Fait | 5 minutes | feat(api): dépréciation de la v1 |
 | 9 | Documentation | À faire | | |
 | 10 | Facultatif | À faire | | |
 
@@ -92,7 +92,16 @@ Content-Type: application/json
 ### Partie 8 — En-têtes de dépréciation sur la v1
 
 ```
-(commande + en-têtes reçus)
+curl -i http://localhost:8080/api/v1/commandes
+HTTP/1.1 200 OK
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2>; rel="successor-version"
+
+curl -i http://localhost:8080/api/v9/commandes
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+{"erreur":"Route introuvable"}
 ```
 
 ---
