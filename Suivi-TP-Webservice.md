@@ -17,7 +17,7 @@
 | 1 | Isoler le modèle | Fait | Model deja present | |
 | 2 | Première route API v1 | Fait | 15 minutes | feat(api): GET /api/v1/commandes |
 | 3 | Codes HTTP et erreurs JSON | Fait | 10 minutes | feat(api): réponses d'erreur JSON |
-| 4 | POST, PUT, DELETE | Fait | | |
+| 4 | POST, PUT, DELETE | Fait | 1 h 15 | feat(api): création, modification, suppression |
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
