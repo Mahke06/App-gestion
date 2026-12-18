@@ -22,7 +22,7 @@
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
 | 8 | Dépréciation de la v1 | Fait | 5 minutes | feat(api): dépréciation de la v1 |
-| 9 | Documentation | À faire | | |
+| 9 | Documentation | En cours | | |
 | 10 | Facultatif | À faire | | |
 
 ---
